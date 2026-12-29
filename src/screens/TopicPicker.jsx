@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Mascot } from '../ui/Mascot.jsx'
-import { SbAccordion, SbButton, SbChip, SbEmpty, SbLessonRow, SbMasteryMeter, SbMessage, SbPlant, SbSearchField, SbTag, SbTopBar, masteryStage } from '../ui/sb/index.js'
+import { SbAccordion, SbButton, SbChip, SbEmpty, SbHeroTitle, SbLessonRow, SbMasteryMeter, SbMathFloat, SbPlant, SbSearchField, SbTag, SbTopBar, masteryStage } from '../ui/sb/index.js'
 import { hasAnswered } from '../lib/mastery.js'
 import { topicTitle, topicTitleLocalized } from '../lib/topics.js'
 import { makeT } from '../lib/i18n.js'
@@ -72,27 +71,32 @@ export default function TopicPicker({
 
   return (
     <main className="sb-page has-nav">
-      <div className={`sb-hero sb-topics-hero ${practice ? 'is-sky' : ''}`}>
+      {practice && <SbMathFloat />}
+      <div className={`sb-hero ${practice ? 'is-sky' : ''}`}>
         <SbTopBar tt={tt} online={online} onBack={practice ? undefined : onBack}>{soundButton}</SbTopBar>
-        <div className="sb-topics-title">
-          <div>
-            <h1>{tt(practice ? 'topics.practiceHeading' : 'topics.heading')}</h1>
-            <p>{tt(practice ? 'topics.practiceSub' : 'topics.sub')}</p>
-          </div>
-          <Mascot size={144} alt="" scene={practice ? 'study' : undefined} pose={practice ? undefined : 'kalma'} />
-        </div>
+        <SbHeroTitle
+          title={tt(practice ? 'topics.practiceHeading' : 'topics.heading')}
+          scene={practice ? 'study' : undefined}
+          pose={practice ? undefined : 'kalma'}
+        >
+          <p>{tt(practice ? 'topics.practiceSub' : 'topics.sub')}</p>
+        </SbHeroTitle>
       </div>
 
       <div className="sb-topics-main">
-        <SbSearchField label={tt('topics.search')} inputMode="search" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <div className="sb-topics-filters" role="group" aria-label={tt('difficulty.label')}>
-          {DIFFICULTIES.map((value) => (
-            <SbChip key={value} active={difficulty === value} onClick={() => setDifficulty(value)}>
-              {value === ALL ? tt('topics.all') : tt(`difficulty.${value}`)}
-            </SbChip>
-          ))}
-        </div>
-        {practice && <SbMessage tone="tip">{tt('topics.practiceTip')}</SbMessage>}
+        {/* Nothing is due: there is nothing to search either. */}
+        {!noPracticeDue && (
+          <>
+            <SbSearchField label={tt('topics.search')} inputMode="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <div className="sb-topics-filters" role="group" aria-label={tt('difficulty.label')}>
+              {DIFFICULTIES.map((value) => (
+                <SbChip key={value} active={difficulty === value} onClick={() => setDifficulty(value)}>
+                  {value === ALL ? tt('topics.all') : tt(`difficulty.${value}`)}
+                </SbChip>
+              ))}
+            </div>
+          </>
+        )}
 
         {!loading && noPracticeDue && (
           <SbEmpty title={tt('topics.nothingDue')} action={<SbButton full iconEnd="arrowRight" onClick={onBrowse}>{tt('topics.browseNew')}</SbButton>} />
@@ -122,12 +126,12 @@ export default function TopicPicker({
                 <span className="sb-topics-group">
                   <strong>{tt(`domain.${group.name}`)}</strong>
                   <small>
-                    <span>{tt(group.lessons.length === 1 ? 'topics.lessonCountOne' : 'topics.lessonCount', { count: group.lessons.length })} ·</span>{' '}
-                    <span>{tt('topics.completedCount', { count: completed })}{started > completed && ' ·'}</span>{' '}
+                    <span>{tt(group.lessons.length === 1 ? 'topics.lessonCountOne' : 'topics.lessonCount', { count: group.lessons.length })}</span>{' '}
+                    <span>{tt('topics.completedCount', { count: completed })}</span>{' '}
                     {started > completed && <span>{tt('topics.startedCount', { count: started - completed })}</span>}
                   </small>
                   {started > 0 && (
-                    <SbMasteryMeter score={averageStartedMastery} showValue={false} label={`${tt('common.mastery')} ${Math.round(averageStartedMastery * 100)}%`} />
+                    <SbMasteryMeter score={averageStartedMastery} label={`${tt('common.mastery')} ${Math.round(averageStartedMastery * 100)}%`} />
                   )}
                 </span>
               )}

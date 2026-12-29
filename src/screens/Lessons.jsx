@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { domainTone, SbAccordion, SbButton, SbCard, SbChip, SbEmpty, SbIcon, SbLessonRow, SbMasteryMeter, SbPlant, SbScene, SbTabs, SbTag, SbTopBar } from '../ui/sb/index.js'
+import {
+  domainTone, SbBubble, SbButton, SbCard, SbChip, SbEmpty, SbIcon, SbLessonRow, SbMasteryMeter, SbMathFloat, SbPlant, SbScene, SbTabs, SbTag, SbTopBar,
+} from '../ui/sb/index.js'
 import LessonIcon from '../ui/LessonIcon.jsx'
 import { hasAnswered } from '../lib/mastery.js'
 import { topicTitleLocalized } from '../lib/topics.js'
@@ -13,8 +15,10 @@ const DOMAIN_ART = {
   cheek: '/ui-assets/statistics-probability.png',
   sun: '/ui-assets/number-algebra.png',
 }
+const CHEERS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `home.cheer.${n}`)
 
-// Design: design-reference/screens/Lessons.png
+// Design: design-reference/screens/Lessons.png, with a shorter top and the big topic
+// cards from the first version.
 export default function Lessons({ competencies, mastery, next, studentName = '', grade = 6, online = true, lang = 'taglish', onPick, onViewAll, soundButton }) {
   const tt = makeT(lang)
   const [filter, setFilter] = useState('all')
@@ -88,9 +92,9 @@ export default function Lessons({ competencies, mastery, next, studentName = '',
   const nextTitle = next ? topicTitleLocalized(next.ref, next.competency, lang) : ''
   const nextScore = next ? mastery[next.ref] ?? 0 : 0
   const nextStarted = nextScore > 0
-  // The big sizes in the design fit short names; these keep long ones whole.
-  const longName = studentName.length > 14
-  const longWord = nextTitle.split(' ').some((word) => word.length > 11)
+  const greeting = studentName ? tt('home.greetingName', { name: studentName }) : tt('home.greeting')
+  // Smaller for a long name, so the header keeps its height.
+  const greetingSize = greeting.length > 17 ? 'is-long' : greeting.length > 13 ? 'is-mid' : ''
 
   function toggleDomain(domain) {
     setExpandedDomains((current) => {
@@ -112,31 +116,25 @@ export default function Lessons({ competencies, mastery, next, studentName = '',
 
   return (
     <main className="sb-page has-nav">
+      <SbMathFloat />
       <div className="sb-hero sb-home-hero">
         <SbTopBar tt={tt} online={online}>{soundButton}</SbTopBar>
         <div className="sb-home-greeting">
-          <div>
-            <h1 className={longName ? 'is-long' : ''}>
-              {studentName ? tt('home.greetingName', { name: studentName }) : tt('home.greeting')}
-            </h1>
-            <p>{tt('home.subtitle')}</p>
-            <div className="sb-home-tags">
-              <SbTag>{tt('home.grade', { grade })}</SbTag>
-              <SbTag>{tt('home.hallwayTag')}</SbTag>
-            </div>
-          </div>
-          <SbScene layout="greet" />
+          <h1 className={greetingSize}>{greeting}</h1>
+          <SbTag>{tt('home.grade', { grade })}</SbTag>
+          <GaboSays tt={tt} />
         </div>
 
         {next && (
-          <SbCard as="section" tone="board" className="sb-home-next" aria-labelledby="sb-home-next-title">
-            <LessonIcon refId={next.ref} title={nextTitle} competency={next.competency} domain={next.domain} size={108} strokeWidth={1.8} />
+          <SbCard as="section" tone="board" className="sb-home-next" aria-label={tt('progress.nextUp')}>
+            <span className="sb-home-next-art">
+              <LessonIcon refId={next.ref} title={nextTitle} competency={next.competency} domain={next.domain} size={44} strokeWidth={2.6} />
+            </span>
             <div className="sb-home-next-copy">
-              <p>{tt('progress.nextUp')}</p>
-              <h2 id="sb-home-next-title" className={longWord ? 'is-long' : ''}>{nextTitle}</h2>
+              <h2>{nextTitle}</h2>
+              <Mastery score={nextScore} tt={tt} />
             </div>
-            {nextStarted && <Mastery score={nextScore} tt={tt} />}
-            <SbButton variant="sun" full iconEnd="arrowRight" onClick={() => onPick(next)}>
+            <SbButton variant="sun" small onClick={() => onPick(next)}>
               {tt(nextStarted ? 'progress.continue' : 'progress.start')}
             </SbButton>
           </SbCard>
@@ -176,64 +174,94 @@ export default function Lessons({ competencies, mastery, next, studentName = '',
             ? allLessons.reduce((sum, lesson) => sum + lesson.s, 0) / allLessons.length
             : 0
           const tone = domainTone(domain)
+          const expanded = expandedDomains.has(domain)
+          const listId = `sb-lessons-${tone}`
           const visibleLessons = revealed ? lessons : lessons.slice(0, INITIAL_VISIBLE_LESSONS)
           const hiddenCount = Math.max(0, lessons.length - INITIAL_VISIBLE_LESSONS)
 
           return (
-            <SbAccordion
-              key={domain}
-              open={expandedDomains.has(domain)}
-              onToggle={() => toggleDomain(domain)}
-              head={(
-                <>
-                  <span className={`sb-tile sb-home-domain-art is-${tone}`}><img src={DOMAIN_ART[tone]} alt="" /></span>
-                  <span className="sb-home-domain">
-                    <strong>{domainLabel}</strong>
-                    <small>{tt('progress.completedCount', { completed, total: allLessons.length })}</small>
-                    <Mastery score={domainScore} tt={tt} />
+            <article key={domain} className={`sb-domain is-${tone}`}>
+              <h3>
+                <button type="button" aria-expanded={expanded} aria-controls={expanded ? listId : undefined} onClick={() => toggleDomain(domain)}>
+                  <span className="sb-domain-art"><img src={DOMAIN_ART[tone]} alt="" /></span>
+                  <strong>{domainLabel}</strong>
+                  <span>{tt('progress.completedCount', { completed, total: allLessons.length })}</span>
+                  <Mastery score={domainScore} tt={tt} />
+                  <span className="sb-btn is-ghost is-full">
+                    {tt(expanded ? 'home.lessons.close' : 'home.lessons.cta')}
+                    <SbIcon name="chevron" />
                   </span>
-                </>
-              )}
-            >
-              {visibleLessons.map(({ c, s, answered: lessonAnswered }) => {
-                const recommended = next?.ref === c.ref
-                const completedLesson = isLessonCompleted(s)
-                // History-backed, so a wrong answer no longer flips a
-                // lesson back to "Not started".
-                const startedLesson = isLessonInProgress(lessonAnswered, s)
-                return (
-                  <SbLessonRow
-                    key={c.ref}
-                    lesson={c}
-                    title={topicTitleLocalized(c.ref, c.competency, lang)}
-                    action={tt(completedLesson && !recommended ? 'progress.reviewLesson' : startedLesson ? 'progress.continue' : 'progress.start')}
-                    onClick={() => onPick(c)}
-                  >
-                    {recommended ? (
-                      <SbTag tone="sun">{tt('progress.recommended')}</SbTag>
-                    ) : (
-                      <small>
-                        {completedLesson
-                          ? tt('progress.completed')
-                          : startedLesson
-                            ? tt('progress.lessonProgress', { pct: Math.round(s * 100) })
-                            : tt('progress.notStarted')}
-                      </small>
-                    )}
-                    {s > 0 && <Mastery score={s} tt={tt} />}
-                  </SbLessonRow>
-                )
-              })}
-              {lessons.length > INITIAL_VISIBLE_LESSONS && (
-                <button type="button" className="sb-home-more" aria-expanded={revealed} onClick={() => toggleDomainLessons(domain)}>
-                  {revealed ? tt('progress.showLess') : tt('progress.showMore', { count: hiddenCount })}
                 </button>
+              </h3>
+              {expanded && (
+                <div id={listId} className="sb-domain-lessons">
+                  {visibleLessons.map(({ c, s, answered: lessonAnswered }) => {
+                    const recommended = next?.ref === c.ref
+                    const completedLesson = isLessonCompleted(s)
+                    // History-backed, so a wrong answer no longer flips a
+                    // lesson back to "Not started".
+                    const startedLesson = isLessonInProgress(lessonAnswered, s)
+                    return (
+                      <SbLessonRow
+                        key={c.ref}
+                        lesson={c}
+                        title={topicTitleLocalized(c.ref, c.competency, lang)}
+                        action={tt(completedLesson && !recommended ? 'progress.reviewLesson' : startedLesson ? 'progress.continue' : 'progress.start')}
+                        meter={(startedLesson || s > 0) && <Mastery score={s} tt={tt} />}
+                        onClick={() => onPick(c)}
+                      >
+                        {recommended && <SbTag tone="sun">{tt('progress.recommended')}</SbTag>}
+                        {!recommended && completedLesson && <small>{tt('progress.completed')}</small>}
+                        {!recommended && !completedLesson && !startedLesson && <small>{tt('progress.notStarted')}</small>}
+                      </SbLessonRow>
+                    )
+                  })}
+                  {lessons.length > INITIAL_VISIBLE_LESSONS && (
+                    <button type="button" className="sb-home-more" aria-expanded={revealed} onClick={() => toggleDomainLessons(domain)}>
+                      {revealed ? tt('progress.showLess') : tt('progress.showMore', { count: hiddenCount })}
+                    </button>
+                  )}
+                </div>
               )}
-            </SbAccordion>
+            </article>
           )
         })}
       </section>
     </main>
+  )
+}
+
+// Never the same line twice in a row, also when the tab is opened again.
+let lastCheer = null
+function pickCheer() {
+  const others = CHEERS.filter((key) => key !== lastCheer)
+  return others[Math.floor(Math.random() * others.length)]
+}
+
+// Teacher Gabo and one short line of encouragement; a tap shows another. It is only
+// a message: it does not use the AI tutor.
+function GaboSays({ tt }) {
+  const [cheer, setCheer] = useState(pickCheer)
+  const [tapped, setTapped] = useState(false)
+  useEffect(() => { lastCheer = cheer }, [cheer])
+
+  return (
+    <>
+      <button
+        type="button"
+        className="sb-say"
+        onClick={() => {
+          setCheer(pickCheer())
+          setTapped(true)
+        }}
+      >
+        <SbBubble as="span" className="has-tail">{tt(cheer)}</SbBubble>
+        <SbScene layout="greet" />
+        <span className="sr-only">{tt('home.cheer.more')}</span>
+      </button>
+      {/* Reads the new line after a tap, not when the page opens. */}
+      <span className="sr-only" role="status">{tapped ? tt(cheer) : ''}</span>
+    </>
   )
 }
 

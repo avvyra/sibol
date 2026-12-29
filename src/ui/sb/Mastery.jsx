@@ -11,7 +11,7 @@ export function masteryStage(score) {
 
 export function SbPlant({ stage = 0, size = 24, className = '' }) {
   return (
-    <svg className={`sb-plant ${className}`} width={size} height={size} viewBox="0 0 28 28" aria-hidden="true">
+    <svg className={`sb-plant is-stage-${stage} ${className}`} width={size} height={size} viewBox="0 0 28 28" aria-hidden="true">
       <path className="sb-plant-soil" d="M5 25c5-2.5 13-2.5 18 0" fill="none" strokeWidth="2.4" strokeLinecap="round" />
       {stage === 0 && <path className="sb-plant-seed" d="M14 23c-3.5-1-4-5 0-8 4 3 3.5 7 0 8Z" strokeWidth="1.6" />}
       {stage >= 1 && (
@@ -31,7 +31,7 @@ export function SbMasteryMeter({ score, label, showValue = true, className = '' 
   const { pct, stage } = masteryStage(score)
   return (
     <span className={`sb-mastery ${className}`}>
-      <span className={`sb-vine is-stage-${stage}`} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+      <span className="sb-vine" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
         <i style={{ width: `${pct}%` }} />
       </span>
       <SbPlant stage={stage} />

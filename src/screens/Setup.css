@@ -7,12 +7,6 @@
 .sb-app .sb-setup-in { display: flex; flex-direction: column; min-height: 100%; }
 
 /* ---------- Welcome ---------- */
-.sb-app .sb-welcome {
-  background-image:
-    linear-gradient(rgb(70 101 156 / 7%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(70 101 156 / 7%) 1px, transparent 1px);
-  background-size: 26px 26px;
-}
 .sb-app .sb-welcome-in {
   gap: 24px;
   padding: max(56px, env(safe-area-inset-top) + 24px) 24px max(36px, env(safe-area-inset-bottom));

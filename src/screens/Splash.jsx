@@ -1,4 +1,4 @@
-import { SbButton, SbScene } from '../ui/sb/index.js'
+import { SbButton, SbMathFloat, SbScene } from '../ui/sb/index.js'
 import { makeT } from '../lib/i18n.js'
 import './Setup.css'
 
@@ -8,6 +8,7 @@ export default function Splash({ onStart, lang = 'taglish' }) {
 
   return (
     <main className="sb-page sb-welcome">
+      <SbMathFloat />
       <div className="sb-welcome-in">
         <div className="sb-welcome-name">
           <h1>SIBOL</h1>

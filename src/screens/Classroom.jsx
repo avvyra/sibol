@@ -12,8 +12,8 @@ import { feedbackFor, vibrateCorrect, vibrateWrong } from '../lib/feedback.js'
 import { recordAttempt } from '../lib/history.js'
 import { topicTitleLocalized } from '../lib/topics.js'
 import {
-  masteryStage, SbBubble, SbButton, SbCard, SbChoice, SbGaboButton, SbIcon, SbIconButton, SbMasteryMeter, SbMessage, SbNetStatus,
-  SbPlant, SbSheet, SbTag, SbTextField, useKeyboardSpace,
+  masteryStage, resultTint, SbBubble, SbButton, SbCard, SbChoice, SbGaboButton, SbIcon, SbIconButton, SbMasteryMeter, SbMessage, SbNetStatus,
+  SbPlant, SbSheet, SbTag, SbTextField, SbVerdict, useKeyboardSpace,
 } from '../ui/sb/index.js'
 import StepScaffold from '../ui/StepScaffold.jsx'
 import { ChoiceVisual, QuestionVisual } from '../ui/LearningVisual.jsx'
@@ -395,7 +395,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
   )
 
   return (
-    <div ref={pageRef} className="sb-page sb-classroom">
+    <div ref={pageRef} className={`sb-page sb-classroom ${resultTint(tab === 'practice' && !done ? result : null)}`}>
       {/* inert: while Teacher Gabo's sheet is open, nothing behind it can take focus. */}
       <div className="sb-class" inert={teacherOpen}>
         <header className="sb-top">
@@ -502,7 +502,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
                 <div role="status">
                   {result !== null && fb && (
                     <div className={`sb-class-feedback ${fb.ok ? 'is-good' : ''}`}>
-                      {fb.ok && <SbPlant stage={2} size={40} />}
+                      <SbVerdict correct={fb.ok} />
                       <div>
                         <strong>{fb.headline}</strong>
                         {!fb.ok && <p><RichText>{fb.body}</RichText></p>}

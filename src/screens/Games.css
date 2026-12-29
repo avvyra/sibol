@@ -17,15 +17,14 @@
 .sb-app :is(.sb-game-tags, .sb-game-question-head) .sb-tag { background: var(--sb-surface); color: var(--sb-ink); white-space: normal; }
 
 /* ---------- Picker ---------- */
-.sb-app .sb-game-intro { display: grid; gap: 8px; }
-.sb-app .sb-game-intro h1 { font-size: 32px; font-weight: 700; line-height: 1.15; }
-.sb-app .sb-game-intro p { color: var(--sb-muted); font-size: 18px; }
-
+.sb-app .sb-game-picker { gap: 16px; margin-top: -28px; padding-top: 0; }
 .sb-app .sb-game-pick {
   display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 20px;
+  padding: 16px;
   border-radius: 28px 9px 28px 9px;
   background: var(--game);
   color: var(--sb-ink);
@@ -33,20 +32,23 @@
   text-align: left;
   transition: border-radius 250ms var(--sb-ease), transform 120ms;
 }
-.sb-app .sb-game-pick + .sb-game-pick { margin-top: -4px; }
-.sb-app .sb-game-pick-head { display: flex; align-items: flex-start; gap: 16px; }
 /* The game pictures have a clear border of 1/16 on every side. The negative margins
    here and below take it out, so the drawing itself fills its place. */
-.sb-app .sb-game-pick-head img { flex: none; width: 105px; max-width: none; height: 105px; margin: -6.5px; }
-.sb-app .sb-game-pick-head > span { display: grid; flex: 1 1 0; gap: 4px; min-width: 0; }
-.sb-app .sb-game-pick strong { font: 700 25px/1.2 var(--sb-font-display); }
-.sb-app .sb-game-pick-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.sb-app .sb-game-pick-foot > svg { flex: none; color: var(--sb-blue); transition: transform 250ms var(--sb-ease); }
+.sb-app .sb-game-pick > img { width: 96px; max-width: none; height: 96px; margin: -6px; }
+.sb-app .sb-game-pick-text { display: grid; gap: 2px; }
+.sb-app .sb-game-pick strong { font: 700 24px/1.15 var(--sb-font-display); }
+.sb-app .sb-game-pick > svg { color: var(--sb-blue); transition: transform 250ms var(--sb-ease); }
+.sb-app .sb-game-pick .sb-game-tags { grid-column: 1 / -1; }
+.sb-app .sb-game-pick .sb-tag { padding-inline: 8px; }
 .sb-app .sb-game-pick:focus-visible { outline: 3px solid var(--sb-focus); outline-offset: 3px; }
 .sb-app .sb-game-pick:active { transform: scale(0.99); }
+@media (max-width: 379px) {
+  .sb-app .sb-game-pick { grid-template-columns: 70px minmax(0, 1fr) auto; }
+  .sb-app .sb-game-pick > img { width: 80px; height: 80px; margin: -5px; }
+}
 @media (hover: hover) {
   .sb-app .sb-game-pick:hover { border-radius: 9px 28px 9px 28px; }
-  .sb-app .sb-game-pick:hover .sb-game-pick-foot > svg { transform: translateX(4px); }
+  .sb-app .sb-game-pick:hover > svg { transform: translateX(4px); }
 }
 
 /* ---------- Setup, and the top of the results ---------- */
@@ -128,10 +130,10 @@
 :root[data-mode='pakinig'] .sb-app .sb-game-q { font: 700 26px/1.6 var(--sb-font-text); letter-spacing: 0.02em; word-spacing: 0.12em; }
 :root[data-mode='hakbang'] .sb-app .sb-game-q { font-size: 27px; }
 :root[data-mode='kalma'] .sb-app .sb-game-pick,
-:root[data-mode='kalma'] .sb-app .sb-game-pick-foot > svg { transition: none; }
+:root[data-mode='kalma'] .sb-app .sb-game-pick > svg { transition: none; }
 :root[data-mode='kalma'] .sb-app .sb-game-pick:hover { border-radius: 28px 9px 28px 9px; }
-:root[data-mode='kalma'] .sb-app .sb-game-pick:hover .sb-game-pick-foot > svg { transform: none; }
+:root[data-mode='kalma'] .sb-app .sb-game-pick:hover > svg { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .sb-app .sb-game-pick,
-  .sb-app .sb-game-pick-foot > svg { transition: none; }
+  .sb-app .sb-game-pick > svg { transition: none; }
 }

@@ -1,44 +1,53 @@
 /* Profile, with the learning mode picker and the grade change dialog (Progress.jsx). */
-.sb-app .sb-profile { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 12px 20px 20px; }
+.sb-app .sb-profile { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: -28px; padding: 0 20px 20px; }
+.sb-app .sb-profile h2 { font-size: 23px; font-weight: 700; line-height: 1.15; }
 
-/* Who is learning, on the class board */
-.sb-app .sb-profile-board { padding: 22px; }
-.sb-app .sb-profile-who { display: flex; align-items: center; gap: 12px; }
-.sb-app .sb-profile-who > img { margin-left: -4px; }
-.sb-app .sb-profile-who > div { display: grid; flex: 1 1 0; justify-items: start; gap: 4px; min-width: 0; }
-.sb-app .sb-profile-who h1 { max-width: 100%; color: inherit; font-size: 32px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
-.sb-app .sb-profile-who h1.is-long { font-size: 24px; }
-.sb-app .sb-profile-overall { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 8px; }
-.sb-app .sb-profile-overall strong { font: 700 30px/1.5 var(--sb-font-display); }
-
+/* Progress, on the class board */
+.sb-app .sb-profile-board { display: grid; gap: 12px; padding: 18px 20px; }
+.sb-app .sb-profile-overall { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sb-app .sb-profile-overall h2 { color: inherit; }
+.sb-app .sb-profile-overall p { font-size: 16px; line-height: 1.35; }
+.sb-app .sb-profile-overall strong { flex: none; font: 800 38px/1 var(--sb-font-display); }
 .sb-app .sb-profile-board .sb-plant { width: 32px; height: 32px; }
-
-.sb-app .sb-profile-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.sb-app .sb-profile-stat { display: grid; align-content: start; gap: 4px; padding: 16px; }
-.sb-app .sb-profile-stat .sb-icon { margin-bottom: 4px; color: var(--sb-blue); }
-.sb-app .sb-profile-stat.is-streak .sb-icon { color: var(--sb-cheek-deep); }
-.sb-app .sb-profile-stat small { color: var(--sb-muted); font-size: 15px; line-height: 1.4; }
-.sb-app .sb-profile-stat strong { font: 700 25px/1.2 var(--sb-font-display); overflow-wrap: anywhere; }
-.sb-app .sb-profile-stat > span { font-size: 16px; line-height: 1.4; }
+.sb-app .sb-profile-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 24%); }
+.sb-app .sb-profile-stats li { display: grid; align-content: start; gap: 2px; min-width: 0; }
+.sb-app .sb-profile-stats span { font: 500 16px/1.3 var(--sb-font-display); }
+.sb-app .sb-profile-stats strong { display: flex; align-items: center; gap: 7px; font: 700 24px/1.15 var(--sb-font-display); }
+.sb-app .sb-profile-stats .sb-icon { color: var(--sb-star); }
+@media (max-width: 379px) {
+  .sb-app .sb-profile-stats { column-gap: 8px; }
+  .sb-app .sb-profile-stats strong { gap: 5px; font-size: 20px; }
+}
 
 /* Achievements */
-.sb-app .sb-profile-awards { display: grid; gap: 16px; padding: 20px; }
+.sb-app .sb-profile-awards { display: grid; gap: 14px; padding: 18px 16px; }
 .sb-app .sb-profile-awards-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sb-app .sb-profile-awards-head > div { min-width: 0; }
 .sb-app .sb-profile-awards-head .sb-btn { flex: none; }
-.sb-app :is(.sb-profile-awards-head, .sb-profile-prefs) h2 { font-size: 23px; font-weight: 700; line-height: 1.15; }
-.sb-app .sb-profile-awards-head p { color: var(--sb-muted); }
-.sb-app .sb-profile-award-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; align-items: start; }
-.sb-app .sb-profile-award { display: grid; justify-items: center; gap: 8px; min-width: 0; padding: 6px 0; border-radius: 16px; text-align: center; }
-.sb-app .sb-profile-award .sb-tile { position: relative; width: 74px; height: 74px; border-radius: 28px 9px 28px 9px; }
-.sb-app .sb-profile-award i { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--sb-blue); color: #fff; }
-.sb-app .sb-profile-award.is-locked .sb-tile { border: 2px dashed var(--sb-edge); background: transparent; color: var(--sb-muted); }
-.sb-app .sb-profile-award.is-locked i { background: var(--sb-sunk); color: var(--sb-muted); }
-.sb-app .sb-profile-award strong { max-width: 100%; font-size: 17px; line-height: 1.2; overflow-wrap: break-word; }
-.sb-app .sb-profile-award small { max-width: 100%; font-size: 15px; line-height: 1.3; overflow-wrap: break-word; }
+.sb-app .sb-profile-awards-head p { color: var(--sb-muted); font: 500 17px/1.35 var(--sb-font-display); }
+.sb-app .sb-profile-award-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 4px; align-items: start; }
+.sb-app .sb-profile-award { display: grid; justify-items: center; gap: 8px; min-width: 0; padding: 4px 0; border-radius: 16px; text-align: center; }
+.sb-app .sb-profile-award strong { max-width: 100%; font: 700 17px/1.15 var(--sb-font-display); overflow-wrap: break-word; }
 .sb-app .sb-profile-award:active { background: var(--sb-ground); }
+.sb-app .sb-profile-award-req { grid-column: 1 / -1; padding: 10px 14px; border-radius: 12px; background: var(--sb-ground); font: 500 17px/1.35 var(--sb-font-display); text-align: center; text-wrap: balance; }
 
-/* Preferences */
+/* The colors of the first version, each matched to its nearest token. There is no
+   lavender, so Quiz Whiz has the pale blue and Number Ninja the stronger one. */
+.sb-app .sb-profile-badge { position: relative; display: grid; place-items: center; width: 90px; max-width: 100%; aspect-ratio: 1; border: 3px solid currentcolor; border-radius: 50%; background: var(--badge); color: var(--badge-line); box-shadow: inset 0 0 0 5px rgb(255 255 255 / 40%); }
+.sb-app .sb-profile-award.is-mint { --badge: var(--sb-mint-soft); --badge-line: var(--sb-mint-deep); }
+.sb-app .sb-profile-award.is-sky { --badge: var(--sb-growth); --badge-line: var(--sb-blue-deep); }
+.sb-app .sb-profile-award.is-rose { --badge: var(--sb-cheek-soft); --badge-line: var(--sb-cheek-deep); }
+.sb-app .sb-profile-award:is(.is-yellow, .is-gold) { --badge: #ffcb3d; --badge-line: var(--sb-star-deep); }
+.sb-app .sb-profile-award.is-lavender { --badge: var(--sb-blue-soft); --badge-line: var(--sb-blue); }
+.sb-app .sb-profile-badge > svg { width: 64px; height: 64px; }
+.sb-app .sb-profile-badge > i { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--sb-surface); border-radius: 50%; background: var(--sb-blue); color: #fff; }
+/* Locked: the same drawing and color, faded. The lock and the name are not. */
+.sb-app .is-locked .sb-profile-badge { border-color: var(--sb-edge); background: color-mix(in srgb, var(--badge) 35%, var(--sb-surface)); }
+.sb-app .is-locked .sb-profile-badge > svg { opacity: 0.68; }
+.sb-app .is-locked .sb-profile-badge > i { background: var(--sb-sunk); color: var(--sb-muted); }
+.sb-app .sb-profile-award.is-locked strong { color: var(--sb-muted); }
+
+/* Settings */
 .sb-app .sb-profile-prefs { padding: 20px 20px 4px; }
 .sb-app .sb-profile-prefs h2 { padding-bottom: 14px; }
 .sb-app .sb-profile-pref { border-top: 1px solid var(--sb-line); }

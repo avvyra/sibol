@@ -15,6 +15,17 @@ export function SbChoice({ checked, result = null, answer = false, children, ...
   )
 }
 
+// Class for the .sb-page of an answer screen: the whole screen turns green or red
+// while the feedback shows. result: null when there is no feedback on screen.
+export function resultTint(result) {
+  return result === null ? 'sb-answering' : `sb-answering ${result ? 'is-right' : 'is-wrong'}`
+}
+
+// Check or X beside the feedback, so the color is never the only sign.
+export function SbVerdict({ correct }) {
+  return <span className={`sb-verdict ${correct ? 'is-good' : ''}`}><SbIcon name={correct ? 'check' : 'close'} size={22} /></span>
+}
+
 // Teacher Gabo's head-and-shoulders button. His pose follows the learning mode.
 export function SbGaboButton({ label, className = '', ...props }) {
   return (

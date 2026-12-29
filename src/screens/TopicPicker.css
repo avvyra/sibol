@@ -1,21 +1,14 @@
 /* Practice and Browse (TopicPicker.jsx). The lists use the shared pieces in ui/sb. */
-.sb-app .sb-topics-hero { padding-bottom: 28px; }
-.sb-app .sb-topics-title { display: grid; grid-template-columns: minmax(0, 1fr) 132px; align-items: end; padding: 4px 24px 0 20px; }
-.sb-app .sb-topics-title > div { display: grid; gap: 4px; padding: 8px 0 24px; }
-.sb-app .sb-topics-title h1 { font-size: 33px; font-weight: 800; line-height: 1.05; }
-.sb-app .sb-topics-title p { font-size: 18px; line-height: 1.35; }
-.sb-app .sb-topics-title img { max-width: none; margin: 0 -6px -10px; }
-
 /* The search box sits half on the colored top. */
 .sb-app .sb-topics-main { position: relative; display: grid; gap: 16px; margin-top: -28px; padding: 0 20px 24px; }
 .sb-app .sb-topics-filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .sb-app .sb-topics-group { display: grid; flex: 1 1 0; gap: 4px; min-width: 0; }
 .sb-app .sb-topics-group strong { font: 700 21px/1.2 var(--sb-font-display); text-wrap: balance; }
-.sb-app .sb-topics-group small { color: var(--sb-muted); font-size: 15px; line-height: 1.4; }
-/* Each count stays in one piece when the line wraps. */
-.sb-app .sb-topics-group small > span { white-space: nowrap; }
+.sb-app .sb-topics-group small { color: var(--sb-muted); font: 500 16px/1.35 var(--sb-font-display); }
+/* Each count stays in one piece when the line wraps. The dot before it hangs in the
+   margin, where clip-path hides it at the start of a line. */
+.sb-app .sb-topics-group small { display: flex; flex-wrap: wrap; margin-left: -16px; clip-path: inset(0 0 0 16px); }
+.sb-app .sb-topics-group small > span { position: relative; padding-left: 16px; white-space: nowrap; }
+.sb-app .sb-topics-group small > span::before { position: absolute; top: calc(50% - 2px); left: 6px; width: 4px; height: 4px; border-radius: 50%; background: currentcolor; content: ''; }
 .sb-app .sb-topics-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.sb-app .sb-topics-facts b { display: inline-flex; align-items: center; gap: 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
-@media (max-width: 379px) {
-  .sb-app .sb-topics-title h1 { font-size: 28px; }
-}
+.sb-app .sb-topics-facts b { display: inline-flex; align-items: center; gap: 4px; font: 700 17px/1.3 var(--sb-font-display); font-variant-numeric: tabular-nums; }

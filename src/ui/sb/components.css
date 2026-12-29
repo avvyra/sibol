@@ -23,6 +23,38 @@
 /* Colored top of a page: top bar, title and Teacher Gabo. */
 .sb-app .sb-hero { border-radius: 0 0 44px 14px; background: var(--sb-star-soft); }
 .sb-app .sb-hero.is-sky { background: var(--sb-blue-soft); }
+.sb-app .sb-hero.is-mint { background: var(--sb-mint-soft); }
+.sb-app .sb-hero.is-cheek { background: var(--sb-cheek-soft); }
+/* The same top bar height and title size on every tab, so nothing jumps between them. */
+.sb-app .sb-hero .sb-top { min-height: 60px; padding-block: 12px 4px; }
+.sb-app .sb-hero h1 { font-size: 34px; font-weight: 800; line-height: 1.08; overflow-wrap: anywhere; }
+.sb-app .sb-hero h1.is-mid { font-size: 27px; }
+.sb-app .sb-hero h1.is-long { font-size: 22px; line-height: 1.15; }
+/* The first block of the page sits half on the hero: it needs a -28px top margin. */
+.sb-app .sb-hero:has(> .sb-hero-title) { padding-bottom: 28px; }
+.sb-app .sb-hero-title { display: grid; grid-template-columns: minmax(0, 1fr) 118px; align-items: end; gap: 12px; padding: 0 20px; }
+.sb-app .sb-hero-title > div { display: grid; align-self: center; justify-items: start; gap: 6px; padding: 6px 0 18px; }
+.sb-app .sb-hero-title p { font-size: 17px; line-height: 1.35; text-wrap: pretty; }
+.sb-app .sb-hero-title .sb-tag.is-sand { background: var(--sb-surface); color: var(--sb-ink); }
+.sb-app .sb-hero-title > img { max-width: none; margin: 0 -5px -8px; }
+@media (max-width: 379px) {
+  .sb-app .sb-hero h1 { font-size: 30px; }
+  .sb-app .sb-hero h1.is-mid { font-size: 24px; }
+  .sb-app .sb-hero h1.is-long { font-size: 20px; }
+}
+
+/* ---------- Floating numbers (SbMathFloat) ---------- */
+/* The picture repeats every 480 x 560px. Its layer is one picture larger than the
+   screen and moves by exactly one picture, so the restart cannot be seen. */
+.sb-app .sb-float { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.sb-app .sb-float > i { position: absolute; inset: 0 -480px -560px 0; background: url('/ui-assets/math-float.svg') 0 0 / 480px 560px; }
+/* Positioned, so the page is painted over the numbers. A dialog keeps its own place. */
+.sb-app .sb-float ~ :not(.sb-scrim) { position: relative; }
+:root[data-mode='kalma'] .sb-app .sb-float { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .sb-app .sb-float > i { animation: sb-float-drift 120s linear infinite; }
+}
+@keyframes sb-float-drift { to { transform: translate(-480px, -560px); } }
 
 /* ---------- Buttons ---------- */
 .sb-app .sb-btn {
@@ -248,6 +280,30 @@
 .sb-app .sb-step-answer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; }
 .sb-app .sb-step-answer label { grid-column: 1 / -1; color: var(--sb-muted); font-size: 16px; }
 
+/* ---------- The screen after an answer (resultTint in Answer.jsx) ---------- */
+/* The page, the bar at its foot and the navigation change color together, once:
+   250ms in, a little faster back. [data-mode] keeps the fade in Calm, which turns
+   other transitions off; reduced motion has none. */
+.sb-app .sb-page.is-right,
+.sb-app .sb-page.is-right .sb-class-bar::before,
+.sb-app .sb-page.is-right + .sb-nav { background-color: var(--sb-right); }
+.sb-app .sb-page.is-wrong,
+.sb-app .sb-page.is-wrong .sb-class-bar::before,
+.sb-app .sb-page.is-wrong + .sb-nav { background-color: var(--sb-wrong); }
+.sb-app .sb-page:is(.is-right, .is-wrong) + .sb-nav { border-color: rgb(26 27 43 / 12%); }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-mode] .sb-app .sb-page.sb-answering,
+  :root[data-mode] .sb-app .sb-page.sb-answering .sb-class-bar::before,
+  :root[data-mode] .sb-app .sb-page.sb-answering + .sb-nav { transition: background-color 200ms ease; }
+  :root[data-mode] .sb-app .sb-page:is(.is-right, .is-wrong),
+  :root[data-mode] .sb-app .sb-page:is(.is-right, .is-wrong) .sb-class-bar::before,
+  :root[data-mode] .sb-app .sb-page:is(.is-right, .is-wrong) + .sb-nav { transition-duration: 250ms; }
+}
+/* Sand turns muddy on these colors. */
+.sb-app .sb-page:is(.is-right, .is-wrong) :is(.sb-vine, .sb-class-wait, .sb-game-wait) { background: var(--sb-surface); }
+.sb-app .sb-verdict { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sb-danger); color: #fff; }
+.sb-app .sb-verdict.is-good { background: var(--sb-mint-deep); }
+
 /* ---------- Surfaces ---------- */
 .sb-app .sb-card {
   padding: 20px;
@@ -298,6 +354,9 @@
   color: var(--sb-ink);
   font: 400 18px/1.5 var(--sb-font-text);
 }
+/* The tail points at Gabo, on the right. */
+.sb-app .sb-bubble.has-tail { position: relative; border: 0; border-radius: 18px 18px 6px 18px; }
+.sb-app .sb-bubble.has-tail::after { position: absolute; right: -11px; bottom: 9px; width: 13px; height: 18px; background: inherit; clip-path: polygon(0 0, 100% 78%, 0 100%); content: ''; }
 
 /* ---------- Teacher Gabo and his plant (Scene.jsx) ---------- */
 /* The numbers are pixels in a drawing 340 wide and --h tall. Everything is placed
@@ -320,41 +379,42 @@
 
 /* ---------- Lesson lists (LessonList.jsx) ---------- */
 .sb-app .sb-acc { padding: 0; overflow: hidden; }
-.sb-app .sb-acc h3 { font: inherit; letter-spacing: normal; }
-.sb-app .sb-acc h3 > button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; text-align: left; transition: background-color 180ms; }
+.sb-app .sb-acc h2 { font: inherit; letter-spacing: normal; }
+.sb-app .sb-acc h2 > button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; text-align: left; transition: background-color 180ms; }
 .sb-app .sb-acc-end { display: inline-flex; flex: none; align-items: center; gap: 4px; font-weight: 700; }
 .sb-app .sb-acc-end.has-label { color: var(--sb-blue); }
 .sb-app .sb-acc [aria-expanded='true'] .sb-acc-end .sb-icon { rotate: 180deg; }
 
 .sb-app .sb-lesson {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 14px;
+  gap: 14px;
   width: 100%;
   padding: 13px 16px;
   border-top: 1px solid var(--sb-line);
   text-align: left;
   transition: background-color 180ms;
 }
+.sb-app .sb-lesson-body { display: flex; flex: 1 1 0; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-width: 0; }
+.sb-app .sb-lesson-body > .sb-mastery { flex: 1 1 100%; }
 /* Never narrower than its longest word: if that does not fit beside the action,
    the action moves to its own line instead of cutting the word. */
 .sb-app .sb-lesson-text { display: grid; flex: 1 1 0; justify-items: start; gap: 2px; min-width: min-content; }
 .sb-app .sb-lesson-text > strong { font: 700 18px/1.25 var(--sb-font-display); }
 .sb-app .sb-lesson-text > small { color: var(--sb-muted); font-size: 15px; line-height: 1.4; }
-.sb-app .sb-lesson-text > .sb-mastery { width: 100%; }
 .sb-app .sb-lesson-end { display: inline-flex; flex: none; align-items: center; gap: 4px; margin-left: auto; color: var(--sb-blue); font-weight: 700; }
 
 @media (max-width: 379px) {
-  .sb-app .sb-lesson { column-gap: 10px; padding-inline: 12px; }
+  .sb-app .sb-lesson { gap: 10px; padding-inline: 12px; }
+  .sb-app .sb-lesson-body { column-gap: 10px; }
 }
 
-.sb-app .sb-acc h3 > button:focus-visible,
+.sb-app .sb-acc h2 > button:focus-visible,
 .sb-app .sb-lesson:focus-visible { border-radius: 12px; outline: 3px solid var(--sb-focus); outline-offset: -4px; }
-.sb-app .sb-acc h3 > button:enabled:active,
+.sb-app .sb-acc h2 > button:enabled:active,
 .sb-app .sb-lesson:active { background: #fdf3dc; }
 @media (hover: hover) {
-  .sb-app .sb-acc h3 > button:enabled:hover,
+  .sb-app .sb-acc h2 > button:enabled:hover,
   .sb-app .sb-lesson:hover { background: #fffbf2; }
 }
 
@@ -372,15 +432,20 @@
 .sb-app .sb-on-dark .sb-brand { color: #fffaf0; }
 
 /* ---------- Mastery ---------- */
+/* Counts and percents use the heading font: the reading font puts a slash in its 0. */
 .sb-app .sb-mastery { display: flex; align-items: center; gap: 8px; }
-.sb-app .sb-mastery b { font: 700 15px/1.4 var(--sb-font-text); font-variant-numeric: tabular-nums; }
-.sb-app .sb-vine { position: relative; flex: 1 1 auto; min-width: 26px; height: 10px; overflow: hidden; border-radius: 6px; background: var(--sb-sunk); }
-.sb-app .sb-vine i { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--sb-growth); }
-.sb-app .sb-vine.is-stage-0 i { background: var(--sb-cheek); }
-.sb-app .sb-vine.is-stage-1 i { background: var(--sb-star); }
-.sb-app .sb-on-dark .sb-vine { background: rgb(255 255 255 / 20%); }
+.sb-app .sb-mastery b { font: 700 17px/1.3 var(--sb-font-display); font-variant-numeric: tabular-nums; }
+.sb-app .sb-vine { position: relative; flex: 1 1 auto; min-width: 26px; height: 12px; overflow: hidden; border: 1.5px solid var(--sb-edge); border-radius: 6px; background: var(--sb-surface); }
+.sb-app .sb-vine i { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; background: var(--sb-blue); }
+.sb-app .sb-on-dark .sb-vine { border-color: rgb(255 255 255 / 60%); background: rgb(255 255 255 / 12%); }
+.sb-app .sb-on-dark .sb-vine i { background: var(--sb-star); }
 
 .sb-app .sb-plant { flex: none; }
+/* Every plant grows from the same soil line, so a small one is low in its square.
+   Beside a bar or a number it moves up to the middle. */
+.sb-app :is(.sb-mastery, .sb-topics-facts) .sb-plant.is-stage-0 { translate: 0 -22%; }
+.sb-app :is(.sb-mastery, .sb-topics-facts) .sb-plant.is-stage-1 { translate: 0 -14%; }
+.sb-app :is(.sb-mastery, .sb-topics-facts) .sb-plant.is-stage-2 { translate: 0 -6%; }
 .sb-app .sb-plant-soil { stroke: var(--sb-cheek-deep); }
 .sb-app .sb-plant-seed { fill: var(--sb-cheek); stroke: var(--sb-cheek-deep); }
 .sb-app .sb-plant-stem { stroke: #3c588b; }
@@ -561,7 +626,6 @@
 :root[data-mode='kalma'] .sb-app .sb-btn:not(.is-link):hover { border-radius: var(--sb-leaf); }
 :root[data-mode='kalma'] .sb-app .sb-nav-icon { border-radius: 17px 6px 17px 6px; }
 :root[data-mode='kalma'] .sb-app .sb-card.is-board { background-image: none; }
-:root[data-mode='kalma'] .sb-app .sb-vine.is-stage-1 i { background: var(--sb-growth); }
 :root[data-mode='kalma'] .sb-app [class^='sb-'] { transition: none; }
 
 :root[data-mode='pakinig'] .sb-app .sb-btn:not(.is-link) { min-height: 66px; font-size: 22px; }

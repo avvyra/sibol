@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { MODE_TILE, SbButton, SbCard, SbChoice, SbIcon, SbMasteryMeter, SbSheet, SbTag, SbTile, SbTopBar } from '../ui/sb/index.js'
-import { Mascot } from '../ui/Mascot.jsx'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  MODE_TILE, SbButton, SbCard, SbChoice, SbHeroTitle, SbIcon, SbMasteryMeter, SbMathFloat, SbSheet, SbTag, SbTile, SbTopBar,
+} from '../ui/sb/index.js'
 import { hasAnswered, loadStreak } from '../lib/mastery.js'
 import { loadHistory } from '../lib/history.js'
 import { LANGS } from '../lib/lang.js'
@@ -18,15 +19,17 @@ const DOMAIN_ROWS = [
 
 const ACHIEVEMENT_DEFS = [
   // Names and requirements resolve through i18n at render time.
-  { key: 'shape', icon: 'angle', tone: 'sky' },
-  { key: 'number', icon: 'hash', tone: 'mint' },
-  { key: 'data', icon: 'chart', tone: 'cheek' },
-  { key: 'streak', icon: 'flame', tone: 'sun' },
-  { key: 'quiz', icon: 'check', tone: 'cheek' },
-  { key: 'master', icon: 'trophy', tone: 'sun' },
+  { key: 'shape', icon: 'shape', tone: 'mint' },
+  { key: 'number', icon: 'number', tone: 'sky' },
+  { key: 'data', icon: 'data', tone: 'rose' },
+  { key: 'streak', icon: 'flame', tone: 'yellow' },
+  { key: 'quiz', icon: 'quiz', tone: 'lavender' },
+  { key: 'master', icon: 'trophy', tone: 'gold' },
 ]
 
-// The learner's profile. Design: design-reference/screens/Profile*.png
+const AWARDS_PER_ROW = 3
+
+// The learner's profile: who, progress, achievements, settings.
 export default function Progress({ competencies, mastery, studentName = '', grade = 6, online = true, lang = 'taglish', onChangeGrade, onLang, mode = 'none', onMode, soundButton = null }) {
   const tt = makeT(lang)
   const [answered, setAnswered] = useState(new Set())
@@ -59,6 +62,7 @@ export default function Progress({ competencies, mastery, studentName = '', grad
   const averagePct = Math.round(average * 100)
   const lessonsStarted = answered.size
   const lessonsInProgress = competencies.filter((competency) => isLessonInProgress(answered.has(competency.ref), mastery[competency.ref] ?? 0)).length
+  const nameSize = studentName.length > 20 ? 'is-long' : studentName.length > 11 ? 'is-mid' : ''
   const languageLabel = LANGS.find((language) => language.key === lang)?.label ?? 'English'
 
   const domainProgress = useMemo(() => DOMAIN_ROWS.map((row) => {
@@ -86,6 +90,7 @@ export default function Progress({ competencies, mastery, studentName = '', grad
       .sort((a, b) => Number(b.unlocked) - Number(a.unlocked))
   }, [competencies, domainProgress, history, mastery, streak])
   const unlockedAchievementCount = achievements.filter((achievement) => achievement.unlocked).length
+  const shownAchievements = achievements.slice(0, showAllAchievements ? undefined : AWARDS_PER_ROW)
   const achievementProgress = unlockedAchievementCount / ACHIEVEMENT_DEFS.length
 
   function togglePreference(section) {
@@ -139,38 +144,37 @@ export default function Progress({ competencies, mastery, studentName = '', grad
 
   return (
     <main className="sb-page has-nav">
-      <SbTopBar tt={tt} online={online}>{soundButton}</SbTopBar>
+      <SbMathFloat />
+      <div className="sb-hero is-cheek">
+        <SbTopBar tt={tt} online={online}>{soundButton}</SbTopBar>
+        <SbHeroTitle title={studentName || tt('profile.learner')} size={nameSize} scene="wink">
+          <SbTag>{tt('onboarding.gradeLabel', { grade })}</SbTag>
+        </SbHeroTitle>
+      </div>
+
       <div className="sb-profile">
-        <SbCard as="section" tone="board" className="sb-profile-board" aria-labelledby="profile-name">
-          <div className="sb-profile-who">
-            <Mascot size={98} alt="Gabo" scene="wink" />
-            <div>
-              <p>{tt('profile.myProfile')}</p>
-              <h1 id="profile-name" className={studentName.length > 14 ? 'is-long' : ''}>{studentName || tt('profile.learner')}</h1>
-              <SbTag tone="sun">{tt('onboarding.gradeLabel', { grade })}</SbTag>
-            </div>
-          </div>
+        <SbCard as="section" tone="board" className="sb-profile-board" aria-labelledby="progress-title">
           <div className="sb-profile-overall">
-            <span>{tt('profile.overall')}</span>
+            <div>
+              <h2 id="progress-title">{tt('profile.overall')}</h2>
+              {lessonsStarted > 0 && <p>{tt('profile.overallNote')}</p>}
+            </div>
             <strong>{averagePct}%</strong>
           </div>
           <SbMasteryMeter score={average} label={tt('profile.overall')} showValue={false} />
+          <ul className="sb-profile-stats" aria-label={tt('profile.learningSummary')}>
+            <li>
+              <span>{tt('profile.currentStreak')}</span>
+              <strong><SbIcon name="flame" size={26} />{tt(streak === 1 ? 'profile.dayCount' : 'profile.dayCountPlural', { count: streak })}</strong>
+              {streak > 0 && <span>{tt('profile.keepGoing')}</span>}
+            </li>
+            <li>
+              <span>{tt('progress.lessonsHeading')}</span>
+              <strong><SbIcon name="book" size={26} />{tt(lessonsStarted === 1 ? 'profile.lessonCount' : 'profile.lessonCountPlural', { count: lessonsStarted })}</strong>
+              <span>{tt('profile.inProgress', { count: lessonsInProgress })}</span>
+            </li>
+          </ul>
         </SbCard>
-
-        <section className="sb-profile-stats" aria-label={tt('profile.learningSummary')}>
-          <SbCard className="sb-profile-stat is-streak">
-            <SbIcon name="flame" size={30} />
-            <small>{tt('profile.currentStreak')}</small>
-            <strong>{tt(streak === 1 ? 'profile.dayCount' : 'profile.dayCountPlural', { count: streak })}</strong>
-            <span>{tt('profile.keepGoing')}</span>
-          </SbCard>
-          <SbCard className="sb-profile-stat">
-            <SbIcon name="book" size={30} />
-            <small>{tt('progress.lessonsHeading')}</small>
-            <strong>{tt(lessonsStarted === 1 ? 'profile.lessonCount' : 'profile.lessonCountPlural', { count: lessonsStarted })}</strong>
-            <span>{tt('profile.inProgress', { count: lessonsInProgress })}</span>
-          </SbCard>
-        </section>
 
         <SbCard as="section" className="sb-profile-awards" aria-labelledby="achievements-title">
           <div className="sb-profile-awards-head">
@@ -186,28 +190,35 @@ export default function Progress({ competencies, mastery, studentName = '', grad
             <i style={{ width: `${achievementProgress * 100}%` }} />
           </div>
           <div className="sb-profile-award-grid">
-            {achievements.slice(0, showAllAchievements ? undefined : 3).map((achievement) => (
-              <button
-                type="button"
-                key={achievement.key}
-                className={`sb-profile-award ${achievement.unlocked ? '' : 'is-locked'}`}
-                onClick={() => setRevealedAchievement((current) => current === achievement.key ? null : achievement.key)}
-                title={tt(`achievement.${achievement.key}.req`)}
-                aria-label={`${tt(`achievement.${achievement.key}.name`)}, ${tt(achievement.unlocked ? 'profile.unlocked' : 'progress.locked')}. ${tt(`achievement.${achievement.key}.req`)}`}
-              >
-                <span className={`sb-tile is-${achievement.tone}`}>
-                  <SbIcon name={achievement.icon} size={34} />
-                  <i><SbIcon name={achievement.unlocked ? 'check' : 'lock'} size={16} /></i>
-                </span>
-                <strong>{tt(`achievement.${achievement.key}.name`)}</strong>
-                {revealedAchievement === achievement.key && <small>{tt(`achievement.${achievement.key}.req`)}</small>}
-              </button>
-            ))}
+            {shownAchievements.map((achievement, index) => {
+              const row = shownAchievements.slice(index + 1 - AWARDS_PER_ROW, index + 1)
+              const revealed = (index + 1) % AWARDS_PER_ROW === 0 && row.find(({ key }) => key === revealedAchievement)
+              return (
+                <Fragment key={achievement.key}>
+                  <button
+                    type="button"
+                    className={`sb-profile-award is-${achievement.tone} ${achievement.unlocked ? '' : 'is-locked'}`}
+                    onClick={() => setRevealedAchievement((current) => current === achievement.key ? null : achievement.key)}
+                    title={tt(`achievement.${achievement.key}.req`)}
+                    aria-expanded={revealedAchievement === achievement.key}
+                    aria-label={`${tt(`achievement.${achievement.key}.name`)}, ${tt(achievement.unlocked ? 'profile.unlocked' : 'progress.locked')}. ${tt(`achievement.${achievement.key}.req`)}`}
+                  >
+                    <span className="sb-profile-badge">
+                      <AchievementIcon kind={achievement.icon} />
+                      <i><SbIcon name={achievement.unlocked ? 'check' : 'lock'} size={18} /></i>
+                    </span>
+                    <strong>{tt(`achievement.${achievement.key}.name`)}</strong>
+                  </button>
+                  {/* Under its own row, at full width, so it is easy to read. */}
+                  {revealed && <p className="sb-profile-award-req">{tt(`achievement.${revealed.key}.req`)}</p>}
+                </Fragment>
+              )
+            })}
           </div>
         </SbCard>
 
         <SbCard as="section" className="sb-profile-prefs" aria-labelledby="preferences-title">
-          <h2 id="preferences-title">{tt('profile.preferences')}</h2>
+          <h2 id="preferences-title">{tt('profile.settings')}</h2>
           {preferences.map((preference) => {
             const open = expandedPreference === preference.key
             return (
@@ -262,4 +273,26 @@ function hasPerfectQuiz(history, currentRefs) {
     if (correctRun >= 5) return true
   }
   return false
+}
+
+// The achievement drawings of the first version, copied unchanged.
+function AchievementIcon({ kind }) {
+  if (kind === 'shape') {
+    return <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 52 29 15l19 37H10Z" fill="var(--gb-surface-strong)" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" /><path d="m18 46 11-21 11 21H18Z" fill="none" stroke="currentColor" strokeWidth="2.5" /><path d="M42 12h10v40H42Z" fill="var(--gb-primary)" stroke="currentColor" strokeWidth="2.5" transform="rotate(-12 47 32)" /><path d="M46 18h6m-6 7h4m-4 7h6m-6 7h4" stroke="currentColor" strokeWidth="1.6" /></svg>
+  }
+  if (kind === 'number') {
+    return <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="10" width="44" height="44" rx="8" fill="var(--gb-surface-strong)" stroke="currentColor" strokeWidth="3" /><rect x="17" y="17" width="30" height="12" rx="3" fill="var(--gb-sky)" stroke="currentColor" strokeWidth="2" /><path d="M19 38h26M26 32v20M38 32v20" stroke="currentColor" strokeWidth="2.5" /><circle cx="21" cy="43" r="2" fill="var(--gb-primary)" /><circle cx="33" cy="37" r="2" fill="var(--gb-secondary)" /><circle cx="43" cy="48" r="2" fill="var(--gb-rose)" /></svg>
+  }
+  if (kind === 'data') {
+    return <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 52h34M15 47V34h8v13m4 0V22h8v25m4 0V14h8v33" fill="var(--gb-primary)" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" /><circle cx="43" cy="39" r="11" fill="var(--gb-surface-strong)" stroke="currentColor" strokeWidth="3" /><path d="m51 47 8 8" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></svg>
+  }
+  if (kind === 'flame') return <FlameIcon />
+  if (kind === 'quiz') {
+    return <svg viewBox="0 0 64 64" aria-hidden="true"><path d="m32 7 7 15 17 2-12 12 3 17-15-8-15 8 3-17L8 24l17-2Z" fill="var(--gb-surface-strong)" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" /><path d="m23 33 6 6 13-14" fill="none" stroke="var(--gb-success)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+  }
+  return <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 11h28v13c0 11-6 19-14 19s-14-8-14-19V11Z" fill="var(--gb-primary)" stroke="currentColor" strokeWidth="3" /><path d="M18 16H9v7c0 7 5 11 12 11m25-18h9v7c0 7-5 11-12 11M32 43v8m-10 4h20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /><path d="m32 17 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="var(--gb-surface-strong)" stroke="currentColor" strokeWidth="2" /></svg>
+}
+
+function FlameIcon() {
+  return <svg viewBox="0 0 48 56" width="42" height="46" aria-hidden="true"><path d="M27 3c3 10-2 13 5 20 4-4 4-8 3-11 8 7 11 16 9 25-2 10-10 16-20 16S5 46 4 36C3 26 9 18 16 10c0 8 3 11 5 13 5-7 5-13 6-20Z" fill="var(--gb-peach-hover)" stroke="var(--gb-outline)" strokeWidth="2.5" strokeLinejoin="round" /><path d="M24 27c5 6 8 10 6 16-1 4-4 7-8 7-5 0-8-4-8-9 0-4 3-8 7-12 0 4 1 5 3 7 2-3 1-6 0-9Z" fill="var(--gb-primary-soft)" /></svg>
 }

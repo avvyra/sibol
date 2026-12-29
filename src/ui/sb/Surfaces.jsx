@@ -1,4 +1,5 @@
 import gaboHead from '../../assets/gabo/gabo-head.webp'
+import { Mascot } from '../Mascot.jsx'
 import { SbBackButton } from './Buttons.jsx'
 import SbIcon from './Icons.jsx'
 
@@ -34,7 +35,7 @@ export const MODE_TILE = {
   hakbang: { icon: 'steps', tone: 'cheek' },
 }
 
-// What Teacher Gabo says.
+// What Teacher Gabo says. Add the class has-tail when he stands on its right.
 export function SbBubble({ as: Tag = 'div', className = '', children, ...props }) {
   return <Tag className={`sb-bubble ${className}`} {...props}>{children}</Tag>
 }
@@ -65,4 +66,24 @@ export function SbTopBar({ tt, online, onBack, children, className = '' }) {
       </div>
     </header>
   )
+}
+
+// Title of a main tab, with Teacher Gabo standing on the edge of the colored top.
+// Goes under SbTopBar inside .sb-hero. `scene` and `pose` are passed on to Mascot.
+export function SbHeroTitle({ id, title, size = '', scene, pose, children }) {
+  return (
+    <div className="sb-hero-title">
+      <div>
+        <h1 id={id} className={size}>{title}</h1>
+        {children}
+      </div>
+      <Mascot size={128} alt="" scene={scene} pose={pose} />
+    </div>
+  )
+}
+
+// Numbers and math signs drifting slowly behind a page. Must be the first child of
+// .sb-page. Off in Calm and still with reduced motion (components.css).
+export function SbMathFloat() {
+  return <div className="sb-float" aria-hidden="true"><i /></div>
 }

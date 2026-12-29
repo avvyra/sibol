@@ -27,6 +27,10 @@
   --sb-danger: #ab3029;
   --sb-danger-soft: #fbdcd8;
   --sb-focus: #1a1b2b;
+  /* The whole screen after an answer: the soft mint and danger with a little of the
+     full color, dark enough to notice and light enough for all text. */
+  --sb-right: #bde4d3;
+  --sb-wrong: #f8cbc5;
   --sb-leaf: 22px 7px 22px 7px;
   --sb-leaf-flip: 7px 22px 7px 22px;
   --sb-r-s: 10px;
@@ -49,4 +53,6 @@
 :root[data-mode='kalma'] .sb-app {
   --sb-ground: #f7f4ec;
   --sb-star: #e3e6f0;
+  --sb-right: #ebf2ea;
+  --sb-wrong: #f9eae4;
 }

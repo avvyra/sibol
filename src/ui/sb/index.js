@@ -3,9 +3,9 @@
 import './components.css'
 
 export { default as SbIcon } from './Icons.jsx'
-export { SbChoice, SbGaboButton } from './Answer.jsx'
+export { resultTint, SbChoice, SbGaboButton, SbVerdict } from './Answer.jsx'
 export { SbBackButton, SbButton, SbChip, SbIconButton, SbTabs } from './Buttons.jsx'
-export { MODE_TILE, SbBubble, SbCard, SbNetStatus, SbTag, SbTile, SbTopBar } from './Surfaces.jsx'
+export { MODE_TILE, SbBubble, SbCard, SbHeroTitle, SbMathFloat, SbNetStatus, SbTag, SbTile, SbTopBar } from './Surfaces.jsx'
 export { SbSearchField, SbTextField } from './Fields.jsx'
 export { domainTone, SbAccordion, SbLessonRow } from './LessonList.jsx'
 export { SbMasteryMeter, SbPlant, masteryStage } from './Mastery.jsx'

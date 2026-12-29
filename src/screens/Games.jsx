@@ -3,7 +3,8 @@ import { get, set } from 'idb-keyval'
 import { RichText } from '../ui/Primitives.jsx'
 import { Mascot } from '../ui/Mascot.jsx'
 import {
-  domainTone, SbBackButton, SbButton, SbCard, SbChip, SbChoice, SbIcon, SbMasteryMeter, SbMessage, SbNetStatus, SbTag, SbTextField,
+  domainTone, resultTint, SbBackButton, SbButton, SbCard, SbChip, SbChoice, SbHeroTitle, SbIcon, SbMasteryMeter,
+  SbMathFloat, SbMessage, SbNetStatus, SbTag, SbTextField, SbTopBar, SbVerdict,
 } from '../ui/sb/index.js'
 import { checkAnswer, choiceOptions } from '../lib/check.js'
 import { feedbackFor, vibrateCorrect, vibrateWrong } from '../lib/feedback.js'
@@ -203,13 +204,12 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
   if (!game) {
     return (
       <main key="picker" className="sb-page has-nav">
-        <GameTop online={online} tt={tt}>{soundButton}</GameTop>
-        <div className="sb-game-main">
-          <div className="sb-game-intro">
-            <h1>{tt('games.pick')}</h1>
-            <p>{tt('games.pickSub')}</p>
-          </div>
-          <SbMessage tone="tip" icon="game">{tt('games.pickNote')}</SbMessage>
+        <SbMathFloat />
+        <div className="sb-hero is-mint">
+          <SbTopBar tt={tt} online={online}>{soundButton}</SbTopBar>
+          <SbHeroTitle title={tt('games.pick')} scene="play"><p>{tt('games.pickSub')}</p></SbHeroTitle>
+        </div>
+        <div className="sb-game-main sb-game-picker">
           {GAMES.map((g) => (
             <button
               key={g.key}
@@ -220,14 +220,10 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
               }}
               className={`sb-game-pick is-${g.key}`}
             >
-              <span className="sb-game-pick-head">
-                <img src={g.image} alt="" width="105" height="105" />
-                <span><strong>{tt(`games.${g.key}.name`)}</strong><span>{tt(`games.${g.key}.tagline`)}</span></span>
-              </span>
-              <span className="sb-game-pick-foot">
-                <GameTags game={g} tt={tt} />
-                <SbIcon name="arrowRight" size={26} />
-              </span>
+              <img src={g.image} alt="" width="96" height="96" />
+              <span className="sb-game-pick-text"><strong>{tt(`games.${g.key}.name`)}</strong><span>{tt(`games.${g.key}.tagline`)}</span></span>
+              <SbIcon name="arrowRight" size={26} />
+              <GameTags game={g} tt={tt} />
             </button>
           ))}
         </div>
@@ -350,7 +346,7 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
   const domain = round.domain || 'Number and Algebra'
 
   return (
-    <main key="play" className="sb-page has-nav sb-game-play">
+    <main key="play" className={`sb-page has-nav sb-game-play ${resultTint(result)}`}>
       <GameTop title={tt(`games.${game.key}.name`)} heading backLabel={tt('common.back')} onBack={openPicker} online={online} tt={tt}>{soundButton}</GameTop>
 
       <div className="sb-game-main">
@@ -382,7 +378,7 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
             <div role="status">
               {result !== null && fb && (
                 <div className={`sb-game-feedback ${result ? 'is-good' : ''}`}>
-                  <SbIcon name={!result ? 'bulb' : ui.celebrate ? 'star' : 'check'} />
+                  <SbVerdict correct={result} />
                   <div>
                     <strong>{fb.headline}</strong>
                     {round.solution && <div><RichText>{localize(round.solution, lang)}</RichText></div>}
