@@ -1,0 +1,26 @@
+/* Preparing screen (Generating.jsx), on Teacher Gabo's squared paper. */
+.sb-app .sb-generating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 22px;
+  padding: 24px;
+  background-image:
+    linear-gradient(rgb(70 101 156 / 7%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(70 101 156 / 7%) 1px, transparent 1px);
+  background-size: 26px 26px;
+  text-align: center;
+}
+.sb-app .sb-generating > img { flex: none; width: 236px; height: 236px; margin: -14px 0 -8px; object-fit: contain; }
+.sb-app .sb-generating > div[role='status'] { display: grid; justify-items: center; gap: 8px; }
+.sb-app .sb-generating h1 { max-width: 320px; font-size: 32px; font-weight: 800; line-height: 1.15; }
+/* Two lines are kept free, so the bar does not jump when the message changes. */
+.sb-app .sb-generating p { max-width: 300px; min-height: 54px; color: var(--sb-muted); font-size: 18px; text-wrap: balance; }
+.sb-app .sb-generating > .sb-mastery { width: 260px; max-width: 100%; }
+.sb-app .sb-generating .sb-vine i { transition: width 300ms linear; }
+
+:root[data-mode='kalma'] .sb-app .sb-generating { background-image: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sb-app .sb-generating .sb-vine i { transition: none; }
+}

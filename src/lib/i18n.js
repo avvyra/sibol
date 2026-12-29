@@ -85,6 +85,7 @@ export const STRINGS = {
   'onboarding.gradeLabel': { en: 'Grade {grade}', fil: 'Grade {grade}', taglish: 'Grade {grade}' },
   'onboarding.name': { en: 'What is your name?', fil: 'Anong pangalan mo?', taglish: 'Anong pangalan mo?' },
   'onboarding.namePlaceholder': { en: 'Your name', fil: 'Pangalan mo', taglish: 'Name mo' },
+  'onboarding.privacy': { en: 'Stays on this device. No account needed.', fil: 'Nasa device na ito lang. Hindi kailangan ng account.', taglish: 'Nasa device na ito lang. No account needed.' },
   'onboarding.next': { en: 'Next', fil: 'Sunod', taglish: 'Sunod' },
   'onboarding.greeting': {
     en: 'Hello, {name}! I am Teacher Gabo, your math guide.',
@@ -128,6 +129,7 @@ export const STRINGS = {
   },
 
   // ---- nav tabs ----
+  'nav.main': { en: 'Main menu', fil: 'Pangunahing menu', taglish: 'Main menu' },
   'nav.lessons': { en: 'Lessons', fil: 'Aralin', taglish: 'Lessons' },
   'nav.practice': { en: 'Practice', fil: 'Pagsasanay', taglish: 'Practice' },
   'nav.games': { en: 'Games', fil: 'Laro', taglish: 'Games' },
@@ -139,6 +141,7 @@ export const STRINGS = {
   'home.greetingName': { en: 'Hello, {name}!', fil: 'Kumusta, {name}!', taglish: 'Kumusta, {name}!' },
   'home.grade': { en: 'Grade {grade}', fil: 'Grade {grade}', taglish: 'Grade {grade}' },
   'home.subtitle': { en: 'Where shall we go today?', fil: 'Saan tayo pupunta ngayon?', taglish: 'Saan tayo pupunta ngayon?' },
+  'home.viewAllTopics': { en: 'View all topics', fil: 'Tingnan lahat ng topics', taglish: 'Tingnan lahat ng topics' },
   'home.open': { en: 'OPEN', fil: 'BUKAS', taglish: 'OPEN' },
   'home.lessons.title': { en: 'Lessons', fil: 'Mga Aralin', taglish: 'Mga Aralin' },
   'home.lessons.status': { en: 'New lesson', fil: 'Bagong aralin', taglish: 'Bagong aralin' },
@@ -200,6 +203,7 @@ export const STRINGS = {
     fil: 'Magpatuloy sa pag-practice para ma-master ang bawat topic.',
     taglish: 'Magpatuloy sa pag-practice para ma-master ang bawat topic.',
   },
+  'difficulty.label': { en: 'Difficulty', fil: 'Antas ng hirap', taglish: 'Difficulty' },
   'difficulty.madali': { en: 'Easy', fil: 'Madali', taglish: 'Madali' },
   'difficulty.katamtaman': { en: 'Medium', fil: 'Katamtaman', taglish: 'Katamtaman' },
   'difficulty.mahirap': { en: 'Hard', fil: 'Mahirap', taglish: 'Mahirap' },
@@ -370,6 +374,9 @@ export const STRINGS = {
   'achievement.quiz.req': { en: 'Get a perfect score on one quiz.', fil: 'Kumuha ng perpektong marka sa isang pagsusulit.', taglish: 'Kumuha ng perfect score sa isang quiz.' },
   'achievement.master.name': { en: 'Math Master', fil: 'Math Master', taglish: 'Math Master' },
   'achievement.master.req': { en: 'Reach 100% mastery in any subject.', fil: 'Abutin ang 100% na kahusayan sa alinmang paksa.', taglish: 'Abutin ang 100% mastery sa kahit anong subject.' },
+  'brief.intro': { en: 'Lesson introduction', fil: 'Panimula sa aralin', taglish: 'Lesson introduction' },
+  'brief.previous': { en: 'Previous card', fil: 'Nakaraang card', taglish: 'Previous card' },
+  'brief.readBoth': { en: 'Read both cards to enter the class.', fil: 'Basahin ang dalawang card para makapasok sa klase.', taglish: 'Basahin ang parehong card para makapasok sa class.' },
   'brief.section': { en: 'Section {number}', fil: 'Bahagi {number}', taglish: 'Section {number}' },
   'sound.mute': { en: 'Turn sound off', fil: 'Patayin ang tunog', taglish: 'Patayin ang tunog' },
   'sound.unmute': { en: 'Turn sound on', fil: 'Buksan ang tunog', taglish: 'Buksan ang tunog' },

@@ -1,17 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { checkAnswer } from '../lib/check.js'
 import { localize } from '../lib/i18n.js'
 import { vibrateCorrect, vibrateWrong } from '../lib/feedback.js'
 import { sfx } from '../lib/sound.js'
-import { Button } from './Primitives.jsx'
+import { SbButton, SbCard, SbIcon, SbTag } from './sb/index.js'
 
 // calm (Kalma): no sound effect or shake on a wrong step. size 'large' (Hakbang):
-// the bigger step card from docs/DESIGN.md 8.4, styled in src/styles/modes.css.
+// the bigger step card. Styled in ui/sb/components.css; the games use it too.
 export default function StepScaffold({ item, lang, tt, onComplete, calm = false, size = 'normal' }) {
   const [step, setStep] = useState(0)
   const [input, setInput] = useState('')
   const [wrong, setWrong] = useState(false)
   const inputRef = useRef(null)
+  const inputId = useId()
   const steps = item.steps ?? []
 
   useEffect(() => {
@@ -44,14 +45,17 @@ export default function StepScaffold({ item, lang, tt, onComplete, calm = false,
   }
 
   return (
-    <div className={`step-scaffold gb-card bg-white p-4 ${size === 'large' ? 'is-large' : ''} ${wrong && !calm ? 'answer-shake' : ''}`}>
-      <p className="step-scaffold-counter text-xs font-extrabold uppercase tracking-wide text-ink/55">
-        {tt('class.stepCounter', { step: step + 1, total: steps.length })}
-      </p>
-      <p className="step-scaffold-prompt mt-2 font-display text-lg font-extrabold leading-snug">{localize(steps[step], lang)}</p>
-      <div className="mt-3 flex gap-2">
+    <SbCard as="section" className={`sb-step ${size === 'large' ? 'is-large' : ''} ${wrong && !calm ? 'answer-shake' : ''}`}>
+      <div className="sb-step-head">
+        <b>{tt('class.stepCounter', { step: step + 1, total: steps.length })}</b>
+        <SbTag tone="cheek" icon="steps">{tt('class.steps')}</SbTag>
+      </div>
+      <p className="sb-step-prompt">{localize(steps[step], lang)}</p>
+      <div className="sb-step-answer">
+        <label htmlFor={inputId}>{tt('common.yourAnswer')}</label>
         <input
           ref={inputRef}
+          id={inputId}
           autoFocus
           value={input}
           onChange={(event) => { setInput(event.target.value); setWrong(false) }}
@@ -59,12 +63,13 @@ export default function StepScaffold({ item, lang, tt, onComplete, calm = false,
           inputMode="decimal"
           pattern="[0-9.]*"
           type="text"
-          placeholder={tt('common.answerPlaceholder')}
-          className="step-scaffold-input min-w-0 flex-1 rounded-full border-[2.5px] border-outline px-4 py-3 text-lg font-bold outline-none focus:bg-cream"
+          aria-invalid={wrong || undefined}
+          aria-describedby={wrong ? `${inputId}-error` : undefined}
+          className={`sb-input ${wrong ? 'is-bad' : ''}`}
         />
-        <Button color="mint" className="step-scaffold-submit" onClick={submit} disabled={!input.trim()}>{tt('class.answer')}</Button>
+        <SbButton onClick={submit} disabled={!input.trim()}>{tt('class.answer')}</SbButton>
       </div>
-      {wrong && <p className="mt-2 text-sm font-extrabold text-[var(--gb-danger)]">{tt('classroom.tryAgain')}</p>}
-    </div>
+      {wrong && <p id={`${inputId}-error`} className="sb-field-error" role="alert"><SbIcon name="repeat" size={22} />{tt('classroom.tryAgain')}</p>}
+    </SbCard>
   )
 }

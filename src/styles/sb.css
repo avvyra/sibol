@@ -1,0 +1,52 @@
+/* SIBOL redesign tokens. The names are new on purpose: the --gb-* variables stay
+   exactly as they are, because the 3D class uses them. Everything is scoped to
+   .sb-app, which App.jsx never wraps around the 3D class. Values come from
+   design-reference/tokens.css. */
+.sb-app {
+  /* sampled from Teacher Gabo: headphones, star, cheeks, fur, outline */
+  --sb-ground: #fff9ec;
+  --sb-surface: #ffffff;
+  --sb-sunk: #f5ecd9;
+  --sb-line: #e8dfc9;
+  --sb-edge: #7c788a;
+  --sb-ink: #1a1b2b;
+  --sb-muted: #565365;
+  --sb-blue: #46659c;
+  --sb-blue-deep: #344e7d;
+  --sb-blue-soft: #e4ebf6;
+  --sb-growth: #8fabd6;
+  --sb-star: #ffcb3d;
+  --sb-star-soft: #fff0c4;
+  --sb-star-deep: #664500;
+  --sb-cheek: #f6917b;
+  --sb-cheek-soft: #ffe2da;
+  --sb-cheek-deep: #a83a2b;
+  --sb-mint: #6fb99c;
+  --sb-mint-soft: #d8f0e6;
+  --sb-mint-deep: #17694f;
+  --sb-danger: #ab3029;
+  --sb-danger-soft: #fbdcd8;
+  --sb-focus: #1a1b2b;
+  --sb-leaf: 22px 7px 22px 7px;
+  --sb-leaf-flip: 7px 22px 7px 22px;
+  --sb-r-s: 10px;
+  --sb-r-m: 16px;
+  --sb-r-l: 24px;
+  --sb-lift: 0 1px 2px rgb(26 27 43 / 8%), 0 8px 24px -12px rgb(26 27 43 / 24%);
+  --sb-ease: cubic-bezier(0.2, 0.8, 0.3, 1);
+
+  /* Fonts are bundled in main.jsx. They are variables, not a font-family on the
+     wrapper, so a screen keeps its old look until its own phase. */
+  --sb-font-display: 'Baloo 2', 'Trebuchet MS', sans-serif;
+  --sb-font-text: 'Atkinson Hyperlegible', Verdana, sans-serif;
+
+  /* Screens size themselves against #root, so the wrapper has to pass its height
+     on. It must never get a transform: the nav and dialogs are position: fixed. */
+  height: 100%;
+}
+
+/* Calm: quieter page and no star yellow. */
+:root[data-mode='kalma'] .sb-app {
+  --sb-ground: #f7f4ec;
+  --sb-star: #e3e6f0;
+}

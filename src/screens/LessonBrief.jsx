@@ -1,90 +1,161 @@
-import { useState } from 'react'
-import { Button, Doodles } from '../ui/Primitives.jsx'
-import { Mascot } from '../ui/Mascot.jsx'
-import OnlineBadge from '../ui/OnlineBadge.jsx'
-import SoundToggle from '../ui/SoundToggle.jsx'
+import { useEffect, useRef, useState } from 'react'
+import LessonIcon from '../ui/LessonIcon.jsx'
+import {
+  domainTone, masteryStage, SbButton, SbCard, SbIcon, SbIconButton, SbMasteryMeter, SbMessage, SbPlant, SbTile, SbTopBar,
+} from '../ui/sb/index.js'
 import { masteryColor } from '../lib/mastery.js'
 import { topicTitleLocalized, topicArea } from '../lib/topics.js'
 import { makeT, localize } from '../lib/i18n.js'
 import { lessonTeaching } from '../lib/lesson-teaching.js'
 import './LessonBrief.css'
 
-export default function LessonBrief({ competency: c, score = 0, answered = false, online = true, lang = 'taglish', onEnter, onEnter3D, onBack }) {
-  const tt = makeT(lang), title = topicTitleLocalized(c.ref, c.competency, lang), teaching = lessonTeaching(c)
-  const pct = Math.round((score ?? 0) * 100), area = topicArea(c.ref, c.domain)
-  const tasks = [tt('brief.task.understandShort'), tt('brief.task.answerShort'), tt('brief.task.askShort')]
-  const [step, setStep] = useState(0), [furthest, setFurthest] = useState(0)
-  const [unlocked, setUnlocked] = useState(false), [direction, setDirection] = useState('forward')
+const TABS = ['brief.lessonOverview', 'brief.lessonSteps']
+const TASKS = [
+  { icon: 'book', tone: 'mint', key: 'brief.task.understandShort' },
+  { icon: 'pencil', tone: 'sun', key: 'brief.task.answerShort' },
+  { icon: 'hand', tone: 'sky', key: 'brief.task.askShort' },
+]
 
-  const back = () => { if (step === 1) { setDirection('backward'); setStep(0) } }
-  const next = () => {
-    if (step === 0) { setDirection('forward'); setFurthest(1); setStep(1) }
-    else { setFurthest(1); setUnlocked(true) }
-  }
+export default function LessonBrief({ competency: c, score = 0, answered = false, online = true, lang = 'taglish', onEnter, onEnter3D, onBack, soundButton }) {
+  const tt = makeT(lang), title = topicTitleLocalized(c.ref, c.competency, lang), teaching = lessonTeaching(c)
+  // `furthest` is the last part opened; Done on the second part opens the classes.
+  const [step, setStep] = useState(0), [furthest, setFurthest] = useState(0)
+  const [unlocked, setUnlocked] = useState(false)
+  const tabRefs = useRef([]), tabListRef = useRef(null), entryRef = useRef(null), enterRef = useRef(null)
+
   const openViewed = (target) => {
-    if (target <= furthest) { setDirection(target < step ? 'backward' : 'forward'); setStep(target) }
+    if (target <= furthest) setStep(target)
   }
-  return <div className="lesson-brief-page gb-shell relative flex min-h-screen flex-col px-4 pb-28 pt-4">
-    <div className="lesson-brief-doodles"><Doodles /></div>
-    <header className="lesson-brief-header">
-      <button className="lesson-brief-header-back" onClick={onBack}>{tt('common.back')}</button>
-      <div className="lesson-brief-header-meta"><OnlineBadge online={online} /><span className="lesson-brief-brand"><Mascot size={22} pose="head" />SIBOL</span></div>
-    </header>
-    <main className="lesson-brief-content">
-      <div className={`lesson-brief-carousel is-step-${step + 1}`} aria-label="Lesson introduction">
-      <div key={`${step}-${lang}`} className={`lesson-brief-slide lesson-brief-slide-${step + 1} is-${direction}`}>
-        {step === 0 && <section className="lesson-brief-section" aria-labelledby="lesson-overview-title"><span className="lesson-brief-illustration" aria-hidden="true" />
-          <h2 className="lesson-brief-section-title">{tt('brief.lessonOverview')}</h2>
-          <p className="lesson-brief-domain">{tt(`domain.${c.domain}`)}</p>
-          <h1 id="lesson-overview-title" className="lesson-brief-title">{title}</h1>
-          <p className="lesson-brief-explanation">{localize(teaching.explanation, lang)}</p>
-          <div className="lesson-brief-standard"><span className="lesson-brief-check" aria-hidden="true">{'\u2713'}</span><div><p className="font-extrabold">{lang === 'en' ? tt('brief.contentStandard') : tt('brief.lessonGoal')}</p><p>{lang === 'en' ? c.content_standard : localize(teaching.example.prompt, lang)}</p></div></div>
-        </section>}
-        {step === 1 && <section className="lesson-brief-section" aria-labelledby="lesson-tasks-title"><span className="lesson-brief-illustration" aria-hidden="true" />
-          <h2 id="lesson-tasks-title" className="lesson-brief-section-title">{tt('brief.whatYouDo')}</h2>
-          <p className="lesson-brief-domain lesson-brief-steps-label">{tt('brief.lessonSteps')}</p>
-          <ol className="lesson-brief-task-list">{tasks.map((task, index) => <li key={index}><span className="lesson-brief-task-number">{index + 1}</span><span>{task}</span></li>)}</ol>
-          <div className="lesson-brief-learning-tip"><span className="lesson-brief-learning-tip-icon" aria-hidden="true">i</span><div><h3>{tt('brief.learningTip')}</h3><p>{tt('brief.learningTipText')}</p></div></div>
-        </section>}
+  const next = () => {
+    setFurthest(1)
+    if (step === 0) setStep(1)
+    else setUnlocked(true)
+  }
+
+  // A new part starts at its top, even when Next was far down a small screen.
+  useEffect(() => {
+    if (furthest) tabListRef.current.scrollIntoView({ block: 'nearest' })
+  }, [step, furthest])
+
+  // Done disappears once pressed, so the keyboard moves on to the button it opened.
+  useEffect(() => {
+    if (!unlocked) return
+    enterRef.current.focus({ preventScroll: true })
+    entryRef.current.scrollIntoView({ block: 'nearest' })
+  }, [unlocked])
+
+  const onTabKey = (event) => {
+    const target = { ArrowLeft: 0, Home: 0, ArrowRight: 1, End: 1 }[event.key]
+    if (target === undefined) return
+    event.preventDefault()
+    if (target > furthest) return
+    openViewed(target)
+    tabRefs.current[target].focus()
+  }
+
+  // The big size in the design fits short titles; this keeps long ones whole.
+  const longTitle = title.length > 18 || title.split(' ').some((word) => word.length > 10)
+
+  return (
+    <main className="sb-page has-nav sb-brief">
+      <SbCard tone="board" className="sb-brief-board">
+        <SbTopBar tt={tt} online={online} onBack={onBack}>{soundButton}</SbTopBar>
+        <div className="sb-brief-title">
+          <div>
+            <h1 className={longTitle ? 'is-long' : ''}>{title}</h1>
+            <p>{tt(`domain.${c.domain}`)}</p>
+          </div>
+          <LessonIcon refId={c.ref} title={title} competency={c.competency} domain={c.domain} size={longTitle ? 88 : 112} strokeWidth={1.9} />
+        </div>
+        {answered && <SbMasteryMeter score={score} label={tt('common.mastery')} />}
+      </SbCard>
+
+      <div className="sb-brief-main">
+        <SbCard as="section" className="sb-brief-lesson" aria-label={tt('brief.intro')}>
+          <div className="sb-parts" role="tablist" ref={tabListRef} aria-label={tt('brief.intro')} onKeyDown={onTabKey}>
+            {TABS.map((key, index) => (
+              <button
+                key={key}
+                ref={(node) => { tabRefs.current[index] = node }}
+                type="button"
+                role="tab"
+                id={`sb-brief-tab-${index}`}
+                className={index < furthest || unlocked ? 'is-done' : ''}
+                aria-selected={index === step}
+                aria-controls={index === step ? 'sb-brief-panel' : undefined}
+                tabIndex={index === step ? 0 : -1}
+                disabled={index > furthest}
+                onClick={() => openViewed(index)}
+              >
+                {tt(key)}
+              </button>
+            ))}
+          </div>
+
+          <div key={step} id="sb-brief-panel" className="sb-brief-panel" role="tabpanel" aria-labelledby={`sb-brief-tab-${step}`}>
+            {step === 0 ? (
+              <>
+                <p className="sb-brief-explanation">{localize(teaching.explanation, lang)}</p>
+                <SbMessage icon="check" title={tt(lang === 'en' ? 'brief.contentStandard' : 'brief.lessonGoal')}>
+                  {lang === 'en' ? c.content_standard : localize(teaching.example.prompt, lang)}
+                </SbMessage>
+              </>
+            ) : (
+              <>
+                <h2>{tt('brief.whatYouDo')}</h2>
+                <ol>
+                  {TASKS.map(({ icon, tone, key }) => <li key={key}><SbTile icon={icon} tone={tone} /><span>{tt(key)}</span></li>)}
+                </ol>
+                <SbMessage tone="tip" title={tt('brief.learningTip')}>{tt('brief.learningTipText')}</SbMessage>
+              </>
+            )}
+          </div>
+
+          {!unlocked && (
+            <div className="sb-brief-turn">
+              {step === 1 && <SbIconButton icon="back" label={tt('brief.previous')} onClick={() => setStep(0)} />}
+              <SbButton onClick={next}>{tt(step === 1 ? 'common.done' : 'common.next')}</SbButton>
+            </div>
+          )}
+        </SbCard>
+
+        {/* modes.css hides .lesson-brief-3d in Calm. */}
+        <section className="sb-brief-entry" aria-live="polite" ref={entryRef}>
+          <SbButton ref={enterRef} variant="sun" full className="sb-brief-enter" icon={unlocked ? undefined : 'lock'} iconEnd={unlocked ? 'arrowRight' : undefined} disabled={!unlocked} onClick={onEnter}>
+            {tt('brief.enter2d')}
+          </SbButton>
+          <SbButton variant="ghost" full className="lesson-brief-3d" icon={unlocked ? undefined : 'lock'} disabled={!unlocked} onClick={onEnter3D}>
+            {tt('brief.enter3d')}
+          </SbButton>
+          {!unlocked && <p>{tt('brief.readBoth')}</p>}
+        </section>
+
+        <ProgressSummary c={c} score={score} answered={answered} tt={tt} />
       </div>
-      <nav className="lesson-brief-nav" aria-label="Lesson introduction steps">
-        <button type="button" className="lesson-brief-nav-button" onClick={back} disabled={!step}><span aria-hidden="true">&larr;</span><span>{tt('common.back')}</span></button>
-        <div className="lesson-brief-dots">{[0,1].map((dot) => <button key={dot} type="button" className={`${dot === step ? 'is-active' : ''} ${dot <= furthest ? 'is-viewed' : 'is-locked'}`} disabled={dot > furthest} aria-label={tt('brief.section', { number: dot + 1 })} aria-current={dot === step ? 'step' : undefined} onClick={() => openViewed(dot)} />)}</div>
-        <button type="button" className="lesson-brief-nav-button is-next" onClick={next} disabled={step === 1 && unlocked}><span>{step === 1 ? tt('common.done') : tt('common.next')}</span><span aria-hidden="true">&rarr;</span></button>
-      </nav>
-      </div>
-      <ProgressSummary answered={answered} pct={pct} questions={c.items.length} category={tt(`domain.${area}`)} level={tt(`band.${masteryColor(score).band}`)} title={tt('brief.yourProgress')} labels={{ mastery: tt('common.mastery'), questions: tt('brief.questions'), category: tt('brief.category'), level: tt('brief.level') }} />
-      <section className={`lesson-brief-entry ${unlocked ? 'is-unlocked' : 'is-locked'}`} aria-live="polite">
-      <div className="lesson-brief-mode-grid">
-        <Button color="mint" className="lesson-brief-mode-button" onClick={onEnter} disabled={!unlocked}>{!unlocked && <span className="lesson-brief-lock" aria-hidden="true" />}{tt('brief.enter2d')}</Button>
-        <Button color="sky" className="lesson-brief-mode-button lesson-brief-3d" onClick={onEnter3D} disabled={!unlocked}>{!unlocked && <span className="lesson-brief-lock" aria-hidden="true" />}{tt('brief.enter3d')}</Button>
-      </div>
-    </section>
-      <SoundToggle className="lesson-brief-page-sound" lang={lang} />
     </main>
-  </div>
+  )
 }
-function ProgressSummary({ answered, pct, questions, category, level, title, labels }) {
-  const metrics = [
-    { accent: 'mint', icon: 'M', value: answered ? `${pct}%` : '\u2014', label: labels.mastery },
-    { accent: 'yellow', icon: '?', value: String(questions), label: labels.questions },
-    { accent: 'blue', icon: '#', value: category, label: labels.category },
-    { accent: 'pink', icon: 'L', value: level, label: labels.level },
+
+function ProgressSummary({ c, score, answered, tt }) {
+  const { pct, stage } = masteryStage(score), area = topicArea(c.ref, c.domain)
+  const facts = [
+    { tone: 'mint', art: <SbPlant stage={stage} size={28} />, value: answered ? `${pct}%` : '\u2014', label: tt('common.mastery') },
+    { tone: 'sun', art: <SbIcon name="pencil" />, value: c.items.length, label: tt('brief.questions') },
+    { tone: domainTone(area), art: <LessonIcon domain={area} size={28} />, value: tt(`domain.${area}`), label: tt('brief.category') },
+    { tone: 'cheek', art: <SbIcon name="chart" />, value: tt(`band.${masteryColor(score).band}`), label: tt('brief.level') },
   ]
   return (
-    <section className="lesson-brief-progress-summary" aria-labelledby="lesson-progress-title">
-      <h2 id="lesson-progress-title">{title}</h2>
-      <div className="lesson-brief-progress-metrics">
-        {metrics.map((metric) => (
-          <div key={metric.label} className={`lesson-brief-progress-metric is-${metric.accent}`}>
-            <span className="lesson-brief-progress-icon" aria-hidden="true">{metric.icon}</span>
-            <span className="lesson-brief-progress-copy">
-              <strong>{metric.value}</strong>
-              <small>{metric.label}</small>
-            </span>
-          </div>
+    <SbCard as="section" className="sb-brief-progress" aria-labelledby="sb-brief-progress-title">
+      <h2 id="sb-brief-progress-title">{tt('brief.yourProgress')}</h2>
+      <ul>
+        {facts.map(({ tone, art, value, label }) => (
+          <li key={label}>
+            <span className={`sb-tile is-${tone}`}>{art}</span>
+            <strong>{value}</strong>
+            <small>{label}</small>
+          </li>
         ))}
-      </div>
-    </section>
+      </ul>
+    </SbCard>
   )
 }

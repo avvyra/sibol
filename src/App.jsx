@@ -45,6 +45,7 @@ export default function App() {
   const [active, setActive] = useState(null)
   const [current, setCurrent] = useState(null)
   const [topicMode, setTopicMode] = useState('browse')
+  const [briefOrigin, setBriefOrigin] = useState('start') // the screen that opened the lesson brief
   const [online, setOnline] = useState(navigator.onLine)
   const [lang, setLangState] = useState(DEFAULT_LANG)
   const [mode, setModeState] = useState(DEFAULT_MODE)
@@ -154,20 +155,25 @@ export default function App() {
     document.documentElement.dataset.mode = mode
   }, [mode])
 
-  function withNav(activeKey, node, showSound = true) {
+  function withNav(activeKey, node) {
     return (
       <>
         {node}
-        {showSound && modeUi(mode).music && <SoundToggle lang={lang} />}
         <BottomNav active={activeKey} onNav={navTo} lang={lang} />
       </>
     )
+  }
+
+  function openBrowse() {
+    setTopicMode('browse')
+    setScreen('topics')
   }
 
   function goBrief(competency) {
     if (!competency) return
     setActive(competency)
     setCurrent(competency)
+    setBriefOrigin(screen)
     setScreen('brief')
   }
 
@@ -226,10 +232,15 @@ export default function App() {
     />
   )
 
+  // The sound button of the top bars. Calm has no music, so no button.
+  const soundButton = modeUi(mode).music ? <SoundToggle lang={lang} /> : null
+
+  // The redesign lives inside .sb-app. The 3D class and its loading message stay
+  // outside it, so none of the new styles can reach them (design-reference/RULES.md).
   return (
     <>
-      {renderScreen()}
-      <OfflineBanner online={online} tt={(key, vars) => t(key, lang, vars)} />
+      {screen === 'classroom3d' ? renderScreen() : <div className="sb-app">{renderScreen()}</div>}
+      <OfflineBanner online={online} over3d={screen === 'classroom3d'} tt={(key, vars) => t(key, lang, vars)} />
       {modeCover}
     </>
   )
@@ -276,12 +287,15 @@ export default function App() {
           grade={grade}
           online={online}
           onPick={goBrief}
+          onViewAll={openBrowse}
+          soundButton={soundButton}
         />
       ))
 
     case 'topics':
       return withNav(topicMode === 'practice' ? 'practice' : 'lessons', (
         <TopicPicker
+          key={topicMode}
           online={online}
           lang={lang}
           competencies={content}
@@ -289,14 +303,15 @@ export default function App() {
           due={due}
           grade={grade}
           mode={topicMode}
-          onBrowse={() => setTopicMode('browse')}
+          onBrowse={openBrowse}
           onPick={goBrief}
-          onBack={() => setScreen(topicMode === 'practice' ? 'home' : 'start')}
+          onBack={() => setScreen('start')}
+          soundButton={soundButton}
         />
       ))
 
     case 'brief':
-      return withNav('practice', (
+      return withNav(briefOrigin === 'topics' && topicMode === 'practice' ? 'practice' : 'lessons', (
         <LessonBrief
           online={online}
           lang={lang}
@@ -305,9 +320,10 @@ export default function App() {
           answered={Object.prototype.hasOwnProperty.call(mastery, active.ref)}
           onEnter={() => enterClassroom('2d')}
           onEnter3D={() => enterClassroom('3d')}
-          onBack={() => setScreen('topics')}
+          onBack={() => setScreen(briefOrigin)}
+          soundButton={soundButton}
         />
-      ), false)
+      ))
 
     case 'classroom':
       return (
@@ -360,12 +376,13 @@ export default function App() {
           onLang={changeLang}
           mode={mode}
           onMode={changeMode}
+          soundButton={soundButton}
         />
       ))
 
     case 'games':
       return withNav('games', (
-        <Games online={online} grade={grade} competencies={content} mastery={mastery} lang={lang} onAnswered={handleAnswered} />
+        <Games online={online} grade={grade} competencies={content} mastery={mastery} lang={lang} mode={mode} onAnswered={handleAnswered} soundButton={soundButton} />
       ))
 
     default:
@@ -379,6 +396,8 @@ export default function App() {
           grade={grade}
           online={online}
           onPick={goBrief}
+          onViewAll={openBrowse}
+          soundButton={soundButton}
         />
       ))
   }

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>House Builder: preparing</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./sibol.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@500;600;700;800&display=swap">
+<style>
+body{margin:0;background:#fff9ec}
+a{color:#46659c}a:hover{color:#344e7d}
+</style>
+</helmet>
+<main class="solo paper center" style="justify-content: center; gap: 22px; padding: 24px; position: relative">
+  <a href="GamePlay-House.dc.html" aria-label="Go to the next screen" style="display: block; width: 220px; height: 210px"><img src="../../src/assets/gabo/gabo-play.webp" alt="" style="width: 100%; height: 100%; object-fit: contain"></a>
+  <div class="col center g8" role="status" aria-live="polite"><h1>Preparing your questions…</h1><p class="muted" style="font-size: 18px; min-height: 54px; max-width: 300px">{{msg}}</p></div>
+  <div style="width: 260px"><div class="row g8"><div class="vine"><i style="width: {{w}}; transition: width .3s linear; animation: none"></i></div><svg aria-hidden="true" class="plant {{st}}" width="44" height="44" viewBox="0 0 28 28"><path d="M5 25c5-2.500 13-2.500 18 0" fill="none" stroke="#a83a2b" stroke-width="2.400" stroke-linecap="round"/><path class="p0" d="M14 23c-3.500-1-4-5 0-8 4 3 3.500 7 0 8Z" fill="#f6917b" stroke="#a83a2b" stroke-width="1.600"/><path class="p1" d="M14 24V12" fill="none" stroke="#3c588b" stroke-width="2.200" stroke-linecap="round"/><path class="p1" d="M14 18C9 18 5.500 15 5 10c5 0 8.500 3 9 8ZM14 17c.5-5 4-8 9-8 0 5-4 8-9 8Z" fill="#8fabd6" stroke="#3c588b" stroke-width="1.400"/><path class="p2" d="M14 12C10 12 8 9 8 5c4 0 6 3 6 7ZM14 11c0-4 2-7 6-7 0 4-2 7-6 7Z" fill="#c6d5ec" stroke="#3c588b" stroke-width="1.400"/><circle class="p3" cx="14" cy="6" r="4.200" fill="#ffcb3d" stroke="#664500" stroke-width="1.400"/></svg></div></div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = {"t": 4};
+  componentDidMount() { this.k = setInterval(() => this.setState((s) => ({ t: s.t > 16 ? 0 : s.t + 0.5 })), 500); }
+  componentWillUnmount() { clearInterval(this.k); }
+  renderVals() {
+    const t = this.state.t, m = [`Teacher Gabo is building this practice session.`, `Matching questions to your level…`, `Double-checking every answer…`, `Almost ready…`], p = 12 + 83 * (1 - Math.exp(-t / 9));
+    return { msg: m[Math.min(3, Math.floor(t / 3.2))], w: p + '%', st: p > 80 ? 's2' : p > 45 ? 's1' : 's0' };
+  }
+}
+</script>
+</body>
+</html>

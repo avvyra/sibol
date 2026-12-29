@@ -1,18 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Button, RefBadge, MasteryBar, RichText } from '../ui/Primitives.jsx'
-import { Mascot, SpeechBubble } from '../ui/Mascot.jsx'
-import OnlineBadge from '../ui/OnlineBadge.jsx'
+import { RichText } from '../ui/Primitives.jsx'
+import { Mascot } from '../ui/Mascot.jsx'
 import MicMeter from '../ui/MicMeter.jsx'
 import { revealSoon } from '../lib/scroll.js'
 import { checkAnswer, choiceOptions } from '../lib/check.js'
 import { speak, stopSpeaking, pauseSpeaking, resumeSpeaking, isSpeechSupported } from '../lib/speech.js'
 import { askTeacherGabay, SOURCE } from '../lib/tutor.js'
-import { answerHint, speechLang } from '../lib/lang.js'
+import { speechLang } from '../lib/lang.js'
 import { makeT, localize, localizeChoice } from '../lib/i18n.js'
 import { feedbackFor, vibrateCorrect, vibrateWrong } from '../lib/feedback.js'
 import { recordAttempt } from '../lib/history.js'
 import { topicTitleLocalized } from '../lib/topics.js'
-import { EarIcon, PlayCircleIcon, PauseCircleIcon, RaiseHandIcon, LightbulbIcon } from '../ui/Icons.jsx'
+import {
+  masteryStage, SbBubble, SbButton, SbCard, SbChoice, SbGaboButton, SbIcon, SbIconButton, SbMasteryMeter, SbMessage, SbNetStatus,
+  SbPlant, SbSheet, SbTag, SbTextField, useKeyboardSpace,
+} from '../ui/sb/index.js'
 import StepScaffold from '../ui/StepScaffold.jsx'
 import { ChoiceVisual, QuestionVisual } from '../ui/LearningVisual.jsx'
 import { visualKeyForCompetency } from '../lib/visual-assets.js'
@@ -54,15 +56,6 @@ function uniqueIncorrectAnswers(answers = []) {
   return [...byQuestion.values()].filter((answer) => !answer.correct)
 }
 
-function LockIcon() {
-  return (
-    <svg className="classroom-tab-lock" viewBox="0 0 20 20" aria-hidden="true">
-      <rect x="4" y="8" width="12" height="9" rx="2" fill="currentColor" />
-      <path d="M7 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  )
-}
-
 export default function Classroom({ competency, questions, questionSource = 'bundled', score, answered = false, online, lang = 'taglish', mode, onLang, onAnswered, onExit }) {
   const c = useMemo(() => ({ ...competency, items: questions?.length ? questions : competency.items }), [competency, questions])
   const teaching = useMemo(() => lessonTeaching(c), [c])
@@ -72,7 +65,6 @@ export default function Classroom({ competency, questions, questionSource = 'bun
   const [explanationComplete, setExplanationComplete] = useState(false)
   const [exampleComplete, setExampleComplete] = useState(false)
   const [teacherOpen, setTeacherOpen] = useState(false)
-  const [mascotPressed, setMascotPressed] = useState(false)
 
   const [idx, setIdx] = useState(0)
   const [input, setInput] = useState('')
@@ -90,12 +82,12 @@ export default function Classroom({ competency, questions, questionSource = 'bun
   const inputRef = useRef(null)
   const actionRef = useRef(null)
   const panelRef = useRef(null)
-  // Tapping Teacher Gabo or Ask Teacher scrolls the opened panel into view (it
-  // opens below the fold on phones).
-  const teacherRef = useRef(null)
+  const pageRef = useRef(null)
+  // Ask Teacher scrolls its form into view inside the sheet.
   const askRef = useRef(null)
+  const replyRef = useRef(null)
   const contentEndRef = useRef(null)
-  const teacherZoneRef = useRef(null)
+  useKeyboardSpace(pageRef)
 
   // --- Teacher Gabo live tutor ---
   const [askOpen, setAskOpen] = useState(false)
@@ -151,28 +143,6 @@ export default function Classroom({ competency, questions, questionSource = 'bun
     return () => observer.disconnect()
   }, [tab])
 
-  useEffect(() => {
-    if (!teacherOpen) return undefined
-    const onPointerDown = (event) => {
-      if (!teacherZoneRef.current?.contains(event.target)) {
-        setTeacherOpen(false)
-        setAskOpen(false)
-      }
-    }
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setTeacherOpen(false)
-        setAskOpen(false)
-      }
-    }
-    document.addEventListener('pointerdown', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [teacherOpen])
-
   // What Teacher Gabo "says" — drives both the bubble and voice-out.
   const bubble = useMemo(() => {
     if (tab === 'explain') return tt('class.bubble.explain')
@@ -225,16 +195,14 @@ export default function Classroom({ competency, questions, questionSource = 'bun
   }
 
   useEffect(() => {
-    if (teacherOpen) revealSoon(teacherRef, 'start')
-  }, [teacherOpen])
-
-  useEffect(() => {
     if (askOpen) revealSoon(askRef)
   }, [askOpen])
 
+  useEffect(() => {
+    if (reply) revealSoon(replyRef, 'nearest')
+  }, [reply])
+
   function toggleTeacher() {
-    setMascotPressed(true)
-    window.setTimeout(() => setMascotPressed(false), 360)
     setTeacherOpen((current) => !current)
     if (teacherOpen) setAskOpen(false)
   }
@@ -410,494 +378,358 @@ export default function Classroom({ competency, questions, questionSource = 'bun
 
   const lessonTitle = topicTitleLocalized(c.ref, c.competency, lang)
   const lessonSupport = localize(c.competency, lang)
+  const gaboButton = (
+    <SbGaboButton
+      className={avatarState}
+      onClick={toggleTeacher}
+      aria-haspopup="dialog"
+      aria-expanded={teacherOpen}
+      label={teacherOpen ? tt('class.teacherClose') : tt('class.teacherOpen')}
+    />
+  )
+  const masteryRow = answered && (
+    <div className="sb-class-mastery">
+      <span>{tt('common.mastery')}</span>
+      <SbMasteryMeter score={score} label={tt('common.mastery')} />
+    </div>
+  )
 
   return (
-    <div className={`classroom-page gb-shell relative flex min-h-screen flex-col bg-cream ${tab === 'practice' ? 'is-practice-tab' : ''}`}>
-      <header className="classroom-header flex items-center justify-between gap-3">
-        <button className="classroom-exit gb-chip bg-white" onClick={onExit}>
-          <span aria-hidden="true">&larr;</span>
-          {tt('common.exit')}
-        </button>
-        <OnlineBadge online={online} className="classroom-online" />
-      </header>
+    <div ref={pageRef} className="sb-page sb-classroom">
+      {/* inert: while Teacher Gabo's sheet is open, nothing behind it can take focus. */}
+      <div className="sb-class" inert={teacherOpen}>
+        <header className="sb-top">
+          <SbButton variant="ghost" small sound={false} icon="back" onClick={onExit}>{tt('common.exit')}</SbButton>
+          <SbNetStatus online={online} tt={tt} />
+        </header>
 
-      <div className="classroom-heading">
-        <RefBadge refId={c.ref} domain={tt(`domain.${c.domain}`)} />
-        <h1 className="classroom-title font-display font-extrabold leading-tight">{lessonTitle}</h1>
-        {lessonSupport && lessonSupport !== lessonTitle && (
-          <p className="classroom-support font-bold text-ink/70">{lessonSupport}</p>
+        <main className="sb-class-main">
+          <div className="sb-class-title">
+            <SbTag tone="sky">{tt(`domain.${c.domain}`)}</SbTag>
+            <h1>{lessonTitle}</h1>
+            {lessonSupport && lessonSupport !== lessonTitle && <p>{lessonSupport}</p>}
+          </div>
+
+          <div className="sb-parts is-class" role="tablist" aria-label={tt('class.lessonSections')}>
+            {TABS.map((entry, index) => {
+              const locked = index > unlockedStep
+              const active = tab === entry.key
+              return (
+                <button
+                  key={entry.key}
+                  type="button"
+                  role="tab"
+                  id={`sb-class-tab-${entry.key}`}
+                  aria-selected={active}
+                  aria-controls={active ? 'sb-class-panel' : undefined}
+                  disabled={locked}
+                  title={locked ? tt('class.tabLocked') : undefined}
+                  onClick={() => selectLessonTab(entry.key, index)}
+                  className={index < unlockedStep ? 'is-done' : ''}
+                >
+                  <span>
+                    {locked && <SbIcon name="lock" size={16} />}
+                    {!active && index < unlockedStep && <SbIcon name="check" size={18} />}
+                    {tt(entry.tkey)}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          {tab === 'practice' && masteryRow}
+
+          <div ref={panelRef} id="sb-class-panel" className="sb-class-panel" role="tabpanel" aria-labelledby={`sb-class-tab-${tab}`}>
+            {tab === 'explain' && (
+              <SbCard as="section" tone="board" className="sb-class-idea">
+                <h2><SbIcon name="bulb" size={28} />{tt('class.keyIdea')}</h2>
+                <p>{localize(teaching.explanation, lang)}</p>
+                <span ref={contentEndRef} className="sb-class-end" aria-hidden="true" />
+              </SbCard>
+            )}
+
+            {tab === 'example' && (
+              <SbCard as="section" tone="board" className="sb-class-example">
+                {c.visual && <div className="sb-class-drawing" dangerouslySetInnerHTML={{ __html: c.visual }} />}
+                <QuestionVisual question={localize(teaching.example.prompt, lang)} assetKey={visualKeyForCompetency(c)} dark />
+                <h2>{localize(teaching.example.prompt, lang)}</h2>
+                <ol>
+                  {teaching.example.steps.map((step, stepIndex) => (
+                    <li key={stepIndex}><b aria-hidden="true">{stepIndex + 1}</b><span>{localize(step, lang)}</span></li>
+                  ))}
+                </ol>
+                <p className="sb-class-solved">{localize(teaching.example.answer, lang)}</p>
+                <span ref={contentEndRef} className="sb-class-end" aria-hidden="true" />
+              </SbCard>
+            )}
+
+            {tab === 'practice' && done && (
+              <Summary incorrectAnswers={completionIncorrectAnswers} correctCount={completionCorrectCount} total={c.items.length} lang={lang} />
+            )}
+
+            {tab === 'practice' && !done && (
+              <SbCard as="section" tone="board" className={`sb-class-question ${result === false && ui.shake ? 'answer-shake' : ''}`}>
+                <div className="sb-class-count">
+                  <b>{ui.questionCounter ? tt('class.questionCount', { n: idx + 1, total: c.items.length }) : tt('class.quickChallenge')}</b>
+                  <span
+                    role="progressbar"
+                    aria-label={`${tt('common.question')} ${idx + 1} / ${c.items.length}`}
+                    aria-valuemin="1"
+                    aria-valuemax={c.items.length}
+                    aria-valuenow={idx + 1}
+                  >
+                    {Array.from({ length: c.items.length }, (_, leafIndex) => (
+                      <i key={leafIndex} className={leafIndex <= idx ? 'is-on' : ''} aria-hidden="true" />
+                    ))}
+                  </span>
+                </div>
+
+                {ui.highlight ? (
+                  <ReadAloudText
+                    text={localize(item.q, lang)}
+                    lang={lang}
+                    mode={mode}
+                    tt={tt}
+                    autoRead={ui.autoRead}
+                    defaultRate={ui.readRate}
+                    className="sb-class-q"
+                  />
+                ) : (
+                  <p className="sb-class-q">{localize(item.q, lang)}</p>
+                )}
+                <QuestionVisual question={localize(item.q, lang)} dark />
+
+                <div role="status">
+                  {result !== null && fb && (
+                    <div className={`sb-class-feedback ${fb.ok ? 'is-good' : ''}`}>
+                      {fb.ok && <SbPlant stage={2} size={40} />}
+                      <div>
+                        <strong>{fb.headline}</strong>
+                        {!fb.ok && <p><RichText>{fb.body}</RichText></p>}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {showCorrectOverlay && (
+                  <div className="sb-class-flash" aria-hidden="true"><SbPlant stage={3} size={72} /><strong>{tt('3d.board.correct')}</strong></div>
+                )}
+              </SbCard>
+            )}
+          </div>
+
+          {tab === 'practice' && !done && (itemOptions || stepsDone) && (
+            itemOptions ? (
+              <section className="sb-class-answer" aria-label={tt('class.pickAnswer')}>
+                <p>{tt('class.pickAnswer')}</p>
+                <div role="radiogroup" aria-label={tt('class.pickAnswer')}>
+                  {itemOptions.map((opt) => (
+                    <SbChoice
+                      key={opt}
+                      checked={input === opt}
+                      result={result}
+                      disabled={result !== null}
+                      onClick={() => {
+                        if (result === null) {
+                          setInput(opt)
+                          setNudge(null)
+                        }
+                      }}
+                    >
+                      <ChoiceVisual value={opt} />
+                      <span>{localizeChoice(opt, lang)}</span>
+                    </SbChoice>
+                  ))}
+                </div>
+                {nudge && <p className="sb-field-error" role="alert"><SbIcon name="info" size={22} />{tt('common.' + nudge)}</p>}
+              </section>
+            ) : (
+              <SbTextField
+                ref={inputRef}
+                label={tt('common.yourAnswer')}
+                error={nudge && tt('common.' + nudge)}
+                correct={result === true}
+                wrong={result === false}
+                value={input}
+                onChange={(e) => {
+                  setInput(e.target.value)
+                  if (nudge) setNudge(null)
+                }}
+                onKeyDown={(e) => e.key === 'Enter' && (result === null ? submit() : next())}
+                disabled={result !== null}
+                placeholder={tt('common.answerPlaceholder')}
+                inputMode="decimal"
+                pattern="[0-9.]*"
+              />
+            )
+          )}
+
+          {tab === 'practice' && !done && !stepsDone && !itemOptions && (
+            <StepScaffold item={item} lang={lang} tt={tt} calm={!ui.shake} size={ui.bigSteps ? 'large' : 'normal'} onComplete={() => setStepsDone(true)} />
+          )}
+
+          {tab !== 'practice' && (
+            <div className="sb-class-study">
+              <div className="sb-class-gabo">{gaboButton}<SbBubble as="p">{teacherDialogue}</SbBubble></div>
+              <div className="sb-class-next">
+                {masteryRow}
+                {tab === 'explain' ? (
+                  <SbButton variant="sun" full iconEnd="arrowRight" onClick={() => advanceLesson('example', 1)} disabled={!explanationComplete}>
+                    {tt('common.next')}
+                  </SbButton>
+                ) : (
+                  <SbButton variant="sun" full iconEnd="arrowRight" onClick={() => advanceLesson('practice', 2)} disabled={!exampleComplete}>
+                    {tt('class.readyPractice')}
+                  </SbButton>
+                )}
+              </div>
+            </div>
+          )}
+        </main>
+
+        {tab === 'practice' && done && (
+          <footer className="sb-class-bar">
+            <SbButton variant="ghost" icon="repeat" onClick={restart}>{tt('class.repeat')}</SbButton>
+            <SbButton onClick={onExit}>{tt('common.done')}</SbButton>
+          </footer>
+        )}
+        {tab === 'practice' && !done && (itemOptions || stepsDone) && (
+          <footer className="sb-class-bar">
+            {result === null ? (
+              <SbButton onClick={submit} disabled={!input.trim()}>{tt('class.answer')}</SbButton>
+            ) : !feedbackReady ? (
+              <p className="sb-class-wait">{tt('classroom.readSolution')}</p>
+            ) : result ? (
+              <SbButton ref={actionRef} variant="sun" onClick={next}>{idx + 1 >= c.items.length ? tt('common.finish') : tt('common.next')}</SbButton>
+            ) : (
+              <SbButton ref={actionRef} onClick={tryAgain}>{tt('classroom.retry')}</SbButton>
+            )}
+            {gaboButton}
+          </footer>
         )}
       </div>
 
-      <nav className="classroom-tabs" role="tablist" aria-label={tt('class.lessonSections')}>
-        {TABS.map((entry, index) => {
-          const locked = index > unlockedStep
-          const completed = index < unlockedStep || (index === 0 && explanationComplete) || (index === 1 && exampleComplete)
-          return (
-            <button
-              key={entry.key}
-              type="button"
-              role="tab"
-              aria-selected={tab === entry.key}
-              aria-disabled={locked}
-              disabled={locked}
-              title={locked ? tt('class.tabLocked') : undefined}
-              onClick={() => selectLessonTab(entry.key, index)}
-              className={`${tab === entry.key ? 'is-active' : ''} ${locked ? 'is-locked' : 'is-unlocked'} ${completed ? 'is-complete' : ''}`}
-            >
-              {tab === entry.key && !locked && <span className="classroom-tab-check" aria-hidden="true">&#10003;</span>}
-              {locked && <LockIcon />}
-              <span>{tt(entry.tkey)}</span>
-            </button>
-          )
-        })}
-      </nav>
+      {teacherOpen && (
+        <SbSheet
+          className="sb-ask"
+          title={tt('class.teacherName')}
+          icon={<Mascot size={44} pose="head" alt="" />}
+          closeLabel={tt('class.teacherClose')}
+          onClose={() => {
+            setTeacherOpen(false)
+            setAskOpen(false)
+          }}
+        >
+          <SbBubble as="p">{tab === 'practice' ? practiceGuidance : tt('class.helpPrompt')}</SbBubble>
 
-      {tab === 'practice' && answered && (
-        <div className={`classroom-mastery ${done ? 'is-results' : ''}`}>
-          <div className="classroom-mastery-heading">
-            <span>{tt('common.mastery')}</span>
-            <strong>{Math.round((score ?? 0) * 100)}%</strong>
-          </div>
-          <MasteryBar score={score} />
-        </div>
-      )}
-
-      <main
-        ref={panelRef}
-        className={`classroom-panel ${done ? 'classroom-results-panel' : ''} ${result === false && ui.shake ? 'answer-shake' : ''}`}
-        role="tabpanel"
-        aria-label={tt(TABS.find((entry) => entry.key === tab)?.tkey)}
-      >
-        {tab === 'explain' && (
-          <section className="classroom-explanation">
-            <div className="classroom-key-heading">
-              <LightbulbIcon size={28} />
-              <h2 className="font-display font-extrabold">{tt('class.keyIdea')}</h2>
-            </div>
-            <p>{localize(teaching.explanation, lang)}</p>
-            <span ref={contentEndRef} className="classroom-content-end" aria-hidden="true" />
-          </section>
-        )}
-
-        {tab === 'example' && (
-          <section className="classroom-example">
-            {c.visual && (
-              <div
-                className="lesson-visual mb-4 overflow-hidden rounded-card bg-white p-3 text-ink"
-                dangerouslySetInnerHTML={{ __html: c.visual }}
-              />
-            )}
-            <QuestionVisual
-              question={localize(teaching.example.prompt, lang)}
-              assetKey={visualKeyForCompetency(c)}
-              dark
-              className="mb-4"
-            />
-            <div className="rounded-card border-2 border-cream/60 bg-white/10 p-3">
-              <p className="font-display text-lg font-bold leading-relaxed">{localize(teaching.example.prompt, lang)}</p>
-              <ol className="mt-3 grid gap-2">
-                {teaching.example.steps.map((step, stepIndex) => (
-                  <li key={stepIndex} className="flex items-start gap-2 text-base leading-relaxed">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-yellow font-extrabold text-ink">
-                      {stepIndex + 1}
-                    </span>
-                    <span>{localize(step, lang)}</span>
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-3 rounded-card bg-mint p-3 font-display text-lg font-extrabold text-ink">
-                {localize(teaching.example.answer, lang)}
-              </p>
-            </div>
-            <span ref={contentEndRef} className="classroom-content-end" aria-hidden="true" />
-          </section>
-        )}
-
-        {tab === 'practice' &&
-          (done ? (
-            <Summary incorrectAnswers={completionIncorrectAnswers} correctCount={completionCorrectCount} total={c.items.length} lang={lang} />
-          ) : (
-            <section className="classroom-practice">
-
-              <div className="classroom-question-meta">
-                <span className="classroom-quick-challenge">
-                  {ui.questionCounter ? tt('class.questionCount', { n: idx + 1, total: c.items.length }) : tt('class.quickChallenge')}
-                </span>
-                <span
-                  className="classroom-question-progress"
-                  role="progressbar"
-                  aria-label={`${tt('common.question')} ${idx + 1} / ${c.items.length}`}
-                  aria-valuemin="1"
-                  aria-valuemax={c.items.length}
-                  aria-valuenow={idx + 1}
-                >
-                  {Array.from({ length: c.items.length }, (_, dotIndex) => (
-                    <span key={dotIndex} className={dotIndex <= idx ? 'is-complete' : ''} aria-hidden="true" />
-                  ))}
-                </span>
-              </div>
-
-              {ui.highlight ? (
-                <ReadAloudText
-                  text={localize(item.q, lang)}
-                  lang={lang}
-                  mode={mode}
-                  tt={tt}
-                  autoRead={ui.autoRead}
-                  defaultRate={ui.readRate}
-                  className="classroom-question-text font-display"
-                />
-              ) : (
-                <p className="classroom-question-text font-display">{localize(item.q, lang)}</p>
-              )}
-              <QuestionVisual question={localize(item.q, lang)} dark />
-              {result !== null && fb && (
-                <div className={`classroom-practice-feedback rounded-card border-2 p-3 ${fb.ok ? 'border-mint bg-mint/20' : 'border-yellow bg-yellow/20'}`}>
-                  <p className="font-display text-base font-extrabold text-cream">{fb.headline}</p>
-                  {!fb.ok && (
-                    <p className="mt-1 text-sm leading-snug text-cream">
-                      <RichText className="text-cream">{fb.body}</RichText>
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {item.steps?.length > 0 && !stepsDone && !itemOptions && (
-                <div className="mt-3 rounded-card border-2 border-cream/50 bg-white/10 p-3">
-                  <p className="text-sm font-extrabold text-cream">{tt('class.steps')}</p>
-                </div>
-              )}
-            </section>
-          ))}
-      </main>
-
-      {tab === 'practice' && !done && (itemOptions || stepsDone) && (
-        <section className="classroom-answer-card" aria-label={itemOptions ? tt('class.pickAnswer') : answerHint(lang)}>
-          <p className="classroom-answer-heading">{itemOptions ? tt('class.pickAnswer') : answerHint(lang)}</p>
-          {itemOptions ? (
-            <div className="classroom-choice-list" role="radiogroup" aria-label={tt('class.pickAnswer')}>
-              {itemOptions.map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  role="radio"
-                  aria-checked={input === opt}
-                  disabled={result !== null}
-                  onClick={() => {
-                    if (result === null) {
-                      setInput(opt)
-                      setNudge(null)
-                    }
-                  }}
-                  className={input === opt ? 'is-selected' : ''}
-                >
-                  <span className="classroom-choice-radio" aria-hidden="true" />
-                  <span className="classroom-choice-content">
-                    <ChoiceVisual value={opt} />
-                    <span>{localizeChoice(opt, lang)}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          ) : (
-            <input
-              ref={inputRef}
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value)
-                if (nudge) setNudge(null)
-              }}
-              onKeyDown={(e) => e.key === 'Enter' && (result === null ? submit() : next())}
-              disabled={result !== null}
-              placeholder={tt('common.answerPlaceholder')}
-              inputMode="decimal"
-              pattern="[0-9.]*"
-              type="text"
-              className="classroom-answer-input"
-            />
-          )}
-          {nudge && <p className="classroom-answer-nudge">{tt('common.' + nudge)}</p>}
-        </section>
-      )}
-
-      {showCorrectOverlay && (
-        <div className="pointer-events-none fixed inset-0 z-[80] flex items-center justify-center bg-mint/90 px-6 text-center">
-          <p className="nova-correct font-display text-5xl font-extrabold text-ink">{tt('classroom.correctOverlay')}</p>
-        </div>
-      )}
-
-      <section ref={teacherZoneRef} className={`classroom-teacher-zone ${teacherOpen ? 'is-open' : 'is-collapsed'}`}>
-        {tab !== 'practice' && (
-          <div className="classroom-guidance-card">
-            <p>{teacherDialogue}</p>
-            <button
-              type="button"
-              className={`classroom-floating-mascot ${mascotPressed ? 'is-pressed' : ''} ${avatarState}`}
-              onClick={toggleTeacher}
-              aria-expanded={teacherOpen}
-              aria-label={teacherOpen ? tt('class.teacherClose') : tt('class.teacherOpen')}
-              title={teacherOpen ? tt('class.teacherClose') : tt('class.teacherOpen')}
-            >
-              <span className="classroom-mascot-sparkle sparkle-one" aria-hidden="true">&#10022;</span>
-              <Mascot size={82} alt={tt('class.teacherName')} />
-              <span className="classroom-mascot-question" aria-hidden="true">?</span>
-              <span className="classroom-mascot-sparkle sparkle-two" aria-hidden="true">&#10022;</span>
-            </button>
-          </div>
-        )}
-
-        {tab === 'practice' && (
-          done ? (
-            <div className="classroom-results-actions">
-              <Button color="white" className="flex-1 text-lg" onClick={restart}>{tt('class.repeat')}</Button>
-              <Button color="mint" className="flex-1 text-lg" onClick={onExit}>{tt('common.done')}</Button>
-            </div>
-          ) : !stepsDone && !itemOptions ? (
-            <StepScaffold item={item} lang={lang} tt={tt} calm={!ui.shake} size={ui.bigSteps ? 'large' : 'normal'} onComplete={() => setStepsDone(true)} />
-          ) : (
-            <div className="classroom-practice-action-row">
-              {result === null ? (
-                <Button
-                  color="yellow"
-                  className="classroom-submit-answer classroom-practice-primary w-full disabled:opacity-50"
-                  onClick={submit}
-                  disabled={!input.trim()}
-                >
-                  {tt('class.answer')}
-                </Button>
-              ) : feedbackReady ? (
-                result ? (
-                  <Button ref={actionRef} color="sky" className="classroom-submit-answer classroom-practice-primary w-full" onClick={next}>
-                    {idx + 1 >= c.items.length ? tt('common.finish') : tt('common.next')} &rarr;
-                  </Button>
-                ) : (
-                  <Button ref={actionRef} color="rose" className="classroom-submit-answer classroom-practice-primary w-full" onClick={tryAgain}>
-                    {tt('classroom.retry')}
-                  </Button>
-                )
-              ) : (
-                <span className="classroom-read-solution gb-chip bg-yellow">{tt('classroom.readSolution')}</span>
-              )}
-
-              <button
-                type="button"
-                className={`classroom-practice-help-button ${mascotPressed ? 'is-pressed' : ''} ${avatarState}`}
-                onClick={toggleTeacher}
-                aria-expanded={teacherOpen}
-                aria-label={teacherOpen ? tt('class.teacherClose') : tt('class.teacherOpen')}
-                title={teacherOpen ? tt('class.teacherClose') : tt('class.teacherOpen')}
-              >
-                <Mascot size={54} alt={tt('class.teacherName')} />
-                <span className="classroom-practice-help-question" aria-hidden="true">?</span>
-              </button>
-            </div>
-          )
-        )}
-
-        {teacherOpen && (
-          <div ref={teacherRef} className="classroom-teacher-dropdown" role="dialog" aria-label={tt('class.teacherPanel')}>
-            <button
-              type="button"
-              className="classroom-teacher-close"
+          <div className="sb-ask-voice">
+            <SbButton
+              variant="ghost"
+              small
+              sound={false}
+              icon="ear"
+              disabled={!isSpeechSupported()}
               onClick={() => {
-                setTeacherOpen(false)
-                setAskOpen(false)
+                setPaused(false)
+                speak(teacherDialogue, { lang, rate: ui.readRate, mode })
               }}
-              aria-label={tt('class.teacherClose')}
             >
-              &times;
-            </button>
+              {tt('class.listenAgain')}
+            </SbButton>
+            <SbButton variant="ghost" small sound={false} icon={paused ? 'play' : 'pause'} disabled={!isSpeechSupported()} onClick={togglePause}>
+              {paused ? tt('class.play') : tt('class.pause')}
+            </SbButton>
+          </div>
 
-            <div className="classroom-dropdown-message">
-              <div className="classroom-tutor-bubble">
-                <SpeechBubble speaking>{tab === 'practice' ? practiceGuidance : tt('class.helpPrompt')}</SpeechBubble>
-              </div>
-            </div>
+          <SbButton full sound={false} icon="hand" onClick={() => setAskOpen((current) => !current)} aria-expanded={askOpen}>
+            {tt('class.raiseHand')}
+          </SbButton>
 
-            <div className="classroom-voice-controls">
-              <button
-                type="button"
-                className="classroom-voice-action"
-                disabled={!isSpeechSupported()}
-                onClick={() => {
-                  setPaused(false)
-                  speak(teacherDialogue, { lang, rate: ui.readRate, mode })
-                }}
-                aria-label={tt('class.listenAgain')}
-                title={tt('class.listenAgain')}
-              >
-                <span className="classroom-control-icon"><EarIcon size={24} /></span>
-                <span>{tt('class.listenAgain')}</span>
-              </button>
-              <button
-                type="button"
-                className="classroom-voice-action"
-                disabled={!isSpeechSupported()}
-                onClick={togglePause}
-                aria-label={paused ? tt('class.play') : tt('class.pause')}
-                title={paused ? tt('class.play') : tt('class.pause')}
-              >
-                <span className="classroom-control-icon">
-                  {paused ? <PlayCircleIcon size={26} /> : <PauseCircleIcon size={26} />}
-                </span>
-                <span>{paused ? tt('class.play') : tt('class.pause')}</span>
-              </button>
-              <button
-                type="button"
-                className="classroom-ask-teacher bg-lavender"
-                onClick={() => setAskOpen((current) => !current)}
-                aria-expanded={askOpen}
-                aria-label={tt('class.raiseHand')}
-                title={tt('class.raiseHand')}
-              >
-                <RaiseHandIcon size={24} />
-                <span>{tt('class.raiseHand')}</span>
-              </button>
-            </div>
-
-            {askOpen && (
-              <div ref={askRef} className="classroom-ask-panel">
-                <div className="classroom-ask-row flex items-center gap-2">
-                  <input
-                    value={question}
-                    onChange={(event) => setQuestion(event.target.value)}
-                    onKeyDown={(event) => event.key === 'Enter' && askGabay()}
-                    placeholder={tt('class.askPlaceholder')}
-                    className="min-w-0 flex-1 rounded-full border-[2.5px] border-outline px-4 py-2 text-base font-bold outline-none focus:bg-cream"
+          {askOpen && (
+            <div ref={askRef} className="sb-ask-form">
+              <div className="sb-ask-row">
+                <input
+                  type="text"
+                  value={question}
+                  onChange={(event) => setQuestion(event.target.value)}
+                  onKeyDown={(event) => event.key === 'Enter' && askGabay()}
+                  placeholder={tt('class.askPlaceholder')}
+                  aria-label={tt('class.askPlaceholder')}
+                  className="sb-input"
+                />
+                {(isRecognitionSupported() || isMediaRecorderSupported()) && (
+                  <SbIconButton
+                    icon="mic"
+                    label={listening ? tt('class.micStop') : online ? tt('class.speak') : tt('class.micOfflineTitle')}
+                    title={online ? tt('class.speak') : tt('class.micOfflineTitle')}
+                    className={listening ? 'is-listening' : ''}
+                    onClick={toggleMic}
+                    disabled={!online}
                   />
-                  {(isRecognitionSupported() || isMediaRecorderSupported()) && (
-                    <button
-                      type="button"
-                      onClick={toggleMic}
-                      disabled={!online}
-                      title={online ? tt('class.speak') : tt('class.micOfflineTitle')}
-                      className={`classroom-ask-mic gb-chip bg-rose text-base ${listening ? 'animate-pulse' : ''} disabled:opacity-40`}
-                    >
-                      {listening ? tt('class.micStop') : transcribing ? '...' : tt('class.mic')}
-                    </button>
-                  )}
-                  <Button color="mint" className="classroom-ask-submit" onClick={() => askGabay()} disabled={thinking}>
-                    {thinking ? '...' : tt('class.ask')}
-                  </Button>
-                </div>
-                <MicMeter active={listening} label={tt('class.micListening')} />
-                {transcribing && <p className="mt-2 text-sm font-bold text-ink/60">{tt('class.listening')}</p>}
-                {micError && !listening && <p className="mt-2 text-sm font-bold text-ink/60">{tt('class.micError')}</p>}
-                {!online && <p className="mt-2 text-sm text-ink/60">{tt('class.offlineNote')}</p>}
-                {thinking && <ThinkingIndicator text={tt('class.thinking')} mode={mode} />}
-                {reply && (
-                  <div className="mt-3 rounded-card border-[2.5px] border-outline bg-cream p-3">
-                    <p className="mb-1 text-xs font-bold text-ink/60">
-                      {(reply.source && tt(SOURCE_KEY[reply.source])) || ''} {reply.fromCache ? ' - cached' : ''}
-                    </p>
-                    <p className="classroom-reply-text text-base leading-snug">{plain(reply.text)}</p>
-                    {isSpeechSupported() && (
-                      <button
-                        type="button"
-                        className="mt-2 flex h-10 w-10 items-center justify-center rounded-full border-[2.5px] border-outline bg-white shadow-hard-sm"
-                        onClick={() => speak(plain(reply.text), { lang, rate: ui.readRate, mode })}
-                        aria-label={tt('class.listenAgain')}
-                        title={tt('class.listenAgain')}
-                      >
-                        <EarIcon size={22} />
-                      </button>
-                    )}
-                  </div>
                 )}
               </div>
-            )}
-          </div>
-        )}
-      </section>
-      {tab !== 'practice' && answered && (
-        <div className={`classroom-mastery ${done ? 'is-results' : ''}`}>
-          <div className="classroom-mastery-heading">
-            <span>{tt('common.mastery')}</span>
-            <strong>{Math.round((score ?? 0) * 100)}%</strong>
-          </div>
-          <MasteryBar score={score} />
-        </div>
-      )}
-
-      {tab !== 'practice' && (
-        <div className="classroom-actions">
-          {tab === 'explain' ? (
-            <Button
-              color="yellow"
-              className="classroom-next-step w-full"
-              onClick={() => advanceLesson('example', 1)}
-              disabled={!explanationComplete}
-            >
-              {tt('common.next')} &rarr;
-            </Button>
-          ) : (
-            <Button
-              color="yellow"
-              className="classroom-next-step w-full"
-              onClick={() => advanceLesson('practice', 2)}
-              disabled={!exampleComplete}
-            >
-              {tt('class.readyPractice')} &rarr;
-            </Button>
+              {listening && <div className="sb-ask-listen"><MicMeter active={listening} label={tt('class.micListening')} /></div>}
+              {transcribing && <p role="status">{tt('class.listening')}</p>}
+              {micError && !listening && <SbMessage tone="error">{tt('class.micError')}</SbMessage>}
+              {!online && <SbMessage tone="tip" icon="info">{tt('class.offlineNote')}</SbMessage>}
+              <SbButton variant="sun" full onClick={() => askGabay()} disabled={thinking}>{tt('class.ask')}</SbButton>
+              {thinking && <ThinkingIndicator text={tt('class.thinking')} mode={mode} />}
+              <div ref={replyRef} aria-live="polite">
+                {reply && (
+                  <SbCard className="sb-ask-reply">
+                    <small>
+                      <SbIcon name={reply.source === SOURCE.CACHED ? 'book' : 'laptop'} size={18} />
+                      {(reply.source && tt(SOURCE_KEY[reply.source])) || ''} {reply.fromCache ? ' - cached' : ''}
+                    </small>
+                    <p>{plain(reply.text)}</p>
+                    {isSpeechSupported() && (
+                      <SbIconButton
+                        icon="ear"
+                        label={tt('class.listenAgain')}
+                        onClick={() => speak(plain(reply.text), { lang, rate: ui.readRate, mode })}
+                      />
+                    )}
+                  </SbCard>
+                )}
+              </div>
+            </div>
           )}
-        </div>
+        </SbSheet>
       )}
     </div>
   )
 }
 
 // Shared lesson-completion summary. Uses the existing session answer log so every
-// lesson and question count renders the same responsive results layout.
+// lesson and question count renders the same results layout.
 function Summary({ incorrectAnswers, correctCount, total, lang = 'taglish' }) {
   const tt = makeT(lang)
   const incorrectCount = Math.max(0, total - correctCount)
   return (
-    <div className="classroom-results">
-      <section className="classroom-results-hero">
-        <span className="classroom-results-check" aria-hidden="true">&#10003;</span>
-        <div className="classroom-results-score">
+    <>
+      <SbCard as="section" tone="board" className="sb-class-results">
+        <SbPlant stage={masteryStage(correctCount / Math.max(1, total)).stage} size={104} />
+        <div>
           <h2>{tt('summary.done')}</h2>
           <p>{tt('summary.scoreLine', { correct: correctCount, total })}</p>
-          <div className="classroom-results-counts">
-            <span className="bg-mint">{tt('common.correct')}: {correctCount}</span>
-            <span className="bg-rose">{tt('common.wrong')}: {incorrectCount}</span>
+          <div>
+            <SbTag tone="mint" icon="check">{tt('common.correct')}: {correctCount}</SbTag>
+            <SbTag tone="cheek">{tt('common.wrong')}: {incorrectCount}</SbTag>
           </div>
         </div>
-      </section>
+      </SbCard>
 
-      <div className="classroom-results-review-heading">
-        <h3>{tt('class.reviewMissed')}</h3>
-      </div>
-
-      <div className="classroom-results-list">
-        {incorrectAnswers.map((answer, answerIndex) => (
-          <article key={answerIndex} className="classroom-result-card">
-            <div className="classroom-result-question">
-              <span className="classroom-result-number">{answerIndex + 1}</span>
-              <p>{answer.q}</p>
-            </div>
-            <div className="classroom-result-comparison">
-              <div>
-                <span>{tt('common.yourAnswer')}</span>
-                <strong className={answer.correct ? 'is-correct' : 'is-wrong'}>
-                  {answer.your ? localizeChoice(answer.your, lang) : '—'}
-                </strong>
-              </div>
-              <div>
-                <span>{tt('common.correctAnswer')}</span>
-                <strong className="is-correct">{localizeChoice(answer.answer, lang)}</strong>
-              </div>
-            </div>
-            {answer.solution && (
-              <div className="classroom-result-explanation">
-                <span>{tt('common.explanation')}</span>
-                <RichText>{answer.solution}</RichText>
-              </div>
-            )}
-          </article>
-        ))}
-      </div>
-    </div>
+      {incorrectAnswers.length > 0 && <h3 className="sb-class-review">{tt('class.reviewMissed')}</h3>}
+      {incorrectAnswers.map((answer, answerIndex) => (
+        <SbCard as="article" key={answerIndex} className="sb-class-missed">
+          <h4>{answer.q}</h4>
+          <dl>
+            <div className="is-wrong"><dt>{tt('common.yourAnswer')}</dt><dd>{answer.your ? localizeChoice(answer.your, lang) : '\u2014'}</dd></div>
+            <div><dt>{tt('common.correctAnswer')}</dt><dd>{localizeChoice(answer.answer, lang)}</dd></div>
+          </dl>
+          {answer.solution && <p><strong>{tt('common.explanation')}:</strong> <RichText>{answer.solution}</RichText></p>}
+        </SbCard>
+      ))}
+    </>
   )
 }

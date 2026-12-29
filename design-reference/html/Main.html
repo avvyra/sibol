@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Welcome to SIBOL</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./sibol.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@500;600;700;800&display=swap">
+<style>
+body{margin:0;background:#fff9ec}
+a{color:#46659c}a:hover{color:#344e7d}
+</style>
+</helmet>
+<main class="solo paper" style="position: relative; overflow: hidden; align-items: center; justify-content: space-between; padding: 56px 24px 36px; gap: 24px">
+  <div class="col center g8" style="z-index: 1">
+    <h1 style="font-size: 76px; font-weight: 800; line-height: .9; letter-spacing: -.03em; color: #46659c">SIBOL</h1>
+    <p style="font-size: 20px; max-width: 280px">Your offline AI Math Companion</p>
+  </div>
+  <div style="position: relative; width: 340px; height: 400px; flex: none">
+    <svg aria-hidden="true" viewBox="0 0 340 400" style="position: absolute; inset: 0; width: 100%; height: 100%">
+      <g class="sway">
+        <path d="M170 300 C168 260 178 210 170 96" fill="none" stroke="#3c588b" stroke-width="9" stroke-linecap="round"/>
+        <path d="M170 262 C92 266 28 218 14 126 C104 120 164 170 170 262 Z" fill="#8fabd6"/>
+        <path d="M170 256 C132 206 88 168 36 142" fill="none" stroke="#3c588b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M171 212 C174 116 236 62 328 62 C326 158 262 212 171 212 Z" fill="#c6d5ec"/>
+        <path d="M176 206 C212 156 254 116 304 86" fill="none" stroke="#3c588b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M170 104 C140 84 138 46 168 20 C196 48 198 84 170 104 Z" fill="#ffcb3d"/>
+      </g>
+    </svg>
+    <img src="../../src/assets/gabo/gabo-star-pose.webp" alt="Teacher Gabo, a white cat in blue headphones, holding up a star" style="position: absolute; left: 62px; bottom: 0; width: 220px">
+  </div>
+  <a class="btn sun" href="Onboarding.dc.html" style="width: 100%; max-width: 420px; min-height: 64px; font-size: 22px; z-index: 1">START
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+  </a>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { speakWords, stopSpeaking } from '../lib/speech.js'
 import { READ_SPEEDS } from '../lib/mode-ui.js'
+import { SbButton } from './sb/index.js'
 
 // Pakinig read-aloud: the question as word spans, the current word highlighted
 // while it is read aloud. speakWords() uses the ElevenLabs voice for the mode and
@@ -46,14 +47,14 @@ export default function ReadAloudText({ text, lang, mode = 'pakinig', tt, autoRe
   }
 
   return (
-    <div className="read-aloud">
-      <div className="read-aloud-bar">
-        <button type="button" onClick={() => (reading ? stopSpeaking() : read())} aria-pressed={reading}>
+    <div className="sb-read">
+      <div className="sb-read-bar">
+        <SbButton variant="sun" small sound={false} icon="soundOn" onClick={() => (reading ? stopSpeaking() : read())} aria-pressed={reading}>
           {tt('class.readAgain')}
-        </button>
-        <div className="read-aloud-speeds" role="group" aria-label={tt('class.readSpeed')}>
+        </SbButton>
+        <div role="group" aria-label={tt('class.readSpeed')}>
           {READ_SPEEDS.map((value) => (
-            <button key={value} type="button" aria-pressed={rate === value} onClick={() => changeRate(value)}>
+            <button key={value} type="button" className="sb-read-speed" aria-pressed={rate === value} onClick={() => changeRate(value)}>
               {value}×
             </button>
           ))}
@@ -62,7 +63,7 @@ export default function ReadAloudText({ text, lang, mode = 'pakinig', tt, autoRe
       <p className={className}>
         {words.map((word, i) => (
           <span key={i}>
-            <span className={`w ${i === current ? 'on' : ''}`}>{word}</span>
+            <span className={`sb-read-word ${i === current ? 'is-on' : ''}`}>{word}</span>
             {i < words.length - 1 ? ' ' : ''}
           </span>
         ))}
