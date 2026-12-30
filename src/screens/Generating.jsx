@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Mascot } from '../ui/Mascot.jsx'
+import { SbBuddy, SbButton, SbPlant } from '../ui/sb/index.js'
 import { makeT } from '../lib/i18n.js'
+import './Generating.css'
 
 const SUB_KEYS = ['questions.generatingSub', 'questions.generatingSub2', 'questions.generatingSub3', 'questions.generatingSub4']
 const SUB_STEP_MS = 3200
 
-export default function Generating({ lang = 'taglish' }) {
+// Teacher Gabo reads; the games pass `pose` to show him playing. A slow question server
+// can take over a minute, so onCancel lets the learner go back.
+export default function Generating({ lang = 'taglish', pose = 'read', className = '', onCancel }) {
   const tt = makeT(lang)
   const [elapsedMs, setElapsedMs] = useState(0)
 
@@ -21,16 +24,18 @@ export default function Generating({ lang = 'taglish' }) {
   const progress = 12 + 83 * (1 - Math.exp(-elapsedMs / 9000))
 
   return (
-    <div className="gb-shell flex min-h-screen flex-col items-center justify-center bg-cream px-6 text-center">
-      <div className="nova-idle"><Mascot size={144} animated /></div>
-      <h1 className="mt-5 font-display text-3xl font-extrabold">{tt('questions.generating')}</h1>
-      <p className="mt-2 max-w-sm font-bold text-ink/65">{tt(subKey)}</p>
-      <div className="mt-5 h-3 w-48 overflow-hidden rounded-full border-2 border-outline bg-white">
-        <div
-          className="h-full rounded-full bg-mint transition-[width] duration-300 ease-out"
-          style={{ width: `${progress}%` }}
-        />
+    <main className={`sb-page sb-generating ${className}`}>
+      <SbBuddy pose={pose} size={236} />
+      <div role="status">
+        <h1>{tt('questions.generating')}</h1>
+        <p>{tt(subKey)}</p>
       </div>
-    </div>
+      {/* An estimate, not a measurement, so it is hidden from screen readers. */}
+      <div className="sb-mastery" aria-hidden="true">
+        <span className="sb-vine"><i style={{ width: `${progress}%` }} /></span>
+        <SbPlant stage={progress > 80 ? 2 : progress > 45 ? 1 : 0} size={48} />
+      </div>
+      {onCancel && <SbButton variant="ghost" onClick={onCancel}>{tt('common.cancel')}</SbButton>}
+    </main>
   )
 }

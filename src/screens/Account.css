@@ -1,0 +1,106 @@
+/* Login, register and class pages (Account.jsx, AccountTeacher.jsx) and the class card
+   on Profile (ClassCard.jsx). Design: design-accounts/accounts.css, class names ac-. */
+
+/* ---------- Page ---------- */
+.sb-app .sb-page.ac { --hill: var(--sb-right); --back: var(--sb-mint-soft); --sun: #ffc4b6; --glow: var(--sb-cheek-soft); --sky: var(--sb-star-soft); display: flex; flex-direction: column; height: calc(100% - var(--sb-keyboard, 0px)); }
+.sb-app .sb-page.ac.is-sky { --sky: var(--sb-blue-soft); --sun: #ffe08c; --glow: var(--sb-star-soft); }
+.sb-app .sb-page.ac.is-cheek { --sky: var(--sb-cheek-soft); --sun: #ffe08c; --glow: var(--sb-star-soft); }
+.sb-app .sb-page.ac.is-mint { --sky: var(--sb-mint-soft); --back: var(--sb-star-soft); --sun: #ffe08c; --glow: var(--sb-star-soft); }
+
+.sb-app .ac-sky { position: relative; isolation: isolate; flex: none; overflow: hidden; padding-bottom: 20px; border-radius: 0 0 44px 14px; background: radial-gradient(420px 88px at 78% calc(100% + 14px), var(--hill) 99%, transparent 100%), radial-gradient(260px 96px at 8% calc(100% + 10px), var(--back) 99%, transparent 100%), var(--sky); }
+.sb-app .ac-sky .sb-top { padding: max(14px, env(safe-area-inset-top)) 20px 4px; }
+.sb-app .ac-sky .sb-brand { gap: 8px; font-size: 24px; }
+.sb-app .ac-sky .sb-brand img { width: 42px; height: 42px; object-fit: contain; }
+
+.sb-app .ac-hello { display: grid; grid-template-columns: minmax(0, 1fr) 138px; align-items: end; gap: 6px; padding: 6px 14px 0 20px; }
+.sb-app .ac-hello h1 { outline: none; font-size: 31px; font-weight: 800; line-height: 1.08; letter-spacing: 0; text-wrap: wrap; }
+.sb-app .ac-hello > div:first-child { display: grid; gap: 10px; min-width: 0; padding-bottom: 20px; }
+.sb-app .ac-say { position: relative; padding: 9px 14px; border-radius: 18px 18px 6px 18px; background: #fff; font: 500 17px/1.28 var(--sb-font-display); }
+.sb-app .ac-say::after { content: ''; position: absolute; right: -11px; bottom: 9px; width: 13px; height: 18px; background: inherit; clip-path: polygon(0 0, 100% 78%, 0 100%); }
+.sb-app .ac-gabo { position: relative; height: 150px; }
+.sb-app .ac-gabo::before { content: ''; position: absolute; z-index: -1; top: -6px; left: 50%; width: 148px; height: 148px; margin-left: -74px; border-radius: 50%; background: radial-gradient(circle, var(--sun) 0 56%, var(--glow) 57% 70%, transparent 71%); }
+.sb-app .ac-gabo .sb-buddy { position: absolute; bottom: -6px; left: 50%; max-width: none; margin-left: -70px; }
+
+/* ---------- Form ---------- */
+.sb-app .ac-form { display: flex; flex: 1 0 auto; flex-direction: column; gap: 16px; padding: 20px 20px max(28px, env(safe-area-inset-bottom)); }
+.sb-app .ac-field { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; }
+.sb-app .ac-label { font: 700 18px/1.3 var(--sb-font-display); }
+.sb-app .ac-input { display: flex; align-items: center; min-height: 58px; border: 2px solid var(--sb-edge); border-radius: var(--sb-r-m); background: #fff; }
+.sb-app .ac-input:focus-within { border-color: var(--sb-blue); box-shadow: 0 0 0 3px var(--sb-blue-soft); }
+.sb-app .ac-input > .sb-icon { margin-left: 14px; color: var(--sb-blue); }
+.sb-app .ac-input input { flex: 1; width: 100%; min-width: 0; height: 54px; padding: 0 14px; border: 0; outline: 0; background: none; color: var(--sb-ink); font: 400 19px/1.3 var(--sb-font-text); }
+.sb-app .ac-input input::placeholder { color: #696677; opacity: 1; }
+.sb-app .ac-input.is-code input { font: 700 24px/1 var(--sb-font-display); letter-spacing: 0.12em; }
+.sb-app .ac-input.is-code input::placeholder { font-size: 19px; font-weight: 500; letter-spacing: 0.02em; }
+.sb-app .ac-input.is-pin input { font: 800 28px/1 var(--sb-font-display); letter-spacing: 0.42em; }
+.sb-app .ac-input.is-bad { border-color: var(--sb-danger); background: #fff7f6; }
+.sb-app .ac-show { flex: none; min-width: 64px; height: 54px; padding: 0 14px; border-radius: 12px; color: var(--sb-blue-deep); font: 700 16px/1 var(--sb-font-text); }
+.sb-app .ac-show:focus-visible { outline: 3px solid var(--sb-focus); outline-offset: -4px; }
+.sb-app .ac-help { color: var(--sb-muted); font-size: 16px; line-height: 1.4; }
+.sb-app .ac-bad { display: flex; gap: 8px; color: var(--sb-danger); font-size: 16px; font-weight: 700; line-height: 1.4; }
+.sb-app .ac-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sb-app .ac-check { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: var(--sb-r-m); background: var(--sb-mint-soft); line-height: 1.4; cursor: pointer; }
+.sb-app .ac-check input { flex: none; width: 26px; height: 26px; margin: 0; accent-color: var(--sb-mint-deep); }
+.sb-app .ac-check input:focus-visible { outline: 3px solid var(--sb-focus); outline-offset: 2px; }
+.sb-app .ac-check b { display: block; }
+.sb-app .ac-end { display: grid; gap: 12px; margin-top: auto; padding-top: 6px; }
+.sb-app .ac-or { padding-top: 4px; text-align: center; }
+/* As tall as a finger, without moving the button above it. */
+.sb-app .ac-or .sb-btn { min-height: 44px; margin-block: -10px; color: var(--sb-blue-deep); text-decoration: none; }
+
+/* ---------- Who is using SIBOL? The sprout from Welcome, with Gabo ---------- */
+.sb-app .ac-welcome { padding-bottom: 22px; }
+.sb-app .ac-welcome .ac-hello { grid-template-columns: minmax(0, 1fr) 168px; gap: 4px; padding-right: 8px; }
+.sb-app .ac-welcome h1 { font-size: 34px; }
+.sb-app .ac-welcome .ac-gabo { height: 196px; }
+.sb-app .ac-welcome .ac-gabo::before { top: 0; width: 196px; height: 196px; margin-left: -98px; }
+.sb-app .ac-sprout { position: absolute; z-index: -1; top: -10px; left: 50%; width: 182px; max-width: none; height: auto; margin-left: -91px; }
+.sb-app .ac-welcome .ac-gabo .sb-buddy { bottom: -8px; margin-left: -73px; }
+
+.sb-app .ac-roles { display: grid; gap: 16px; }
+.sb-app .ac-role { display: grid; grid-template-columns: minmax(0, 1fr) 168px; align-items: center; min-height: 194px; overflow: hidden; padding: 20px 0 20px 22px; border: 2px solid transparent; border-radius: 30px 9px 30px 9px; background-origin: border-box; background-repeat: no-repeat; color: var(--sb-ink); text-align: left; transition: border-color 180ms; }
+.sb-app .ac-role b { display: block; font: 800 31px/1.1 var(--sb-font-display); }
+.sb-app .ac-role > span { padding-bottom: 8px; }
+.sb-app .ac-role .sb-icon { margin-top: 12px; }
+.sb-app .ac-roles .ac-role .sb-buddy { align-self: end; max-width: none; margin: 0 0 -24px -17px; scale: 1; translate: 0 -2px; }
+.sb-app .ac-role.is-student { background-image: radial-gradient(150px 70px at 88% 100%, #ffe08c 98%, transparent 100%); background-color: var(--sb-star-soft); }
+.sb-app .ac-role.is-teacher { background-image: radial-gradient(150px 70px at 88% 100%, var(--sb-blue-deep) 98%, transparent 100%); background-color: var(--sb-blue); color: #fff; }
+.sb-app .ac-role:focus-visible { outline: 3px solid var(--sb-focus); outline-offset: 3px; }
+@media (hover: hover) {
+  .sb-app .ac-role:hover { border-color: var(--sb-ink); }
+}
+
+/* ---------- Class ticket and steps ---------- */
+.sb-app .ac-ticket { overflow: hidden; border: 2px solid var(--sb-blue); border-radius: 28px 9px 28px 9px; background: #fff; text-align: center; }
+.sb-app .ac-ticket > div { padding: 9px 18px; background: var(--sb-blue); color: #fff; font: 700 18px/1.3 var(--sb-font-display); }
+.sb-app .ac-ticket strong { display: block; padding: 20px 12px 4px; font: 800 min(52px, 13.4vw)/1 var(--sb-font-display); letter-spacing: 0.08em; }
+.sb-app .ac-ticket.is-name strong { padding: 18px 12px 2.6px; font-size: 34px; line-height: 1.1; letter-spacing: 0; }
+.sb-app .ac-ticket p { padding: 0 16px 18px; color: var(--sb-muted); }
+.sb-app .ac-steps { display: grid; padding: 6px 16px; border: 1px solid var(--sb-line); border-radius: var(--sb-r-l) var(--sb-r-s); background: #fff; }
+.sb-app .ac-steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 0; }
+.sb-app .ac-steps li + li { border-top: 1px solid var(--sb-line); }
+.sb-app .ac-steps i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px 5px 14px 5px; background: var(--sb-sunk); color: var(--sb-muted); font: 700 18px/1 var(--sb-font-display); }
+.sb-app .ac-steps .is-done i { background: var(--sb-mint-soft); color: var(--sb-mint-deep); }
+.sb-app .ac-steps .is-now i { background: #ffcb3d; color: var(--sb-ink); }
+.sb-app .ac-steps b { display: block; font: 700 18px/1.25 var(--sb-font-display); }
+.sb-app .ac-muted { color: var(--sb-muted); }
+.sb-app .ac .sb-message .sb-icon { width: 28px; height: 28px; }
+.sb-app .ac .sb-message strong { font: 700 17px/1.5 var(--sb-font-text); }
+.sb-app .ac .sb-message strong + span { margin-top: 1.5em; }
+.sb-app .ac .sb-grades { margin-top: 2px; }
+
+/* ---------- Class card on Profile ---------- */
+.sb-app .ac-class { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.sb-app .ac-class.sb-card { padding: 18px 16px; }
+.sb-app .ac-class.is-join { padding: 14px 16px 16px; border-radius: 28px 9px 28px 9px; background: radial-gradient(200px 70px at 92% 100%, var(--sb-right) 98%, transparent 100%), var(--sb-mint-soft); }
+.sb-app .ac-class.is-join .sb-tile { background: #fff; }
+.sb-app .ac-class-row { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; }
+.sb-app .ac-class h2 { font-size: 22px; line-height: 1.2; }
+.sb-app .ac-class .ac-pair .sb-btn { min-height: 52px; padding-inline: 10px; font-size: 17px; }
+.sb-app .ac-class-note { padding: 10px 14px; border-radius: 12px; background: var(--sb-ground); font-size: 16px; line-height: 1.4; }
+
+@media (max-width: 359px) {
+  .sb-app .ac-hello { grid-template-columns: minmax(0, 1fr) 120px; }
+  .sb-app .ac-hello h1 { font-size: 27px; }
+  .sb-app .ac-pair { grid-template-columns: minmax(0, 1fr); }
+}

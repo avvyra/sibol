@@ -1,0 +1,26 @@
+/* "From your teacher" on Lessons and on the lesson page (TeacherCard.jsx).
+   Design: design-accounts/accounts.css and art.css. */
+.sb-app .ac-from { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 18px 20px 10px; padding: 14px 16px 16px; border-radius: 28px 9px 28px 9px; background: radial-gradient(200px 70px at 92% 100%, var(--sb-right) 98%, transparent 100%), var(--sb-mint-soft); }
+.sb-app .ac-from .ac-muted { display: block; color: var(--sb-muted); line-height: 1.5; overflow-wrap: anywhere; }
+.sb-app .ac-from-head { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 12px; align-items: center; }
+.sb-app .ac-face { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--sb-blue); color: #fff; font: 700 19px/1 var(--sb-font-display); }
+.sb-app .ac-from h2 { font: 700 21px/1.15 var(--sb-font-display); letter-spacing: 0; }
+.sb-app .ac-from q { display: block; padding: 10px 14px; border-radius: 6px 18px 18px 18px; background: #fff; font: 500 18px/1.3 var(--sb-font-display); overflow-wrap: anywhere; quotes: none; }
+.sb-app .ac-from p { font: 700 18px/1.3 var(--sb-font-display); }
+.sb-app .ac-task { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.sb-app .ac-task .sb-tile { background: #fff; }
+.sb-app .ac-task .sb-tile .sb-icon { width: 28px; height: 28px; }
+.sb-app .ac-task b { display: block; font: 700 19px/1.2 var(--sb-font-display); }
+.sb-app .ac-from-rest { display: grid; gap: 12px; }
+.sb-app .ac-from-rest li { display: grid; gap: 12px; padding-top: 14px; border-top: 1px solid var(--sb-right); }
+.sb-app .ac-from > .sb-btn { justify-self: center; min-height: 44px; margin: -6px 0; color: var(--sb-blue-deep); }
+
+/* On the lesson page it stands below the board, never over it. */
+.sb-app .ac-from.is-note { margin: 0; }
+.sb-app .sb-brief:has(.is-note) .sb-brief-board.sb-brief-board.is-board { padding-bottom: 18px; }
+.sb-app .sb-brief-main:has(.is-note) { gap: 16px; margin-top: 16px; }
+
+@media (max-width: 379px) {
+  .sb-app .ac-task { grid-template-columns: 48px minmax(0, 1fr); }
+  .sb-app .ac-task .sb-btn { grid-column: 1 / -1; }
+}

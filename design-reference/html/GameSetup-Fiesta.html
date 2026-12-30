@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fiesta Booth: set up</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./sibol.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@500;600;700;800&display=swap">
+<style>
+body{margin:0;background:#fff9ec}
+a{color:#46659c}a:hover{color:#344e7d}
+</style>
+</helmet>
+<div class="app"><header class="top"><a class="icon-btn back" href="Games.dc.html" aria-label="Choose another game"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></a><b class="d grow" style="font-size: 20px">SIBOL Games</b><div class="row"><span class="net"><i></i>Online</span><button class="icon-btn" aria-label="Turn sound off"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button></div></header><main class="main">
+<section class="col g16 center" style="background: var(--star-soft); border-radius: 32px 10px 32px 10px; padding: 24px 22px"><img src="../../public/game-fiesta.png" alt="" style="width: 150px; height: 140px; object-fit: contain"><div class="col g8"><h1>Fiesta Booth</h1><p style="font-size: 18px">Read graphs, find mean, median, and mode, and guess the chances.</p></div><span class="row wrap" style="gap: 6px; justify-content: center"><span class="tag" style="background: rgb(255 255 255 / 75%)">Data</span><span class="tag" style="background: rgb(255 255 255 / 75%)">Mean/Median/Mode</span><span class="tag" style="background: rgb(255 255 255 / 75%)">Probability</span></span></section>
+<section class="col g12" aria-labelledby="gc"><h2 id="gc">Choose your challenge</h2><p class="muted">How many questions will you answer?</p><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px" role="group" aria-label="How many questions will you answer?"><sc-for list="{{ns}}" as="n" hint-placeholder-count="4"><button class="chip d" aria-pressed="{{n.on}}" onClick="{{n.pick}}" style="min-height: 64px; font-size: 26px; text-align: center; border-radius: 18px">{{n.t}}</button></sc-for></div><p class="muted small">Minimum 5, maximum 20 questions.</p></section>
+<a class="btn sun full" href="GamePreparing-Fiesta.dc.html" style="min-height: 64px; font-size: 21px">Open the Fiesta <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></main><nav class="nav" aria-label="Main">
+  <a class="brand" href="Lessons.dc.html" aria-label="SIBOL"><img src="../../src/assets/gabo/gabo-head.webp" alt=""><b>SIBOL</b></a>
+  <a href="Lessons.dc.html"><span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-2-5-2.5-8-2v13c3-.5 6 0 8 2 2-2 5-2.5 8-2V5c-3-.5-6 0-8 2v13"/></svg></span>Lessons</a>
+  <a href="Practice.dc.html"><span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4.5L16.5 4l3.5 3.5L9.5 18 5 19ZM14 6.5l3.5 3.5"/></svg></span>Practice</a>
+  <a href="Games.dc.html" aria-current="page"><span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7.5" width="19" height="11" rx="5.5"/><path d="M7.5 11v4M5.5 13h4M16 12h.01M18.5 14.5h.01"/></svg></span>Games</a>
+  <a href="Profile.dc.html"><span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.7"/><path d="M4.5 20c.6-4 3.5-6 7.5-6s6.9 2 7.5 6"/></svg></span>Profile</a>
+</nav></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":865}}'>
+class Component extends DCLogic {
+  state = {"n": 5};
+
+  renderVals() {
+    return { ns: [5, 10, 15, 20].map((t) => ({ t, on: this.state.n === t, pick: () => this.setState({ n: t }) })) };
+  }
+}
+</script>
+</body>
+</html>

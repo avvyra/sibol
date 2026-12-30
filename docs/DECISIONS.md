@@ -131,6 +131,15 @@ Format: lightweight ADRs. Newest at the bottom. Status is one of Accepted, Propo
 - **Kept:** the Grade 4-6 curriculum data, core learning screens, and media needed for the interactive offline experience.
 - **Consequences:** Leaner repository focused strictly on the AI companion and learning modes.
 
+## D-020: Classroom accounts, kept on the teacher's laptop
+
+- **Status:** Accepted (2026-12-30, Hannah)
+- **Replaces:** the "No accounts" part of D-001. The rest of D-001 stays: the core loop is offline first and no credentials live in the client.
+- **Context:** Progress lived only on one device, so a teacher could not see who needs help, and clearing the browser lost everything. The learners are children and the internet is unreliable, so an online account service does not fit.
+- **Decision:** Accounts are optional. The edge hub (D-018) keeps them in one SQLite file, `~/.sibol/classroom.db`, using Node's own `node:sqlite`. "Continue without an account" stays the same app and never calls `/api/classroom`.
+- **Safeguards:** Only a name, class, PIN hash, mastery, answers, streak, last active time and assignments are stored for a student. A teacher approves each student after a parent or guardian agreed. PINs and passwords are salted `scrypt` hashes, and only a hash of each login token is kept. Requests through a tunnel are refused. Removing a student deletes their data on the laptop, but not in backup files made earlier.
+- **Consequences:** The hub needs Node 22.13 or newer. Phones must open SIBOL from the laptop's own address (`EDGE_HUB_HOST=0.0.0.0` and `EDGE_SERVE_APP=1`), which is plain HTTP on the classroom Wi-Fi: someone on that Wi-Fi who records traffic could read a PIN. A 4-digit PIN protects against classmates, not against someone who copies the database file, so the laptop itself must be kept safe.
+
 ---
 
 ## Pending decisions

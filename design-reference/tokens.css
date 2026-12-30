@@ -1,0 +1,15 @@
+/* SIBOL redesign tokens. New names on purpose: the existing --gb-* variables stay exactly as they are,
+   because the 3D class uses them. Scoped to .sb-app, which never wraps the 3D class. */
+.sb-app{
+  /* sampled from Teacher Gabo: headphones, star, cheeks, fur, outline */
+  --sb-ground:#fff9ec; --sb-surface:#ffffff; --sb-sunk:#f5ecd9; --sb-line:#e8dfc9; --sb-edge:#7c788a;
+  --sb-ink:#1a1b2b; --sb-muted:#565365;
+  --sb-blue:#46659c; --sb-blue-deep:#344e7d; --sb-blue-soft:#e4ebf6; --sb-growth:#8fabd6;
+  --sb-star:#ffcb3d; --sb-star-soft:#fff0c4; --sb-star-deep:#664500;
+  --sb-cheek:#f6917b; --sb-cheek-soft:#ffe2da; --sb-cheek-deep:#a83a2b;
+  --sb-mint:#6fb99c; --sb-mint-soft:#d8f0e6; --sb-mint-deep:#17694f;
+  --sb-danger:#ab3029; --sb-danger-soft:#fbdcd8; --sb-focus:#1a1b2b;
+  --sb-leaf:22px 7px 22px 7px; --sb-leaf-flip:7px 22px 7px 22px; --sb-r-s:10px; --sb-r-m:16px; --sb-r-l:24px;
+  --sb-lift:0 1px 2px rgb(26 27 43 / 8%), 0 8px 24px -12px rgb(26 27 43 / 24%);
+  --sb-ease:cubic-bezier(.2,.8,.3,1);
+}

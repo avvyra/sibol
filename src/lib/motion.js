@@ -1,6 +1,7 @@
-// One motion layer for the whole app: a springy press on every pressable thing,
-// a bouncy entrance for every screen and its sections, and a pop for anything
-// that appears later (cards, panels, dialogs). It runs on the Web Animations API
+// One motion layer with two sets of movements. The student app (.sb-app) uses the
+// small ones of appMotion: pages fade in and rise a little, buttons press to 97%,
+// nothing bounces. The 3D class keeps the springy ones of motionProfile.
+// It runs on the Web Animations API
 // and the individual `scale` / `translate` properties, so it composes with each
 // screen's own `transform` rules and keyframes instead of overwriting them.
 // Kalma gets soft fades only (docs/DESIGN.md: no decorative motion in Kalma);
@@ -59,6 +60,21 @@ export function motionProfile(mode, reducedMotion = false, linearSupported = tru
   }
 }
 
+// The student app: the motion table in design-accounts/README.md. The color changes
+// and the bottom menu of that table are CSS transitions in ui/sb/components.css.
+export function appMotion(mode, reducedMotion = false) {
+  if (reducedMotion) return { enabled: false }
+  const calm = mode === 'kalma' // fades only, and a button only changes color
+  return {
+    enabled: true,
+    press: calm ? null : { down: 0.97, downMs: 80, release: { ms: 140, easing: 'ease-out' } },
+    page: { from: calm ? '0 0' : '0 6px', ms: 180 },
+    step: { from: calm ? '0 0' : '12px 0', back: calm ? '0 0' : '-12px 0', ms: 200 },
+    sheet: { from: calm ? '0 0' : '0 16px', ms: 200 },
+    content: { from: '0 0', ms: 150 },
+  }
+}
+
 // Delay for the nth section; capped so long screens do not take seconds to settle.
 export function sectionDelay(index, profile, base = 70) {
   const s = profile.section
@@ -89,6 +105,11 @@ const POPUP = '[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox
 // IndexedDB). Matched on whole class-name segments, so `home-card-cta` counts.
 const LATE_BLOCK = /(^|[-_\s])(card|panel|sheet|modal|popup|popover|toast|dropdown|menu|banner|feedback|result|hint|bubble|tooltip|explanation|example|step|tile|chip|badge|reward)([-_\s]|$)/
 const SKIP = '.mode-transition, canvas, [data-no-motion]'
+// These stay still while a page of the student app changes.
+// A page of the teacher dashboard changes below its bar, which stays.
+const APP_PAGE = '.sb-app > .sb-page, .sb-app .ac-view'
+const APP_TOP = '.sb-top, .sb-setup-top, .ac-bar'
+const APP_STILL = `${APP_TOP}, .sb-float, .sb-scrim`
 
 let installed = false
 
@@ -100,6 +121,8 @@ export function installMotion(root = document.getElementById('root')) {
   const reduceQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)')
   const linearSupported = window.CSS?.supports?.('animation-timing-function', 'linear(0, 1)') ?? false
   const profile = () => motionProfile(document.documentElement.dataset.mode, reduceQuery?.matches, linearSupported)
+  const appProfile = () => appMotion(document.documentElement.dataset.mode, reduceQuery?.matches)
+  const pressProfile = (el) => (el.closest('.sb-app') ? appProfile() : profile())
   const seen = new WeakSet()
   let firstScreen = true
 
@@ -121,7 +144,7 @@ export function installMotion(root = document.getElementById('root')) {
 
   function pressTarget(target) {
     const el = target instanceof Element ? target.closest(PRESSABLE) : null
-    if (!el || el.closest(SKIP)) return null
+    if (!el || el.closest(SKIP) || el.closest('.sb-nav')) return null
     if (el.disabled || el.getAttribute('aria-disabled') === 'true') return null
     // A <label> only bounces when it wraps a control (choice cards, toggles).
     if (el.tagName === 'LABEL' && !el.querySelector('input, select, textarea')) return null
@@ -134,10 +157,10 @@ export function installMotion(root = document.getElementById('root')) {
 
   document.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return
-    const p = profile()
-    if (!p.enabled) return
     const el = pressTarget(e.target)
     if (!el) return
+    const p = pressProfile(el)
+    if (!p.press) return
     const from = currentScale(el)
     for (const a of el.getAnimations()) if (!(a instanceof CSSAnimation) && !(a instanceof CSSTransition)) a.cancel()
     pressed.set(el, el.animate([{ scale: from }, { scale: p.press.down }], {
@@ -148,12 +171,11 @@ export function installMotion(root = document.getElementById('root')) {
   }, { passive: true, capture: true })
 
   const letGo = () => {
-    if (!pressed.size) return
-    const p = profile()
     for (const [el, down] of pressed) {
+      const p = pressProfile(el)
       const from = currentScale(el)
       down.cancel()
-      if (p.enabled) springBack(el, p, from)
+      if (p.press) springBack(el, p, from)
     }
     pressed.clear()
   }
@@ -164,10 +186,9 @@ export function installMotion(root = document.getElementById('root')) {
   // Keyboard and switch-access clicks (detail 0) get a squash and spring back.
   document.addEventListener('click', (e) => {
     if (e.detail !== 0) return
-    const p = profile()
-    if (!p.enabled) return
     const el = pressTarget(e.target)
-    if (el) springBack(el, p, p.press.down)
+    const p = el && pressProfile(el)
+    if (p?.press) springBack(el, p, p.press.down)
   }, { capture: true })
 
   // Entrances.
@@ -199,16 +220,63 @@ export function installMotion(root = document.getElementById('root')) {
     ], { duration: motion.ms, delay, easing: motion.easing, fill: 'backwards' })
   }
 
+  // The student app. Everything new fades in, from a short distance or in place.
+  let pageDone = 0 // when the page that is coming in stops moving
+  let setupStep = 0
+
+  function appear(el, { from, ms }) {
+    el.animate([{ opacity: 0, translate: from }, { opacity: 1, translate: '0 0' }], { duration: ms, easing: 'ease-out' })
+  }
+
+  // The parts of a page that move: not the background, the floating numbers or the
+  // top bar, also when the top bar sits inside a colored block.
+  function movingParts(page) {
+    return [...page.children].flatMap((el) => {
+      if (el.matches(APP_STILL)) return []
+      return el.querySelector(APP_TOP) ? movingParts(el) : [el]
+    })
+  }
+
+  function readSetupStep(page) {
+    return Number(page?.querySelector('.sb-setup-top [aria-valuenow]')?.getAttribute('aria-valuenow') ?? 0)
+  }
+
+  function enterApp(el) {
+    const p = appProfile()
+    if (el.matches(APP_PAGE)) {
+      setupStep = readSetupStep(el)
+      if (!p.enabled) return
+      pageDone = performance.now() + p.page.ms
+      movingParts(el).forEach((part) => appear(part, p.page))
+    } else if (el.matches('.sb-setup-body')) {
+      const step = readSetupStep(el.closest('.sb-setup'))
+      if (p.enabled) appear(el, { from: step < setupStep ? p.step.back : p.step.from, ms: p.step.ms })
+      setupStep = step
+    } else if (!p.enabled || el.closest('.sb-nav')) {
+      // No movement: less motion, or the bottom menu.
+    } else if (el.matches('.sb-scrim')) {
+      appear(el, { from: '0 0', ms: p.sheet.ms })
+      appear(el.firstElementChild, p.sheet)
+    } else if (performance.now() >= pageDone) {
+      appear(el, p.content) // a page that is still coming in already fades its content
+    }
+  }
+
   function enterSections(els, p, base) {
     els.forEach((el, i) => enter(el, p.section, sectionDelay(i, p, base)))
   }
 
   function enterScreen(screen) {
+    if (screen.matches('.sb-app')) {
+      const page = screen.querySelector(':scope > .sb-page')
+      firstScreen = false
+      return page && enterApp(page)
+    }
     const p = profile()
     if (!p.enabled || seen.has(screen)) return
-    seen.add(screen)
     const first = firstScreen
     firstScreen = false
+    seen.add(screen)
 
     if (screen.tagName === 'NAV' || getComputedStyle(screen).position === 'fixed') {
       // The bottom bar springs up from below the first time it appears.
@@ -277,7 +345,8 @@ export function installMotion(root = document.getElementById('root')) {
     for (const el of screens) if (isShown(el)) enterScreen(el)
     for (const el of added) {
       if (screens.includes(el) || screens.some((s) => s.contains(el)) || !isShown(el)) continue
-      if (swapped.has(el)) swapIn(el)
+      if (el.closest('.sb-app')) enterApp(el)
+      else if (swapped.has(el)) swapIn(el)
       else if (el.matches(POPUP) || LATE_BLOCK.test(className(el))) pop(el)
     }
   })

@@ -25,6 +25,8 @@ artwork. Keep learner-facing labels in the app's localization system.
 - `example-*.svg`: exact diagrams authored for a specific curated worked example.
 - `visual-*.svg`: reusable number-line, clock, calendar, money, graph,
   fraction, measurement, direction, probability, area, and symmetry models.
+- `math-float.svg`: page background only (drifting numbers and signs), never lesson
+  content. It tiles every 480 x 560 px.
 
 ## Added number-sense pack
 

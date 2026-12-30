@@ -1,21 +1,36 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { set } from 'idb-keyval'
-import { Button, Card, Doodles } from '../ui/Primitives.jsx'
-import { Mascot } from '../ui/Mascot.jsx'
-import ModeIcon from '../ui/ModeIcon.jsx'
+import { MODE_TILE, SbBackButton, SbBubble, SbButton, SbCard, SbIcon, SbPlant, SbScene, SbTile, useKeyboardSpace } from '../ui/sb/index.js'
 import ModePreview from '../ui/ModePreview.jsx'
 import { makeT } from '../lib/i18n.js'
 import { GRADES } from '../lib/grades.js'
 import { MODES, MODE_IDS, DEFAULT_MODE } from '../lib/tutor-modes.js'
 import { ONBOARDING_STEPS } from '../lib/onboarding-flow.js'
+import './Setup.css'
 
+const STEP_TONE = { 1: 'sky', 2: 'sun', 3: 'plain', 4: 'sun', 5: 'sky' }
+const GRADE_TONE = ['sun', 'cheek', 'mint']
+const MASTERY_STAGES = ['band.red', 'band.orange', 'band.green', 'progress.completed']
 
-export default function Onboarding({ lang = 'taglish', onDone }) {
+// First-run setup. Design: design-reference/screens/Onboarding*.png
+// account: { name, grade } of a student who joined a class. The class already gave both,
+// so only the learning mode is asked.
+export default function Onboarding({ lang = 'taglish', account = null, onDone }) {
   const tt = makeT(lang)
-  const [step, setStep] = useState(1)
-  const [grade, setGrade] = useState(null)
-  const [name, setName] = useState('')
+  const [step, setStep] = useState(account ? 3 : 1)
+  const [grade, setGrade] = useState(account?.grade ?? null)
+  const [name, setName] = useState(account?.name ?? '')
   const [mode, setMode] = useState(DEFAULT_MODE)
+  const screenRef = useRef(null)
+  const titleRef = useRef(null)
+  useKeyboardSpace(screenRef)
+
+  // Each step replaces the last one, so start it at the top and move focus to its
+  // title for screen readers. The name step focuses its input instead.
+  useEffect(() => {
+    screenRef.current.scrollTop = 0
+    if (step !== 2) titleRef.current?.focus({ preventScroll: true })
+  }, [step])
 
   async function chooseGrade(value) {
     setGrade(value)
@@ -29,120 +44,134 @@ export default function Onboarding({ lang = 'taglish', onDone }) {
     onDone?.({ name: cleanName, grade, mode })
   }
 
+  const title = { ref: titleRef, id: 'setup-title', tabIndex: -1 }
+
   return (
-    <div className="gb-shell relative flex min-h-screen flex-col justify-center px-5 py-8">
-      <Doodles />
-      <Card color="cream" className="relative z-10 gb-pop p-6 text-center">
-        <p className="mb-4 text-xs font-extrabold uppercase tracking-widest text-ink/55">
-          {tt('onboarding.step', { step, total: ONBOARDING_STEPS })}
-        </p>
+    <main ref={screenRef} className={`sb-page sb-setup is-${STEP_TONE[step]}`}>
+      <div className="sb-setup-in">
+        {!account && <header className="sb-setup-top">
+          {step > 1 ? <SbBackButton label={tt('common.back')} onClick={() => setStep(step - 1)} /> : <span />}
+          <div
+            className="sb-setup-bars"
+            role="progressbar"
+            aria-label={tt('onboarding.step', { step, total: ONBOARDING_STEPS })}
+            aria-valuemin={1}
+            aria-valuemax={ONBOARDING_STEPS}
+            aria-valuenow={step}
+          >
+            {Array.from({ length: ONBOARDING_STEPS }, (_, i) => <i key={i} className={i < step ? 'is-done' : ''} />)}
+          </div>
+          <b aria-hidden="true">{step} / {ONBOARDING_STEPS}</b>
+        </header>}
 
         {step === 1 && (
-          <>
-            <h1 className="font-display text-3xl font-extrabold">{tt('onboarding.grade')}</h1>
-            <div className="mt-5 grid grid-cols-1 gap-3">
-              {GRADES.map((value) => (
-                <button
-                  key={value}
-                  onClick={() => chooseGrade(value)}
-                  className={`gb-btn text-lg ${grade === value ? 'bg-yellow' : 'bg-white'}`}
-                >
-                  {tt('onboarding.gradeLabel', { grade: value })}
-                </button>
-              ))}
+          <div key="grade" className="sb-setup-body">
+            <section className="sb-setup-stage">
+              <SbBubble className="sb-setup-say"><h1 {...title}>{tt('onboarding.grade')}</h1></SbBubble>
+              <SbScene layout="study" pose={grade ? 'celebrate' : 'point'} />
+            </section>
+            <div className="sb-setup-foot">
+              <div className="sb-grades" role="radiogroup" aria-labelledby="setup-title">
+                {GRADES.map((value, i) => (
+                  <label key={value} className={`sb-grade is-${GRADE_TONE[i]}`}>
+                    <input type="radio" name="grade" checked={grade === value} onChange={() => chooseGrade(value)} />
+                    <span>{tt('onboarding.gradeLabel', { grade: '' }).trim()}</span>
+                    <b>{value}</b>
+                  </label>
+                ))}
+              </div>
+              <SbButton full iconEnd="arrowRight" disabled={!grade} onClick={() => setStep(2)}>{tt('common.next')}</SbButton>
             </div>
-            <Button color="mint" className="mt-5 w-full text-lg" disabled={!grade} onClick={() => setStep(2)}>
-              {tt('common.next')} →
-            </Button>
-          </>
+          </div>
         )}
 
         {step === 2 && (
-          <>
-            <h1 className="font-display text-3xl font-extrabold">{tt('onboarding.name')}</h1>
-            <input
-              autoFocus
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && name.trim() && setStep(3)}
-              className="mt-5 w-full rounded-full border-[2.5px] border-outline bg-white px-5 py-4 text-center text-xl font-extrabold outline-none focus:bg-yellow/20"
-              placeholder={tt('onboarding.namePlaceholder')}
-              maxLength={40}
-            />
-            <Button color="mint" className="mt-5 w-full text-lg" disabled={!name.trim()} onClick={() => setStep(3)}>
-              {tt('onboarding.next')} →
-            </Button>
-          </>
+          <div key="name" className="sb-setup-body is-name">
+            <section className="sb-setup-stage">
+              <SbBubble className="sb-setup-say"><h1><label htmlFor="setup-name">{tt('onboarding.name')}</label></h1></SbBubble>
+              <SbScene layout="listen" pose="listen" />
+            </section>
+            <div className="sb-setup-foot">
+              <div className="sb-name-card">
+                <div className="sb-name-strip"><b>SIBOL</b><span>{tt('onboarding.gradeLabel', { grade })}</span></div>
+                <input
+                  id="setup-name"
+                  type="text"
+                  className={name.length > 14 ? 'is-long' : ''}
+                  autoFocus
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && name.trim() && setStep(3)}
+                  placeholder={tt('onboarding.namePlaceholder')}
+                  maxLength={40}
+                  autoComplete="given-name"
+                  autoCapitalize="words"
+                  spellCheck={false}
+                  enterKeyHint="next"
+                />
+              </div>
+              <p className="sb-setup-note"><SbIcon name="lock" size={20} />{tt('onboarding.privacy')}</p>
+              <SbButton full iconEnd="arrowRight" disabled={!name.trim()} onClick={() => setStep(3)}>{tt('common.next')}</SbButton>
+            </div>
+          </div>
         )}
 
         {step === 3 && (
-          <>
-            <h1 className="font-display text-2xl font-extrabold leading-tight">{tt('onboarding.modeTitle')}</h1>
-            <p className="mt-1.5 text-sm font-bold text-ink/60">{tt('onboarding.modeHint')}</p>
-            <div className="mt-4">
-              <ModePreview mode={mode} tt={tt} lang={lang} />
+          <div key="mode" className="sb-setup-body is-mode">
+            <div className="sb-setup-intro">
+              <h1 {...title}>{tt('onboarding.modeTitle')}</h1>
+              <p>{tt('onboarding.modeHint')}</p>
             </div>
-            <div className="mt-4 grid grid-cols-1 gap-2.5 text-left" role="radiogroup" aria-label={tt('onboarding.modeTitle')}>
+            <ModePreview mode={mode} tt={tt} lang={lang} />
+            <div className="sb-modes" role="radiogroup" aria-labelledby="setup-title">
               {MODE_IDS.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="radio"
-                  aria-checked={mode === id}
-                  onClick={() => setMode(id)}
-                  className={`flex min-h-[56px] w-full items-center gap-3 rounded-[1.25rem] border-[2.5px] border-outline px-4 py-3 text-left ${mode === id ? 'bg-yellow shadow-hard-sm' : 'bg-white'}`}
-                >
-                  <ModeIcon mode={id} />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="font-display text-lg font-extrabold leading-tight">{MODES[id].label[lang]}</span>
-                      <span className="text-sm font-bold text-ink/60">{MODES[id].gloss[lang]}</span>
-                    </span>
-                    <span className="mt-1 block text-sm font-semibold leading-snug text-ink/80">{MODES[id].description[lang]}</span>
-                    {id !== 'none' && mode === id && (
-                      <span className="mt-1.5 block text-xs font-medium leading-snug text-ink/60">{MODES[id].useCase[lang]}</span>
-                    )}
+                <label key={id} className="sb-mode">
+                  <input type="radio" name="mode" checked={mode === id} onChange={() => setMode(id)} />
+                  <SbTile {...MODE_TILE[id]} />
+                  <span className="sb-mode-text">
+                    <span><strong>{MODES[id].label[lang]}</strong> <span className="is-muted">{MODES[id].gloss[lang]}</span></span>
+                    <span>{MODES[id].description[lang]}</span>
+                    {mode === id && <span className="sb-mode-more is-muted">{MODES[id].useCase[lang]}</span>}
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-[2.5px] border-outline ${mode === id ? 'bg-outline' : 'bg-white'}`}
-                  >
-                    {mode === id && <span className="h-2 w-2 rounded-full bg-yellow" />}
-                  </span>
-                </button>
+                </label>
               ))}
             </div>
-            <Button color="mint" className="mt-5 w-full text-lg" onClick={() => setStep(4)}>
-              {tt('common.next')} →
-            </Button>
-          </>
+            <SbButton full iconEnd="arrowRight" onClick={() => (account ? finish() : setStep(4))}>{tt('common.next')}</SbButton>
+          </div>
         )}
 
         {step === 4 && (
-          <>
-            <Mascot size={150} float scene="wink" className="mx-auto" />
-            <h1 className="mt-3 font-display text-2xl font-extrabold leading-tight">
-              {tt('onboarding.greeting', { name: name.trim() })}
-            </h1>
-            <Button color="yellow" className="mt-5 w-full text-lg" onClick={() => setStep(5)}>
-              {tt('common.next')} →
-            </Button>
-          </>
+          <div key="hello" className="sb-setup-body">
+            <section className="sb-setup-stage">
+              <SbBubble className="sb-setup-say is-long"><h1 {...title}>{tt('onboarding.greeting', { name: name.trim() })}</h1></SbBubble>
+              <SbScene layout="hello" />
+            </section>
+            <div className="sb-setup-foot">
+              <SbButton full iconEnd="arrowRight" onClick={() => setStep(5)}>{tt('common.next')}</SbButton>
+            </div>
+          </div>
         )}
 
         {step === 5 && (
-          <>
-            <h1 className="font-display text-3xl font-extrabold">{tt('onboarding.masteryTitle')}</h1>
-            <div className="mt-6 h-7 overflow-hidden rounded-full border-[2.5px] border-outline bg-white">
-              <div className="onboarding-mastery h-full bg-mint" />
+          <div key="mastery" className="sb-setup-body">
+            <section className="sb-setup-stage is-mastery">
+              <div className="sb-setup-intro">
+                <h1 {...title}>{tt('onboarding.masteryTitle')}</h1>
+                <p>{tt('onboarding.mastery')}</p>
+              </div>
+              <SbScene layout="calm" pose="celebrate" />
+              <SbCard as="ol" className="sb-stages" aria-label={tt('common.mastery')}>
+                {MASTERY_STAGES.map((key, stage) => (
+                  <li key={key}><SbPlant stage={stage} size={38 + stage * 6} />{tt(key)}</li>
+                ))}
+              </SbCard>
+            </section>
+            <div className="sb-setup-foot">
+              <SbButton variant="sun" full iconEnd="arrowRight" onClick={finish}>{tt('onboarding.start')}</SbButton>
             </div>
-            <p className="mt-4 text-base font-bold leading-snug text-ink/75">{tt('onboarding.mastery')}</p>
-            <Button color="mint" className="mt-5 w-full text-lg" onClick={finish}>
-              {tt('onboarding.start')} →
-            </Button>
-          </>
+          </div>
         )}
-      </Card>
-    </div>
+      </div>
+    </main>
   )
 }

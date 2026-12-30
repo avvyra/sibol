@@ -1,58 +1,52 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Card, Chip, Doodles, MasteryBar, Button } from '../ui/Primitives.jsx'
-import { Mascot } from '../ui/Mascot.jsx'
-import OnlineBadge from '../ui/OnlineBadge.jsx'
-import { hasAnswered, masteryColor } from '../lib/mastery.js'
-import { topicIcon, topicTitle, topicTitleLocalized } from '../lib/topics.js'
+import { useMemo, useState } from 'react'
+import { SbAccordion, SbButton, SbChip, SbEmpty, SbHeroTitle, SbLessonRow, SbLessonsState, SbMasteryMeter, SbMathFloat, SbPlant, SbSearchField, SbTag, SbTopBar, masteryStage } from '../ui/sb/index.js'
+import { topicTitle, topicTitleLocalized } from '../lib/topics.js'
 import { makeT } from '../lib/i18n.js'
 import { difficultyFor } from '../lib/difficulty.js'
-import { LightbulbIcon } from '../ui/Icons.jsx'
+import { isLessonCompleted, isLessonStarted, summarizeLessons } from '../lib/progress.js'
+import iconFind from '../assets/art/icon-find.webp'
 import './TopicPicker.css'
-import { isLessonStarted, summarizeLessons } from '../lib/progress.js'
 
-const ICON_BG = ['bg-mint', 'bg-sky', 'bg-rose', 'bg-peach', 'bg-yellow', 'bg-lavender']
 const ALL = '__all__'
 const DIFFICULTIES = [ALL, 'madali', 'katamtaman', 'mahirap']
-const DIFFICULTY_COLOR = { madali: 'bg-mint', katamtaman: 'bg-yellow', mahirap: 'bg-peach' }
+const DIFFICULTY_TONE = { madali: 'mint', katamtaman: 'sun', mahirap: 'cheek' }
 
+// Practice (a main tab: topics due for review) and Browse (every topic, opened
+// from Practice when nothing is due). Design: design-current/screens/Practice.png and Browse.png
 export default function TopicPicker({
   competencies,
   mastery,
   due = {},
-  grade = 6,
   mode = 'browse',
   online = true,
   lang = 'taglish',
+  lessonsState = 'ready',
   onPick,
   onBack,
   onBrowse,
+  soundButton,
 }) {
   const tt = makeT(lang)
   const [difficulty, setDifficulty] = useState(ALL)
   const [search, setSearch] = useState('')
-  const [answered, setAnswered] = useState(new Set())
-  const [openDomains, setOpenDomains] = useState(new Set())
+  const [openDomains, setOpenDomains] = useState({}) // only the groups the learner opened or closed
+  const practice = mode === 'practice'
 
-  useEffect(() => {
-    let live = true
-    Promise.all(competencies.map(async (c) => [c.ref, await hasAnswered(c.ref, grade)])).then((pairs) => {
-      if (live) setAnswered(new Set(pairs.filter(([, value]) => value).map(([ref]) => ref)))
-    })
-    return () => { live = false }
-  }, [competencies, grade, mastery])
+  // A lesson is in `mastery` from its first answer on, also when that answer was wrong.
+  const isAnswered = (ref) => Object.hasOwn(mastery, ref)
 
   const shown = useMemo(() => {
     const query = search.trim().toLowerCase()
     const list = competencies.filter((c) => {
       const title = `${topicTitle(c.ref, c.competency)} ${topicTitleLocalized(c.ref, c.competency, lang)}`.toLowerCase()
-      const practiceMatch = mode !== 'practice' || (answered.has(c.ref) && (mastery[c.ref] ?? 0) < 0.8)
+      const practiceMatch = !practice || (Object.hasOwn(mastery, c.ref) && (mastery[c.ref] ?? 0) < 0.8)
       return practiceMatch &&
         (difficulty === ALL || difficultyFor(c.competency) === difficulty) &&
         (!query || title.includes(query) || c.competency.toLowerCase().includes(query))
     })
-    if (mode === 'practice') list.sort((a, b) => (due[a.ref] ?? Infinity) - (due[b.ref] ?? Infinity))
+    if (practice) list.sort((a, b) => (due[a.ref] ?? Infinity) - (due[b.ref] ?? Infinity))
     return list
-  }, [answered, competencies, difficulty, due, lang, mastery, mode, search])
+  }, [competencies, difficulty, due, lang, mastery, practice, search])
 
   const groups = useMemo(() => {
     const byDomain = new Map()
@@ -65,147 +59,102 @@ export default function TopicPicker({
 
   const searching = Boolean(search.trim())
 
-  function toggleDomain(name) {
-    setOpenDomains((current) => {
-      const next = new Set(current)
-      if (next.has(name)) next.delete(name)
-      else next.add(name)
-      return next
-    })
-  }
-
-  const noPracticeDue = mode === 'practice' && !search.trim() && shown.length === 0
+  // With a search or difficulty chosen, topics may be due but hidden: that is "no results".
+  const noPracticeDue = practice && !searching && difficulty === ALL && shown.length === 0
+  const ready = lessonsState === 'ready'
+  const noResults = ready && !noPracticeDue && shown.length === 0
 
   return (
-    <div className={'gb-shell topic-picker-page relative flex min-h-screen flex-col px-5 pb-28 pt-6 ' + (mode === 'practice' ? 'topic-picker-practice' : '')}>
-      <Doodles />
-      <div className="topic-picker-header mb-4 flex items-center justify-between">
-        <button className="gb-chip topic-picker-back bg-white" onClick={onBack}>{tt('common.back')}</button>
-        <div className="topic-picker-brand flex items-center gap-2">
-          <OnlineBadge online={online} />
-          <Mascot size={36} pose="head" />
-          <span className="font-display text-xl font-extrabold">SIBOL</span>
-        </div>
+    <main className="sb-page has-nav">
+      {practice && <SbMathFloat />}
+      <div className={`sb-hero is-scene ${practice ? 'is-sky' : ''}`}>
+        <SbTopBar tt={tt} online={online} onBack={practice ? undefined : onBack}>{soundButton}</SbTopBar>
+        <SbHeroTitle
+          title={tt(practice ? 'topics.practiceHeading' : 'topics.heading')}
+          pose={noResults ? 'idea' : practice ? 'write' : 'read'}
+        >
+          <p>{tt(practice ? 'topics.practiceSub' : 'topics.sub')}</p>
+        </SbHeroTitle>
       </div>
 
-      <h1 className="topic-picker-title font-display text-3xl font-extrabold leading-tight">
-        {tt(mode === 'practice' ? 'topics.practiceHeading' : 'topics.heading')}
-      </h1>
-      <p className="topic-picker-subtitle mb-4 text-base font-bold text-ink/70">
-        {tt(mode === 'practice' ? 'topics.practiceSub' : 'topics.sub')}
-      </p>
+      <div className="sb-topics-main">
+        {!ready && <SbLessonsState state={lessonsState} tt={tt} />}
+        {/* Nothing is due: there is nothing to search either. */}
+        {ready && !noPracticeDue && (
+          <>
+            <SbSearchField label={tt('topics.search')} inputMode="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <div className="sb-topics-filters" role="group" aria-label={tt('difficulty.label')}>
+              {DIFFICULTIES.map((value) => (
+                <SbChip key={value} active={difficulty === value} onClick={() => setDifficulty(value)}>
+                  {value === ALL ? tt('topics.all') : tt(`difficulty.${value}`)}
+                </SbChip>
+              ))}
+            </div>
+          </>
+        )}
 
-      {mode === 'practice' && (
-        <aside className="topic-picker-tip">
-          <LightbulbIcon className="topic-picker-tip-icon" />
-          <span>{tt('topics.practiceTip')}</span>
-        </aside>
-      )}
+        {ready && noPracticeDue && (
+          <SbEmpty title={tt('topics.nothingDue')} action={<SbButton full iconEnd="arrowRight" onClick={onBrowse}>{tt('topics.browseNew')}</SbButton>} />
+        )}
+        {noResults && <SbEmpty art={<span className="sb-empty-icon"><img src={iconFind} alt="" className="sb-art-icon" /></span>} title={tt('topics.noResults')} />}
 
-      <input
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        inputMode="search"
-        type="search"
-        placeholder={tt('topics.search')}
-        aria-label={tt('topics.search')}
-        className="topic-picker-search relative z-10 mb-4 min-h-[50px] rounded-full border-[2.5px] border-outline bg-white px-5 text-base font-bold outline-none focus:bg-yellow/20"
-      />
-
-      <div className="topic-picker-filters mb-5 flex flex-wrap gap-2">
-        {DIFFICULTIES.map((value) => (
-          <Chip className="topic-picker-filter" key={value} color={value === 'madali' ? 'mint' : value === 'katamtaman' ? 'yellow' : 'peach'} active={difficulty === value} onClick={() => setDifficulty(value)}>
-            {value === ALL ? tt('topics.all') : tt(`difficulty.${value}`)}
-          </Chip>
-        ))}
+        {groups.map((group, groupIndex) => {
+          // Practice is short, so it starts open; Browse opens its first group.
+          const isOpen = searching || (openDomains[group.name] ?? (practice || groupIndex === 0))
+          // "completed" means 100% mastery — answering once only makes a
+          // lesson started. These used to be the same number here, which is
+          // why Practice reported lessons Lessons still called Not started.
+          const { completed, started, averageStartedMastery } = summarizeLessons(
+            group.lessons.map((lesson) => ({
+              answered: isAnswered(lesson.ref),
+              score: mastery[lesson.ref] ?? 0,
+            })),
+          )
+          return (
+            <SbAccordion
+              key={group.name}
+              open={isOpen}
+              locked={searching}
+              onToggle={() => setOpenDomains((current) => ({ ...current, [group.name]: !isOpen }))}
+              end={tt(isOpen ? 'topics.hideLessons' : 'topics.showLessons')}
+              head={(
+                <span className="sb-topics-group">
+                  <strong>{tt(`domain.${group.name}`)}</strong>
+                  <small>
+                    <span>{tt(group.lessons.length === 1 ? 'topics.lessonCountOne' : 'topics.lessonCount', { count: group.lessons.length })}</span>{' '}
+                    <span>{tt('topics.completedCount', { count: completed })}</span>{' '}
+                    {started > completed && <span>{tt('topics.startedCount', { count: started - completed })}</span>}
+                  </small>
+                  {started > 0 && (
+                    <SbMasteryMeter score={averageStartedMastery} label={`${tt('common.mastery')} ${Math.round(averageStartedMastery * 100)}%`} />
+                  )}
+                </span>
+              )}
+            >
+              {group.lessons.map((c) => {
+                const score = mastery[c.ref] ?? 0
+                const { pct, stage } = masteryStage(score)
+                const lessonDifficulty = difficultyFor(c.competency)
+                const started = isLessonStarted(isAnswered(c.ref), score)
+                return (
+                  <SbLessonRow
+                    key={c.ref}
+                    lesson={c}
+                    title={topicTitleLocalized(c.ref, c.competency, lang)}
+                    action={tt(isLessonCompleted(score) ? 'progress.reviewLesson' : started ? 'progress.continue' : 'progress.start')}
+                    onClick={() => onPick(c)}
+                  >
+                    <span className="sb-topics-facts">
+                      <SbTag tone={DIFFICULTY_TONE[lessonDifficulty]}>{tt(`difficulty.${lessonDifficulty}`)}</SbTag>
+                      {started && <b><SbPlant stage={stage} />{pct}%</b>}
+                    </span>
+                  </SbLessonRow>
+                )
+              })}
+            </SbAccordion>
+          )
+        })}
       </div>
-
-      {noPracticeDue ? (
-        <Card color="cream" className="topic-picker-empty gb-pop p-6 text-center">
-          <div className="topic-picker-empty-art"><Mascot size={120} float scene="study" className="topic-picker-empty-mascot mx-auto" /></div>
-          <p className="topic-picker-empty-message mt-3 font-display text-xl font-extrabold">{tt('topics.nothingDue')}</p>
-          <Button color="mint" className="topic-picker-empty-cta mt-4 w-full" onClick={onBrowse}>{tt('topics.browseNew')}</Button>
-        </Card>
-      ) : shown.length === 0 ? (
-        <Card color="cream" className="p-6 text-center font-extrabold">{tt('topics.noResults')}</Card>
-      ) : (
-        <div className="flex flex-col gap-4">
-          {groups.map((group, groupIndex) => {
-            const isOpen = searching || openDomains.has(group.name)
-            // "completed" means 100% mastery — answering once only makes a
-            // lesson started. These used to be the same number here, which is
-            // why Practice reported lessons Lessons still called Not started.
-            const groupSummary = summarizeLessons(
-              group.lessons.map((lesson) => ({
-                answered: answered.has(lesson.ref),
-                score: mastery[lesson.ref] ?? 0,
-              })),
-            )
-            const completed = groupSummary.completed
-            const started = groupSummary.started
-            const average = groupSummary.averageStartedMastery
-            return (
-              <Card key={group.name} className="gb-pop overflow-hidden p-0">
-                <button
-                  type="button"
-                  className={`w-full p-4 text-left ${isOpen ? 'bg-yellow/35' : 'bg-white'} focus:outline-none focus-visible:ring-4 focus-visible:ring-sky`}
-                  aria-expanded={isOpen}
-                  aria-controls={`topic-group-${groupIndex}`}
-                  onClick={() => toggleDomain(group.name)}
-                >
-                  <span className="flex items-center justify-between gap-3">
-                    <span className="min-w-0">
-                      <span className="block font-display text-xl font-extrabold leading-tight">{tt(`domain.${group.name}`)}</span>
-                      <span className="mt-1 block text-sm font-bold text-ink/65">
-                        {tt(group.lessons.length === 1 ? 'topics.lessonCountOne' : 'topics.lessonCount', { count: group.lessons.length })} · {tt('topics.completedCount', { count: completed })}
-                        {started > completed && <> · {tt('topics.startedCount', { count: started - completed })}</>}
-                      </span>
-                    </span>
-                    <span className={`gb-chip shrink-0 ${isOpen ? 'bg-white' : 'bg-yellow'} shadow-hard-sm text-xs`}>
-                      {tt(isOpen ? 'topics.hideLessons' : 'topics.showLessons')}
-                    </span>
-                  </span>
-                  {started > 0 && <span className="mt-3 block"><MasteryBar score={average} /></span>}
-                </button>
-
-                {isOpen && (
-                  <div id={`topic-group-${groupIndex}`} className="border-t-[2.5px] border-outline bg-cream/50 p-3">
-                    <div className="overflow-hidden rounded-2xl border-[2.5px] border-outline bg-white">
-                      {group.lessons.map((c, lessonIndex) => {
-                        const isAnswered = isLessonStarted(answered.has(c.ref), mastery[c.ref] ?? 0)
-                        const score = mastery[c.ref] ?? 0
-                        const color = masteryColor(score)
-                        const lessonDifficulty = difficultyFor(c.competency)
-                        return (
-                          <button
-                            key={c.ref}
-                            type="button"
-                            className={`flex w-full items-center gap-3 p-3 text-left transition-colors hover:bg-yellow/20 focus:bg-yellow/20 focus:outline-none ${lessonIndex ? 'border-t-2 border-outline/20' : ''}`}
-                            onClick={() => onPick(c)}
-                          >
-                            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-outline ${ICON_BG[(groupIndex + lessonIndex) % ICON_BG.length]} text-lg font-extrabold`}>
-                              {topicIcon(c.ref)}
-                            </span>
-                            <span className="min-w-0 flex-1">
-                              <span className="block font-display text-base font-bold leading-tight">{topicTitleLocalized(c.ref, c.competency, lang)}</span>
-                              <span className="mt-1 flex flex-wrap items-center gap-1.5">
-                                <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${DIFFICULTY_COLOR[lessonDifficulty] ?? 'bg-white'}`}>
-                                  {tt(`difficulty.${lessonDifficulty}`)}
-                                </span>
-                                {isAnswered && <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${color.bg}`}>{Math.round(score * 100)}%</span>}
-                              </span>
-                            </span>
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )}
-              </Card>
-            )
-          })}
-        </div>
-      )}
-    </div>
+    </main>
   )
 }

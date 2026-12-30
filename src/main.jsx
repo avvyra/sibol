@@ -17,6 +17,7 @@ import '@fontsource/atkinson-hyperlegible/latin-400.css'
 import '@fontsource/atkinson-hyperlegible/latin-700.css'
 import './styles/modes.css'
 import './styles/motion.css'
+import './styles/sb.css'
 import { rememberEdgeBase } from './lib/edge-llm.js'
 import { installMotion } from './lib/motion.js'
 
