@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getAllContent } from '../src/lib/content-catalog.js'
 import { lessonTeaching } from '../src/lib/lesson-teaching.js'
+import { feedbackFor } from '../src/lib/feedback.js'
 import { bundledPool } from '../src/lib/question-session.js'
 import { applyMode } from '../src/lib/tutor-modes.js'
 
@@ -33,6 +34,28 @@ test('pilot answers match the degrees and stay language-neutral', () => {
 test('the worked example is not one of the scored questions', () => {
   const prompt = lessonTeaching(lesson).example.prompt.en
   assert.ok(lesson.items.every((item) => item.q.en !== prompt))
+})
+
+// A wrong pick gets a hint about that choice, so the retry is not just copying the answer.
+test('every wrong choice has a hint that does not give the answer away', () => {
+  for (const item of lesson.items) {
+    for (const choice of item.options.filter((option) => option !== item.answer)) {
+      const hint = lesson.choice_hints?.[choice]
+      for (const lang of ['en', 'fil', 'taglish']) {
+        assert.ok(hint?.[lang], `${choice}/${lang}`)
+        assert.doesNotMatch(hint[lang], new RegExp(item.answer, 'i'), `${choice}/${lang}`)
+        const solution = item.solution[lang]
+        assert.equal(feedbackFor({ ...item, solution }, false, lang, 0, hint[lang]).body, hint[lang])
+      }
+    }
+  }
+})
+
+test('feedback without a hint still shows the worked explanation', () => {
+  const item = { answer: 'right angle', solution: 'It is exactly 90°.' }
+  assert.equal(feedbackFor(item, false, 'en').body, item.solution)
+  assert.equal(feedbackFor(item, false, 'en', 0, '').body, item.solution)
+  assert.equal(feedbackFor(item, true, 'en', 0, 'a hint').body, '')
 })
 
 // BUG-001: offline help answered with a generic study tip.

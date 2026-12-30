@@ -5,6 +5,23 @@
       "fil": "Ang anggulong mas maliit sa 90° ay acute, ang eksaktong 90° ay right, at ang mas malaki sa 90° pero mas maliit sa 180° ay obtuse. Ang sulok ng iyong kuwaderno ay 90°. Ihambing ang bawat buka sa sulok na iyon.",
       "taglish": "Ang angle na mas maliit sa 90° ay acute, ang exactly 90° ay right, at ang mas malaki sa 90° pero less than 180° ay obtuse. Ang corner ng notebook mo ay 90°. I-compare ang bawat opening sa corner na iyon."
     },
+    "choice_hints": {
+      "acute angle": {
+        "en": "An acute angle is smaller than 90°. Is this angle smaller than a square corner?",
+        "fil": "Ang acute angle ay mas maliit sa 90°. Mas maliit ba ang anggulong ito kaysa sa parisukat na sulok?",
+        "taglish": "Ang acute angle ay mas maliit sa 90°. Mas maliit ba ang angle na ito kaysa sa square corner?"
+      },
+      "right angle": {
+        "en": "A right angle is exactly 90°, a square corner. Is this angle exactly 90°?",
+        "fil": "Ang right angle ay eksaktong 90°, isang parisukat na sulok. Eksaktong 90° ba ang anggulong ito?",
+        "taglish": "Ang right angle ay exactly 90°, isang square corner. Exactly 90° ba ang angle na ito?"
+      },
+      "obtuse angle": {
+        "en": "An obtuse angle is bigger than 90° but smaller than 180°. Is this angle wider than a square corner?",
+        "fil": "Ang obtuse angle ay mas malaki sa 90° pero mas maliit sa 180°. Mas malaki ba ang anggulong ito kaysa sa parisukat na sulok?",
+        "taglish": "Ang obtuse angle ay mas malaki sa 90° pero less than 180°. Mas malaki ba ang angle na ito kaysa sa square corner?"
+      }
+    },
     "worked_example": {
       "en": "Classify an angle measuring 45°.",
       "fil": "Anong uri ng anggulo ang may sukat na 45°?",

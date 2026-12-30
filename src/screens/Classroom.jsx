@@ -218,7 +218,8 @@ export default function Classroom({ competency, questions, questionSource = 'bun
     const locItem = { ...item, q: localize(item.q, lang), solution: localize(item.solution, lang) }
     const ok = answer.submit((value) => checkAnswer(item, value))
     if (ok === null) return // a double tap counts once
-    const f = feedbackFor(locItem, ok, lang, idx)
+    const hint = itemOptions ? localize(c.choice_hints?.[input], lang) : ''
+    const f = feedbackFor(locItem, ok, lang, idx, hint)
     setFb(f)
     if (ui.sfx) sfx(ok ? 'correct' : 'wrong')
     if (ok) vibrateCorrect()
