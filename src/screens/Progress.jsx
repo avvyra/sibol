@@ -9,7 +9,7 @@ import { MODES, MODE_IDS } from '../lib/tutor-modes.js'
 import { makeT } from '../lib/i18n.js'
 import ClassCard from './ClassCard.jsx'
 import './Progress.css'
-import { isLessonCompleted } from '../lib/progress.js'
+import { isLessonCompleted, isLessonInProgress } from '../lib/progress.js'
 import { GRADES } from '../lib/grades.js'
 
 const DOMAIN_ROWS = [
@@ -70,6 +70,7 @@ export default function Progress({ account = null, onAccount, onLoggedOut, compe
   const average = answeredScores.length ? answeredScores.reduce((sum, value) => sum + value, 0) / answeredScores.length : 0
   const averagePct = Math.round(average * 100)
   const lessonsStarted = answered.size
+  const lessonsInProgress = competencies.filter((competency) => isLessonInProgress(answered.has(competency.ref), mastery[competency.ref] ?? 0)).length
   const nameSize = studentName.length > 20 ? 'is-long' : studentName.length > 11 ? 'is-mid' : ''
   const languageLabel = LANGS.find((language) => language.key === lang)?.label ?? 'English'
 
@@ -99,6 +100,7 @@ export default function Progress({ account = null, onAccount, onLoggedOut, compe
   }, [competencies, domainProgress, history, mastery, streak])
   const unlockedAchievementCount = achievements.filter((achievement) => achievement.unlocked).length
   const shownAchievements = achievements.slice(0, showAllAchievements ? undefined : AWARDS_PER_ROW)
+  const achievementProgress = unlockedAchievementCount / ACHIEVEMENT_DEFS.length
 
   function togglePreference(section) {
     setPendingGrade(null)
@@ -165,16 +167,23 @@ export default function Progress({ account = null, onAccount, onLoggedOut, compe
           <>
             <SbCard as="section" tone="board" className="sb-profile-board" aria-labelledby="progress-title">
               <div className="sb-profile-overall">
-                <h2 id="progress-title">{tt('profile.overall')}</h2>
+                <div>
+                  <h2 id="progress-title">{tt('profile.overall')}</h2>
+                  {lessonsStarted > 0 && <p>{tt('profile.overallNote')}</p>}
+                </div>
                 <strong>{averagePct}%</strong>
               </div>
               <SbMasteryMeter score={average} label={tt('profile.overall')} showValue={false} />
               <ul className="sb-profile-stats" aria-label={tt('profile.learningSummary')}>
                 <li>
-                  <strong><SbIcon name="flame" size={26} />{tt('profile.dayStreak', { count: streak })}</strong>
+                  <span>{tt('profile.currentStreak')}</span>
+                  <strong><SbIcon name="flame" size={26} />{tt(streak === 1 ? 'profile.dayCount' : 'profile.dayCountPlural', { count: streak })}</strong>
+                  {streak > 0 && <span>{tt('profile.keepGoing')}</span>}
                 </li>
                 <li>
+                  <span>{tt('progress.lessonsHeading')}</span>
                   <strong><SbIcon name="book" size={26} />{tt(lessonsStarted === 1 ? 'profile.lessonCount' : 'profile.lessonCountPlural', { count: lessonsStarted })}</strong>
+                  <span>{tt('profile.inProgress', { count: lessonsInProgress })}</span>
                 </li>
               </ul>
             </SbCard>
@@ -188,6 +197,9 @@ export default function Progress({ account = null, onAccount, onLoggedOut, compe
                 <SbButton variant="link" sound={false} onClick={() => setShowAllAchievements((showing) => !showing)} aria-expanded={showAllAchievements}>
                   {tt(showAllAchievements ? 'profile.showLess' : 'profile.viewAll')}
                 </SbButton>
+              </div>
+              <div className="sb-vine" role="progressbar" aria-label={tt('profile.achievementProgress')} aria-valuemin="0" aria-valuemax={ACHIEVEMENT_DEFS.length} aria-valuenow={unlockedAchievementCount}>
+                <i style={{ width: `${achievementProgress * 100}%` }} />
               </div>
               <div className="sb-profile-award-grid">
                 {shownAchievements.map((achievement, index) => {

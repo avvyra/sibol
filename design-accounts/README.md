@@ -47,7 +47,7 @@ The name stays Teacher Gabo everywhere until the team decides.
 4. "3 lessons on this device will move": count the real lessons. Hide the box when there are none.
 5. "Good morning" follows the time of day.
 6. The pictures show one class. Show a class picker only when a teacher has more than one.
-7. Profile: use the calmer header of `Profile-Class` and `Profile-Join`, with and without an account.
+7. Profile: use the header and blue board of `Profile`, `Profile-Grade` and `Profile-Language`, with and without an account. This replaces the calmer header that `Profile-Class` and `Profile-Join` show. Their class card still applies.
 8. Keep "Enter 3D Class" and leave the 3D class itself unchanged.
 
 ## Movement between pages and on buttons
