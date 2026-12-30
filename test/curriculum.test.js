@@ -37,7 +37,7 @@ test('every MATATAG grade catalog in scope is complete and traceable', () => {
       assert.ok(competency.items.length >= 1, competency.ref)
       assert.equal(new Set(competency.items.map((item) => JSON.stringify(item.q))).size, competency.items.length, competency.ref)
       assert.ok(competency.items.every((item) => item.answer !== undefined && item.solution && item.source?.path && SUPPORTED.has(item.type)), competency.ref)
-      assert.ok(competency.items.every((item) => item.source.package === 'DepEd-MATATAG-Mathematics-Grades-1-6'), competency.ref)
+      assert.ok(competency.items.every((item) => ['DepEd-MATATAG-Mathematics-Grades-1-6', 'SIBOL-pilot'].includes(item.source.package)), competency.ref)
       assert.ok(competency.items.every((item) => !/\[(?:Graph|Diagram|Image) placeholder/i.test(item.q.en)), `${competency.ref} exposes a source placeholder`)
       assert.ok(competency.items.every((item) => !/answer can be chosen without using the given mathematical information/i.test(item.q.en)), `${competency.ref} exposes a templated non-question`)
       assert.ok(competency.items.every((item) => !/\*\*/.test(item.q.en)), `${competency.ref} exposes raw markdown`)

@@ -22,7 +22,7 @@ export function applyCurriculumOverrides(curriculum) {
     const overridden = override ? {
       ...competency,
       ...lessonOverride,
-      items: applyItemOverrides(competency.items, itemOverrides),
+      items: applyItemOverrides(lessonOverride.items ?? competency.items, itemOverrides),
     } : competency
     const competencyRepair = COMPETENCY_REPAIRS[competency.ref]
     if (!competencyRepair) return overridden
