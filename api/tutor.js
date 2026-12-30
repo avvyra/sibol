@@ -84,7 +84,7 @@ function genaiClient() {
 }
 
 function placeholder() {
-  return 'Teacher Gabo is resting. Please try again soon.'
+  return 'Teacher Sibo is resting. Please try again soon.'
 }
 
 // Edge backend: one chat completion against an OpenAI-compatible local server.

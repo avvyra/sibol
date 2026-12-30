@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SIBOL · Offline AI Math Tutor</title>
-<meta name="description" content="SIBOL is an offline-first math buddy for Filipino Grade 4 to 6 learners. Teacher Gabo helps step by step in English, Tagalog or Taglish, powered by Gemma 4 E2B running on a laptop in the room.">
+<meta name="description" content="SIBOL is an offline-first math buddy for Filipino Grade 4 to 6 learners. Teacher Sibo helps step by step in English, Tagalog or Taglish, powered by Gemma 4 E2B running on a laptop in the room.">
 <meta property="og:title" content="SIBOL · Offline AI Math Tutor">
 <meta property="og:description" content="A friendly math tutor for Filipino Grade 4 to 6 learners that keeps teaching with the Wi-Fi off.">
 <meta property="og:image" content="/og.png">
@@ -106,7 +106,7 @@
   .sb-tag .sb-icon { flex: none; }
   .sb-opening-copy .sb-tag { padding: 7px 14px; font-size: 16px; }
 
-  /* The bubbles are in the flow, so longer text makes the scene taller instead of covering Gabo */
+  /* The bubbles are in the flow, so longer text makes the scene taller instead of covering Sibo */
   .sb-stage { position: relative; display: grid; grid-template-rows: minmax(108px, auto) auto; grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; justify-self: center; gap: 8px; width: 100%; max-width: 560px; min-height: 500px; padding-bottom: 264px; }
   .sb-stage-plant { position: absolute; bottom: 0; left: 4%; height: 500px; max-width: 92%; }
   /* The pictures have room around them for the movement, so they are drawn larger. */
@@ -314,7 +314,7 @@
     <div class="sb-wrap sb-opening">
       <div class="sb-opening-copy">
         <h1>A math tutor that <span>never needs signal.</span></h1>
-        <p class="sb-lead">Meet <b>Teacher Gabo</b>, a math buddy for Grade 4 to 6 learners. Ask in <b>English, Tagalog or Taglish</b> and get help one small step at a time.</p>
+        <p class="sb-lead">Meet <b>Teacher Sibo</b>, a math buddy for Grade 4 to 6 learners. Ask in <b>English, Tagalog or Taglish</b> and get help one small step at a time.</p>
         <div class="sb-row">
           <a class="sb-btn is-sun is-big" href="/">Try SIBOL now <svg class="sb-icon" width="24" height="24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           <a class="sb-btn is-ghost" href="#modes">Explore learning modes</a>
@@ -328,10 +328,10 @@
       </div>
       <div class="sb-stage">
         <svg class="sb-stage-plant" viewBox="0 0 340 400" aria-hidden="true"><path d="M170 320C166 260 178 210 170 96" fill="none" stroke="#1f7a4d" stroke-width="9" stroke-linecap="round"/><path d="M170 262C92 266 28 218 14 126 104 120 164 170 170 262Z" fill="#7fd69b"/><path d="M170 256C132 206 88 168 36 142" fill="none" stroke="#1f7a4d" stroke-width="4" stroke-linecap="round"/><path d="M171 212C174 116 236 62 328 62 326 158 262 212 171 212Z" fill="#b4ecc0"/><path d="M176 206C212 156 254 116 304 86" fill="none" stroke="#1f7a4d" stroke-width="4" stroke-linecap="round"/><path d="M170 104C140 84 138 46 168 20 196 48 198 84 170 104Z" fill="#ffcb3d"/></svg>
-        <button type="button" class="sb-gabo" id="gabo" aria-label="Tap Teacher Gabo for a cheer"><picture><source srcset="/landing/art/gabo-wave-still.webp" media="(prefers-reduced-motion: reduce)"><img class="sb-buddy" src="/landing/art/gabo-wave.webp" alt="Teacher Gabo, a cream cat with blue headphones, waving hello" width="280" height="280"></picture></button>
+        <button type="button" class="sb-gabo" id="gabo" aria-label="Tap Teacher Sibo for a cheer"><picture><source srcset="/landing/art/gabo-wave-still.webp" media="(prefers-reduced-motion: reduce)"><img class="sb-buddy" src="/landing/art/gabo-wave.webp" alt="Teacher Sibo, a cream cat with blue headphones, waving hello" width="280" height="280"></picture></button>
         <span class="sb-tap" aria-hidden="true">Tap me!</span>
         <p class="sb-bubble is-learner"><b>Learner</b><br><span lang="fil">Paano ko malalaman kung acute ang angle?</span></p>
-        <p class="sb-bubble is-gabo" aria-live="polite"><b>Teacher Gabo</b> on this laptop<br><span id="says" lang="fil">Kung mas maliit siya sa 90 degrees, acute siya!</span></p>
+        <p class="sb-bubble is-gabo" aria-live="polite"><b>Teacher Sibo</b> on this laptop<br><span id="says" lang="fil">Kung mas maliit siya sa 90 degrees, acute siya!</span></p>
       </div>
     </div>
     <div class="sb-wrap">
@@ -341,7 +341,7 @@
           <span class="sb-switch-track" aria-hidden="true"></span>
           <span id="netLabel">Internet on</span>
         </label>
-        <p class="sb-demo-text" aria-live="polite"><strong id="netStatus">Teacher Gabo is ready</strong><span id="netText">Go ahead, switch the internet off.</span></p>
+        <p class="sb-demo-text" aria-live="polite"><strong id="netStatus">Teacher Sibo is ready</strong><span id="netText">Go ahead, switch the internet off.</span></p>
       </div>
     </div>
   </header>
@@ -371,7 +371,7 @@
       </div>
       <div class="sb-why">
         <div><span class="sb-tile" style="background: var(--sb-blue-soft)"><svg class="sb-icon" width="32" height="32" aria-hidden="true"><use href="#i-wifi"/></svg></span><h3>Offline first</h3><p>Lessons, practice and explanations live on the phone. No signal? Class continues.</p></div>
-        <div><span class="sb-tile"><svg class="sb-icon" width="32" height="32" aria-hidden="true"><use href="#i-globe"/></svg></span><h3>Speaks their language</h3><p>English, Tagalog and Taglish everywhere, with answers Gabo can read out loud.</p></div>
+        <div><span class="sb-tile"><svg class="sb-icon" width="32" height="32" aria-hidden="true"><use href="#i-globe"/></svg></span><h3>Speaks their language</h3><p>English, Tagalog and Taglish everywhere, with answers Sibo can read out loud.</p></div>
         <div><span class="sb-tile" style="background: var(--sb-star-soft)"><svg class="sb-icon" width="32" height="32" aria-hidden="true"><use href="#i-shield"/></svg></span><h3>Private by design</h3><p>No sign-ups. A child’s progress stays on their device, and questions go to a model in the room.</p></div>
       </div>
     </div>
@@ -382,7 +382,7 @@
       <h2>Ask, think, learn. Easy lang!</h2>
       <ol class="sb-steps">
         <li><b>1</b><h3>Pick a lesson</h3><p>Grade 4 to 6 math from the DepEd MATATAG curriculum.</p></li>
-        <li><b>2</b><h3>Ask Gabo</h3><p>Type or say your question in any of three languages.</p></li>
+        <li><b>2</b><h3>Ask Sibo</h3><p>Type or say your question in any of three languages.</p></li>
         <li><b>3</b><h3>Local AI answers</h3><p>Gemma 4 E2B replies from a laptop nearby in about a second.</p></li>
         <li><b>4</b><h3>Practice &amp; shine</h3><p>Solve questions, collect stars and watch your progress grow.</p></li>
       </ol>
@@ -535,10 +535,10 @@
 
   <section class="sb-final">
     <div class="sb-wrap">
-      <picture><source srcset="/landing/art/gabo-celebrate-still.webp" media="(prefers-reduced-motion: reduce)"><img class="sb-buddy" src="/landing/art/gabo-celebrate.webp" alt="Teacher Gabo hugging a star" width="200" height="200" loading="lazy"></picture>
+      <picture><source srcset="/landing/art/gabo-celebrate-still.webp" media="(prefers-reduced-motion: reduce)"><img class="sb-buddy" src="/landing/art/gabo-celebrate.webp" alt="Teacher Sibo hugging a star" width="200" height="200" loading="lazy"></picture>
       <div>
         <h2 lang="fil">Tara, mag-aral tayo!</h2>
-        <p>Let’s learn together. Open SIBOL and ask Teacher Gabo your first math question.</p>
+        <p>Let’s learn together. Open SIBOL and ask Teacher Sibo your first math question.</p>
         <a class="sb-btn is-primary is-big" href="/">Start learning <svg class="sb-icon" width="24" height="24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
     </div>
@@ -556,7 +556,7 @@
 <script>
   const $ = id => document.getElementById(id)
 
-  // Tap Gabo for a cheer
+  // Tap Sibo for a cheer
   const answer = $('says').textContent
   const cheers = [
     'Kaya mo ’yan! You can do it!',
@@ -580,7 +580,7 @@
     const on = net.checked
     $('demo').classList.toggle('is-off', !on)
     $('netLabel').textContent = on ? 'Internet on' : 'Internet off'
-    $('netStatus').textContent = on ? 'Teacher Gabo is ready' : 'Still teaching!'
+    $('netStatus').textContent = on ? 'Teacher Sibo is ready' : 'Still teaching!'
     $('netText').textContent = on
       ? 'Go ahead, switch the internet off.'
       : 'Lessons live on the phone and the AI runs on a laptop in the room. No signal needed.'

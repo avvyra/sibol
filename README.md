@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="public/pwa-192x192.png" alt="Gabo, the SIBOL mascot, wearing blue headphones" width="112" />
+  <img src="public/pwa-192x192.png" alt="Sibo, the SIBOL mascot, wearing blue headphones" width="112" />
   <h1>SIBOL</h1>
   <p><strong>Math practice that keeps going when the internet drops.</strong></p>
   <p>Grades 4–6 · Filipino learners · Cerebro–TIC EdTech Challenge</p>
@@ -54,9 +54,9 @@ Open the preview URL, normally `http://localhost:4173`, and load the app once wh
 
 Use the [QA matrix](docs/qa/Test-Cases.csv) and [defect log](docs/qa/Defect-Log.csv) to record your run. Start with the cases marked **P0 · Demo and pilot** on the device you’ll actually use.
 
-### Optional: run Teacher Gabo with local AI
+### Optional: run Teacher Sibo with local AI
 
-Cached lessons and practice work without the AI hub. Fresh Gemma replies require a model host; **Gemma does not run on the phone**. If no AI provider is available, Gabo can show a bundled lesson explanation rather than answer the learner’s exact question. Voice features depend on the browser and device.
+Cached lessons and practice work without the AI hub. Fresh Gemma replies require a model host; **Gemma does not run on the phone**. If no AI provider is available, Sibo can show a bundled lesson explanation rather than answer the learner’s exact question. Voice features depend on the browser and device.
 
 On a compatible Apple Silicon Mac, load `google/gemma-4-e2b` in LM Studio and start its local server on port `1234`. Then run:
 

@@ -46,7 +46,7 @@ function prefersReducedMotion() {
 // `scene` ('wink' | 'play' | 'study') replaces the default pose in Standard mode only.
 // `animated` plays the calm clip in Kalma mode. The clip has a black background
 // baked in (no alpha), so it renders inside a round badge, never loose on the page.
-export function Mascot({ size = 96, className = '', float = false, alt = 'Gabo', pose, scene, animated = false }) {
+export function Mascot({ size = 96, className = '', float = false, alt = 'Sibo', pose, scene, animated = false }) {
   const mode = useActiveMode()
   const key = pose ?? (mode === 'none' && scene ? scene : mode)
   const src = POSES[key] ?? POSES.none
