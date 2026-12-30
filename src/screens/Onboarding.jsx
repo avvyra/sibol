@@ -95,6 +95,7 @@ export default function Onboarding({ lang = 'taglish', onDone }) {
                 <input
                   id="setup-name"
                   type="text"
+                  className={name.length > 14 ? 'is-long' : ''}
                   autoFocus
                   value={name}
                   onChange={(e) => setName(e.target.value)}

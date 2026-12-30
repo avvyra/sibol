@@ -1,28 +1,38 @@
 /* Lessons, the home tab (Lessons.jsx). The lists use the shared pieces in ui/sb. */
-.sb-app .sb-home-hero { padding-bottom: 16px; overflow-x: clip; }
-.sb-app .sb-home-greeting { position: relative; display: grid; justify-items: start; gap: 2px; padding: 0 20px 8px; }
-.sb-app .sb-home-greeting h1 { max-width: calc(100% - 116px); }
-.sb-app .sb-home-greeting .sb-tag { padding-block: 1px; background: var(--sb-surface); }
+.sb-app .sb-home-hero { isolation: isolate; padding-bottom: 0; overflow-x: clip; background: none; --home-hill: var(--sb-right); --home-sun: #ffc4b6; --home-glow: var(--sb-cheek-soft); }
+:root[data-mode='kalma'] .sb-app .sb-home-hero { --home-hill: #dfece3; --home-sun: var(--sb-cheek-soft); --home-glow: transparent; }
+.sb-app .sb-home-hero > .sb-top { position: relative; z-index: 1; }
+.sb-app .sb-home-hero::before { position: absolute; z-index: -1; inset: 0 0 40px; border-radius: 0 0 44px 14px; background: var(--home-hill); content: ""; }
+.sb-app .sb-home-greeting { position: relative; isolation: isolate; box-sizing: border-box; display: grid; align-content: center; justify-items: start; gap: 6px; min-height: 150px; margin: 0 20px; padding: 4px 118px 16px 0; }
+.sb-app .sb-home-greeting::before {
+  position: absolute;
+  z-index: -1;
+  inset: -80px -20px 0;
+  background: radial-gradient(420px 84px at 78% calc(100% + 40px), var(--home-hill) 99%, transparent 100%),
+    radial-gradient(240px 84px at 10% calc(100% + 24px), var(--sb-mint-soft) 99%, transparent 100%),
+    radial-gradient(circle 74px at calc(100% - 71px) calc(100% - 84px), var(--home-sun) 98.5%, transparent 100%),
+    radial-gradient(circle 94px at calc(100% - 71px) calc(100% - 84px), var(--home-glow) 99%, transparent 100%),
+    var(--sb-star-soft);
+  content: "";
+  pointer-events: none;
+}
+.sb-app .sb-home-greeting h1 { font-size: 31px; font-weight: 800; line-height: 1.1; }
+.sb-app .sb-home-greeting .sb-tag { margin: -6px 0 6px; padding: 0; border-radius: 0; background: none; color: var(--sb-muted); font: 600 18px/1.3 var(--sb-font-display); }
 
 /* Gabo and his bubble are one button. The bubble always has room for two lines, so
    a shorter or longer message never moves the page. */
-.sb-app .sb-say { width: 100%; margin-top: 4px; padding-right: 124px; border-radius: 18px; text-align: left; }
-.sb-app .sb-say .sb-bubble { display: grid; align-content: center; min-height: 50px; padding: 5px 12px; font: 600 16px/1.25 var(--sb-font-display); text-wrap: balance; transition: transform 120ms; }
-.sb-app .sb-say .sb-scene { position: absolute; right: 14px; bottom: 0; width: 126px; height: 122px; }
+.sb-app .sb-say { width: 100%; text-align: left; }
+.sb-app .sb-say .sb-bubble { display: grid; align-content: center; min-height: 44px; padding: 8px 14px; font: 500 17px/1.25 var(--sb-font-display); text-wrap: balance; transition: transform 120ms; }
+.sb-app .sb-say .sb-scene { position: absolute; right: -12px; bottom: 0; width: 126px; height: 142px; }
 .sb-app .sb-say:active .sb-bubble { transform: scale(0.97); }
 .sb-app .sb-say:focus-visible { outline: none; }
 .sb-app .sb-say:focus-visible .sb-bubble { outline: 3px solid var(--sb-focus); outline-offset: 2px; }
-/* Once, when the tab opens: it grows out of its tail. */
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-mode='kalma']) .sb-app .sb-say .sb-bubble { transform-origin: 100% 80%; animation: sb-say-in 220ms cubic-bezier(0.23, 1, 0.32, 1) both; }
-}
-@keyframes sb-say-in { from { opacity: 0; scale: 0.94; } }
 
 /* The lesson to continue: one row. A word too long for it moves the button down. */
 .sb-app .sb-home-next { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 20px; padding: 14px; border-radius: 24px 8px 24px 8px; }
 .sb-app .sb-home-next-art { display: grid; flex: none; place-items: center; width: 52px; height: 52px; border-radius: 16px 5px 16px 5px; background: rgb(255 255 255 / 12%); color: #c6d5ec; }
 .sb-app .sb-home-next .sb-icon-accent { stroke: #ffcb3d; }
-.sb-app .sb-home-next-copy { display: grid; flex: 1 1 0; gap: 4px; min-width: min-content; }
+.sb-app .sb-home-next-copy { display: grid; flex: 1 0 auto; width: min-content; max-width: 100%; grid-template-columns: 100%; gap: 4px; }
 .sb-app .sb-home-next h2 { color: inherit; font-size: 18px; font-weight: 700; line-height: 1.2; text-wrap: pretty; }
 .sb-app .sb-home-next .sb-btn { flex: none; min-height: 48px; margin-left: auto; padding-inline: 14px; font-size: 17px; }
 @media (max-width: 379px) {
@@ -31,12 +41,15 @@
   .sb-app .sb-home-next h2 { font-size: 17px; }
   .sb-app .sb-home-next .sb-btn { padding-inline: 12px; font-size: 16px; }
 }
-
-.sb-app .sb-home-lessons { display: grid; gap: 16px; padding: 24px 20px; }
-.sb-app .sb-home-lessons-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; }
-.sb-app .sb-home-lessons-head h2 { font-size: 23px; font-weight: 700; line-height: 1.15; }
+.sb-app .sb-home-lessons { display: grid; gap: 16px; padding: 16px 20px 20px; }
+.sb-app .sb-home-lessons-head { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.sb-app .sb-home-lessons-head::before, .sb-app .sb-home-lessons-head::after { flex: 1 1 0; min-width: 12px; height: 2px; border-radius: 2px; background: var(--sb-growth); opacity: 0.35; content: ""; }
+.sb-app .sb-home-lessons-head h2::before, .sb-app .sb-home-lessons-head h2::after { flex: none; width: 18px; height: 14px; background: var(--sb-growth); content: ""; }
+.sb-app .sb-home-lessons-head h2::before { border-radius: 3px 14px 3px 14px; }
+.sb-app .sb-home-lessons-head h2::after { border-radius: 14px 3px 14px 3px; }
+.sb-app .sb-home-lessons-head h2 { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; font-size: 26px; font-weight: 700; line-height: 1.15; text-align: center; text-wrap: balance; }
 .sb-app .sb-home-sort { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; color: var(--sb-muted); }
-.sb-app .sb-home-sort > div { display: flex; gap: 8px; }
+.sb-app .sb-home-sort > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .sb-app .sb-home-sort .sb-chip { display: inline-flex; align-items: center; gap: 4px; padding-inline: 12px; }
 
 /* ---------- Topic cards ---------- */
@@ -46,7 +59,7 @@
 .sb-app .sb-domain.is-sun { --domain: var(--sb-star-soft); --domain-leaf: #ffe08c; }
 .sb-app .sb-domain.is-cheek { --domain: var(--sb-cheek-soft); --domain-leaf: #ffc4b6; }
 .sb-app .sb-domain h3 { font: inherit; letter-spacing: normal; }
-.sb-app .sb-domain h3 > button { display: grid; justify-items: center; gap: 2px; isolation: isolate; width: 100%; padding: 14px 16px; border-radius: inherit; text-align: center; }
+.sb-app .sb-domain h3 > button { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2px; isolation: isolate; width: 100%; padding: 14px 16px; border-radius: inherit; text-align: center; }
 .sb-app .sb-domain h3 strong { font: 700 24px/1.15 var(--sb-font-display); letter-spacing: -0.01em; text-wrap: balance; }
 .sb-app .sb-domain h3 strong + span { font: 500 17px/1.3 var(--sb-font-display); }
 .sb-app .sb-domain h3 .sb-mastery { width: min(100%, 250px); }

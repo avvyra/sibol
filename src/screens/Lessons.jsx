@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  domainTone, SbBubble, SbButton, SbCard, SbChip, SbEmpty, SbIcon, SbLessonRow, SbMasteryMeter, SbMathFloat, SbPlant, SbScene, SbTabs, SbTag, SbTopBar,
+  domainTone, SbBubble, SbButton, SbCard, SbChip, SbEmpty, SbIcon, SbLessonRow, SbLessonsState, SbMasteryMeter, SbMathFloat, SbPlant, SbScene, SbTabs, SbTag, SbTopBar,
 } from '../ui/sb/index.js'
 import LessonIcon from '../ui/LessonIcon.jsx'
-import { hasAnswered } from '../lib/mastery.js'
 import { topicTitleLocalized } from '../lib/topics.js'
 import { makeT } from '../lib/i18n.js'
 import { isLessonCompleted, isLessonInProgress } from '../lib/progress.js'
@@ -17,26 +16,14 @@ const DOMAIN_ART = {
 }
 const CHEERS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `home.cheer.${n}`)
 
-// Design: design-reference/screens/Lessons.png, with a shorter top and the big topic
-// cards from the first version.
-export default function Lessons({ competencies, mastery, next, studentName = '', grade = 6, online = true, lang = 'taglish', onPick, onViewAll, soundButton }) {
+// Design: design-current/screens/Lessons.png
+export default function Lessons({ competencies, mastery, next, studentName = '', grade = 6, online = true, lang = 'taglish', lessonsState = 'ready', onPick, soundButton }) {
   const tt = makeT(lang)
+  const ready = lessonsState === 'ready'
   const [filter, setFilter] = useState('all')
   const [sort, setSort] = useState('desc')
-  const [answered, setAnswered] = useState(new Set())
-  const [expandedDomains, setExpandedDomains] = useState(new Set())
+  const [expandedDomains, setExpandedDomains] = useState(() => new Set([next?.domain || competencies[0]?.domain].filter(Boolean)))
   const [revealedDomains, setRevealedDomains] = useState(new Set())
-
-  useEffect(() => {
-    let cancelled = false
-    Promise.all(competencies.map(async (competency) => [competency.ref, await hasAnswered(competency.ref, grade)]))
-      .then((pairs) => {
-        if (!cancelled) setAnswered(new Set(pairs.filter(([, value]) => value).map(([ref]) => ref)))
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [competencies, grade, mastery])
 
   useEffect(() => {
     const firstDomain = next?.domain || competencies[0]?.domain
@@ -51,9 +38,9 @@ export default function Lessons({ competencies, mastery, next, studentName = '',
     () => competencies.map((competency) => ({
       c: competency,
       s: mastery[competency.ref] ?? 0,
-      answered: answered.has(competency.ref),
+      answered: Object.hasOwn(mastery, competency.ref),
     })),
-    [answered, competencies, mastery],
+    [competencies, mastery],
   )
 
   const ordered = useMemo(() => {
@@ -128,7 +115,7 @@ export default function Lessons({ competencies, mastery, next, studentName = '',
         {next && (
           <SbCard as="section" tone="board" className="sb-home-next" aria-label={tt('progress.nextUp')}>
             <span className="sb-home-next-art">
-              <LessonIcon refId={next.ref} title={nextTitle} competency={next.competency} domain={next.domain} size={44} strokeWidth={2.6} />
+              <LessonIcon refId={next.ref} title={nextTitle} competency={next.competency} domain={next.domain} size={44} strokeWidth={2.6} look="board" />
             </span>
             <div className="sb-home-next-copy">
               <h2>{nextTitle}</h2>
@@ -144,14 +131,15 @@ export default function Lessons({ competencies, mastery, next, studentName = '',
       <section className="sb-home-lessons" aria-labelledby="lessons-title">
         <div className="sb-home-lessons-head">
           <h2 id="lessons-title">{tt('progress.lessonsHeading')}</h2>
-          <SbButton variant="link" onClick={onViewAll}>{tt('home.viewAllTopics')}</SbButton>
         </div>
-        <SbTabs
-          label={tt('progress.filterLabel')}
-          options={['all', 'started', 'completed'].map((value) => ({ value, label: tt('progress.filter.' + value) }))}
-          value={filter}
-          onChange={setFilter}
-        />
+        {ready ? (
+          <SbTabs
+            label={tt('progress.filterLabel')}
+            options={['all', 'started', 'completed'].map((value) => ({ value, label: tt('progress.filter.' + value) }))}
+            value={filter}
+            onChange={setFilter}
+          />
+        ) : <SbLessonsState state={lessonsState} tt={tt} />}
         {filter === 'started' && (
           <div className="sb-home-sort" role="group" aria-labelledby="sort-label">
             <span id="sort-label">{tt('progress.sortBy')}</span>
@@ -162,7 +150,7 @@ export default function Lessons({ competencies, mastery, next, studentName = '',
           </div>
         )}
 
-        {!groups.length && (
+        {ready && !groups.length && (
           <SbEmpty art={<SbPlant size={64} />} title={tt('progress.filterEmptyTitle')}>{tt('progress.filterEmptyBody')}</SbEmpty>
         )}
         {groups.map(({ domain, lessons, allLessons }) => {

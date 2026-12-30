@@ -16,11 +16,12 @@ const TASKS = [
   { icon: 'hand', tone: 'sky', key: 'brief.task.askShort' },
 ]
 
-export default function LessonBrief({ competency: c, score = 0, answered = false, online = true, lang = 'taglish', onEnter, onEnter3D, onBack, soundButton }) {
+export default function LessonBrief({ competency: c, score = 0, answered = false, online = true, lang = 'taglish', read = false, startError = null, onEnter, onEnter3D, onBack, soundButton }) {
   const tt = makeT(lang), title = topicTitleLocalized(c.ref, c.competency, lang), teaching = lessonTeaching(c)
   // `furthest` is the last part opened; Done on the second part opens the classes.
-  const [step, setStep] = useState(0), [furthest, setFurthest] = useState(0)
-  const [unlocked, setUnlocked] = useState(false)
+  // `read`: back from the preparing screen, so both parts were read already.
+  const [step, setStep] = useState(read ? 1 : 0), [furthest, setFurthest] = useState(read ? 1 : 0)
+  const [unlocked, setUnlocked] = useState(read)
   const tabRefs = useRef([]), tabListRef = useRef(null), entryRef = useRef(null), enterRef = useRef(null)
 
   const openViewed = (target) => {
@@ -120,15 +121,22 @@ export default function LessonBrief({ competency: c, score = 0, answered = false
         </SbCard>
 
         {/* modes.css hides .lesson-brief-3d in Calm. */}
-        <section className="sb-brief-entry" aria-live="polite" ref={entryRef}>
-          <SbButton ref={enterRef} variant="sun" full className="sb-brief-enter" icon={unlocked ? undefined : 'lock'} iconEnd={unlocked ? 'arrowRight' : undefined} disabled={!unlocked} onClick={onEnter}>
-            {tt('brief.enter2d')}
-          </SbButton>
-          <SbButton variant="ghost" full className="lesson-brief-3d" icon={unlocked ? undefined : 'lock'} disabled={!unlocked} onClick={onEnter3D}>
-            {tt('brief.enter3d')}
-          </SbButton>
-          {!unlocked && <p>{tt('brief.readBoth')}</p>}
-        </section>
+        <div className="sb-brief-entry" ref={entryRef}>
+          {startError && (
+            <SbMessage tone="error" action={<SbButton small onClick={startError === '3d' ? onEnter3D : onEnter}>{tt('classroom.retry')}</SbButton>}>
+              {tt('brief.startError')}
+            </SbMessage>
+          )}
+          <section className="sb-brief-entry" aria-live="polite">
+            <SbButton ref={enterRef} variant="sun" full className="sb-brief-enter" icon={unlocked ? undefined : 'lock'} iconEnd={unlocked ? 'arrowRight' : undefined} disabled={!unlocked} onClick={onEnter}>
+              {tt('brief.enter2d')}
+            </SbButton>
+            <SbButton variant="ghost" full className="lesson-brief-3d" icon={unlocked ? undefined : 'lock'} disabled={!unlocked} onClick={onEnter3D}>
+              {tt('brief.enter3d')}
+            </SbButton>
+            {!unlocked && <p>{tt('brief.readBoth')}</p>}
+          </section>
+        </div>
 
         <ProgressSummary c={c} score={score} answered={answered} tt={tt} />
       </div>

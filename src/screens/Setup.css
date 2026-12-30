@@ -5,6 +5,13 @@
 .sb-app .sb-setup { container-type: size; }
 .sb-app .sb-welcome-in,
 .sb-app .sb-setup-in { display: flex; flex-direction: column; min-height: 100%; }
+.sb-app .sb-welcome {
+  background-color: var(--sb-star-soft);
+  background-image: radial-gradient(520px 260px at 78% calc(100% + 30px), var(--sb-right) 99.5%, transparent 100%),
+    radial-gradient(320px 290px at 8% calc(100% + 30px), var(--sb-mint-soft) 99.5%, transparent 100%),
+    radial-gradient(circle 135px at 50% calc(100% - 410px), #ffc4b6 99%, transparent 100%),
+    radial-gradient(circle 170px at 50% calc(100% - 410px), var(--sb-cheek-soft) 99%, transparent 100%);
+}
 
 /* ---------- Welcome ---------- */
 .sb-app .sb-welcome-in {
@@ -12,22 +19,23 @@
   padding: max(56px, env(safe-area-inset-top) + 24px) 24px max(36px, env(safe-area-inset-bottom));
 }
 .sb-app .sb-welcome-name { display: grid; justify-items: center; gap: 8px; text-align: center; }
-.sb-app .sb-welcome-name h1 { color: var(--sb-blue); font-size: 76px; font-weight: 800; line-height: 0.9; letter-spacing: -0.03em; }
+/* The name is the logo: it fits the screen and does not follow the text size. */
+.sb-app .sb-welcome-name h1 { color: var(--sb-blue); -webkit-text-size-adjust: none; text-size-adjust: none; font-size: min(76px, 25cqi); font-weight: 800; line-height: 0.9; letter-spacing: -0.03em; }
 .sb-app .sb-welcome-name p { max-width: 280px; font-size: 20px; text-wrap: balance; }
 .sb-app .sb-welcome .sb-btn { min-height: 64px; font-size: 22px; }
 
 /* ---------- Setup frame ---------- */
-.sb-app .sb-setup { --stage: var(--sb-ground); --bar: var(--sb-surface); height: calc(100% - var(--sb-keyboard, 0px)); }
-.sb-app .sb-setup.is-sky { --stage: var(--sb-blue-soft); }
+.sb-app .sb-setup { --sun: #ffc4b6; --glow: var(--sb-cheek-soft); --hill-up: 0px; --stage: var(--sb-ground); --bar: var(--sb-surface); height: calc(100% - var(--sb-keyboard, 0px)); }
+.sb-app .sb-setup.is-sky { --sun: #ffe08c; --glow: var(--sb-star-soft); --stage: var(--sb-blue-soft); }
 .sb-app .sb-setup.is-sun { --stage: var(--sb-star-soft); }
-.sb-app .sb-setup.is-plain { --bar: var(--sb-line); }
+.sb-app .sb-setup.is-plain { background-image: radial-gradient(420px 150px at 78% calc(100% + 30px), var(--sb-right) 99%, transparent 100%), radial-gradient(260px 170px at 8% calc(100% + 30px), var(--sb-mint-soft) 99%, transparent 100%); --bar: var(--sb-line); }
 .sb-app .sb-setup .sb-btn.is-full { min-height: 60px; }
 .sb-app .sb-setup h1 { font-size: 32px; font-weight: 800; line-height: 1.1; outline: none; }
 
 .sb-app .sb-setup-top {
   display: grid;
   flex: none;
-  grid-template-columns: 44px 1fr 44px;
+  grid-template-columns: minmax(44px, auto) minmax(0, 1fr) minmax(44px, auto);
   align-items: center;
   gap: 12px;
   padding: max(18px, env(safe-area-inset-top)) 20px 6px;
@@ -48,7 +56,11 @@
   padding: 18px 20px 0;
   overflow: hidden;
   border-radius: 0 0 44px 14px;
-  background: var(--stage);
+  background: radial-gradient(420px calc(110px + var(--hill-up)) at 78% calc(100% + 30px), var(--sb-right) 99%, transparent 100%),
+    radial-gradient(260px calc(130px + var(--hill-up)) at 8% calc(100% + 30px), var(--sb-mint-soft) 99%, transparent 100%),
+    radial-gradient(circle 130px at 50% calc(100% - 215px - var(--hill-up)), var(--sun) 99%, transparent 100%),
+    radial-gradient(circle 165px at 50% calc(100% - 215px - var(--hill-up)), var(--glow) 99%, transparent 100%),
+    var(--stage);
 }
 .sb-app .sb-setup-stage .sb-scene { min-height: 96px; }
 .sb-app .sb-setup-foot { display: flex; flex: none; flex-direction: column; gap: 16px; padding: 20px 20px max(24px, env(safe-area-inset-bottom)); }
@@ -56,14 +68,14 @@
 /* Teacher Gabo asks: a bubble whose tail points down at him */
 .sb-app .sb-setup-say { position: relative; padding: 18px 22px; border: 0; border-radius: 28px 28px 28px 9px; text-align: center; }
 .sb-app .sb-setup-say::after { content: ''; position: absolute; bottom: -17px; left: calc(50% - 17px); width: 34px; height: 18px; background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.sb-app .sb-setup-say.is-long h1 { font-size: 29px; line-height: 1.15; overflow-wrap: anywhere; }
+.sb-app .sb-setup-say.is-long h1 { font-size: 29px; line-height: 1.15; }
 
 /* ---------- Choices: a real radio button inside each label ---------- */
 .sb-app :is(.sb-grade, .sb-mode) { position: relative; cursor: pointer; }
 .sb-app :is(.sb-grade, .sb-mode) input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .sb-app :is(.sb-grade, .sb-mode):has(:focus-visible) { outline: 3px solid var(--sb-focus); outline-offset: 3px; }
 
-.sb-app .sb-grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sb-app .sb-grades { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.6em), 1fr)); gap: 12px; }
 .sb-app .sb-grade {
   display: flex;
   flex-direction: column;
@@ -76,7 +88,8 @@
   font-weight: 700;
   transition: background-color 180ms, border-color 180ms, color 180ms;
 }
-.sb-app .sb-grade b { font: 800 72px/0.95 var(--sb-font-display); }
+/* The digit's font box is taller than its line, so taps go to the card, not to the digit. */
+.sb-app .sb-grade b { font: 800 72px/0.95 var(--sb-font-display); pointer-events: none; }
 .sb-app .sb-grade.is-sun { background: var(--sb-star-soft); }
 .sb-app .sb-grade.is-cheek { background: var(--sb-cheek-soft); }
 .sb-app .sb-grade.is-mint { background: var(--sb-mint-soft); }
@@ -125,23 +138,29 @@
   font: 700 32px/1.2 var(--sb-font-display);
   text-align: center;
 }
+/* A long name gets smaller letters, so more of it shows while typing. */
+.sb-app .sb-name-card input.is-long { font-size: 22px; }
 .sb-app .sb-name-card input::placeholder { color: #696677; font-size: 24px; opacity: 1; }
 /* The line turns solid and the field fills in. The outline only shows in high-contrast themes. */
 .sb-app .sb-name-card input:focus { border-bottom: 3px solid var(--sb-blue); border-radius: 10px 10px 0 0; outline: 3px solid transparent; background: var(--sb-blue-soft); }
 .sb-app .sb-setup-note { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--sb-muted); line-height: 1.35; }
 
 /* ---------- Mode and mastery steps ---------- */
-.sb-app .sb-setup-intro { display: grid; gap: 8px; }
+.sb-app .sb-setup-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .sb-app .sb-setup-body.is-mode { gap: 14px; padding: 8px 20px max(24px, env(safe-area-inset-bottom)); }
 .sb-app .is-mode .sb-setup-intro h1 { font-size: 30px; line-height: 1.17; }
 .sb-app .is-mode .sb-setup-intro p { color: var(--sb-muted); line-height: 1.4; }
-
-.sb-app .sb-setup-stage.is-mastery { gap: 16px; padding: 12px 20px 20px; }
+.sb-app .sb-setup-stage.is-mastery { --hill-up: 120px; gap: 16px; padding: 12px 20px 20px; }
 .sb-app .is-mastery .sb-setup-intro { justify-items: center; text-align: center; }
 .sb-app .is-mastery .sb-setup-intro h1 { font-size: 36px; }
 .sb-app .is-mastery .sb-setup-intro p { max-width: 320px; font-size: 19px; text-wrap: balance; }
 .sb-app .sb-stages { display: flex; align-items: flex-end; gap: 4px; padding: 16px 8px; }
 .sb-app .sb-stages li { display: grid; flex: 1 1 0; justify-items: center; gap: 4px; min-width: 0; font-size: 15px; font-weight: 700; line-height: 1.2; text-align: center; }
+
+/* Four labels in a row need this much; the em follows the text size. */
+@container (max-width: 20em) {
+  .sb-app .sb-stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5em), 1fr)); gap: 12px; }
+}
 
 /* ---------- Short screens: small phones, and the keyboard ---------- */
 @container (max-height: 440px) {

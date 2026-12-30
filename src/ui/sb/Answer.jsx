@@ -1,5 +1,41 @@
 import { Mascot } from '../Mascot.jsx'
+import { arrowTarget } from './answerState.js'
 import SbIcon from './Icons.jsx'
+
+// The answers to pick from. One Tab stop: arrow keys move between them and select, as
+// in any radio group. Selecting only calls onChoose. `children` draws one option;
+// `isAnswer` marks the right one. Everything is locked once there is a result.
+export function SbChoices({ options, value, result = null, isAnswer, onChoose, children, ...props }) {
+  const locked = result !== null
+  const picked = options.indexOf(value)
+
+  function onKeyDown(event) {
+    const radios = [...event.currentTarget.querySelectorAll('[role="radio"]')]
+    const target = arrowTarget(event.key, radios.indexOf(event.target), radios.length)
+    if (target === null || locked) return
+    event.preventDefault()
+    radios[target].focus()
+    onChoose(options[target])
+  }
+
+  return (
+    <div role="radiogroup" onKeyDown={onKeyDown} {...props}>
+      {options.map((option, index) => (
+        <SbChoice
+          key={`${option}-${index}`}
+          checked={index === picked}
+          result={result}
+          answer={Boolean(isAnswer?.(option))}
+          disabled={locked}
+          tabIndex={index === Math.max(0, picked) ? 0 : -1}
+          onClick={() => onChoose(option)}
+        >
+          {children(option)}
+        </SbChoice>
+      ))}
+    </div>
+  )
+}
 
 // One answer to pick, inside a role="radiogroup". result: null before checking,
 // then true or false; only the picked answer shows it. `answer` marks the right one

@@ -1,6 +1,7 @@
-// One motion layer for the whole app: a springy press on every pressable thing,
-// a bouncy entrance for every screen and its sections, and a pop for anything
-// that appears later (cards, panels, dialogs). It runs on the Web Animations API
+// One motion layer for the whole app: a springy press on pressable things, a
+// bouncy entrance for the first screen, setup and the 3D class, a pop for dialogs
+// and feedback, and a plain short fade for the main tabs and what changes inside
+// them. It runs on the Web Animations API
 // and the individual `scale` / `translate` properties, so it composes with each
 // screen's own `transform` rules and keyframes instead of overwriting them.
 // Kalma gets soft fades only (docs/DESIGN.md: no decorative motion in Kalma);
@@ -89,6 +90,13 @@ const POPUP = '[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox
 // IndexedDB). Matched on whole class-name segments, so `home-card-cta` counts.
 const LATE_BLOCK = /(^|[-_\s])(card|panel|sheet|modal|popup|popover|toast|dropdown|menu|banner|feedback|result|hint|bubble|tooltip|explanation|example|step|tile|chip|badge|reward)([-_\s]|$)/
 const SKIP = '.mode-transition, canvas, [data-no-motion]'
+// Pages of the redesign, and the ones where nothing but the answer moves on its own.
+// They change many times in one sitting, so new content fades in and nothing else:
+// no rise, scale or stagger, and short enough that quick taps never wait for it.
+const APP_PAGE = '.sb-app > .sb-page'
+const CALM_PAGE = '.sb-page.has-nav:not(.sb-game-play)'
+const NO_PRESS = '.sb-nav, .sb-tabs, .sb-parts, .sb-topics-filters, .sb-home-sort'
+const FADE_MS = 150
 
 let installed = false
 
@@ -121,7 +129,7 @@ export function installMotion(root = document.getElementById('root')) {
 
   function pressTarget(target) {
     const el = target instanceof Element ? target.closest(PRESSABLE) : null
-    if (!el || el.closest(SKIP)) return null
+    if (!el || el.closest(SKIP) || el.closest(NO_PRESS)) return null
     if (el.disabled || el.getAttribute('aria-disabled') === 'true') return null
     // A <label> only bounces when it wraps a control (choice cards, toggles).
     if (el.tagName === 'LABEL' && !el.querySelector('input, select, textarea')) return null
@@ -199,6 +207,12 @@ export function installMotion(root = document.getElementById('root')) {
     ], { duration: motion.ms, delay, easing: motion.easing, fill: 'backwards' })
   }
 
+  function fade(el) {
+    if (!profile().enabled || seen.has(el)) return
+    seen.add(el)
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, easing: 'ease-out', fill: 'backwards' })
+  }
+
   function enterSections(els, p, base) {
     els.forEach((el, i) => enter(el, p.section, sectionDelay(i, p, base)))
   }
@@ -206,9 +220,11 @@ export function installMotion(root = document.getElementById('root')) {
   function enterScreen(screen) {
     const p = profile()
     if (!p.enabled || seen.has(screen)) return
-    seen.add(screen)
     const first = firstScreen
     firstScreen = false
+    // Back from the 3D class: only the page fades, so the bottom bar stays still.
+    if (!first && screen.matches('.sb-app')) return fade(screen.querySelector(':scope > .sb-page') ?? screen)
+    seen.add(screen)
 
     if (screen.tagName === 'NAV' || getComputedStyle(screen).position === 'fixed') {
       // The bottom bar springs up from below the first time it appears.
@@ -277,7 +293,9 @@ export function installMotion(root = document.getElementById('root')) {
     for (const el of screens) if (isShown(el)) enterScreen(el)
     for (const el of added) {
       if (screens.includes(el) || screens.some((s) => s.contains(el)) || !isShown(el)) continue
-      if (swapped.has(el)) swapIn(el)
+      if (el.matches(APP_PAGE)) fade(el)
+      else if (el.closest('.sb-app') && !el.matches(POPUP) && !el.querySelector(POPUP) && (el.closest(CALM_PAGE) || (swapped.has(el) && !el.closest('.sb-setup')))) fade(el)
+      else if (swapped.has(el)) swapIn(el)
       else if (el.matches(POPUP) || LATE_BLOCK.test(className(el))) pop(el)
     }
   })

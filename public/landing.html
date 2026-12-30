@@ -95,25 +95,28 @@
     background-size: 26px 26px;
   }
   .sb-opening { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); align-items: center; gap: 40px; padding-block: clamp(32px, 6vw, 72px); }
-  .sb-opening-copy { display: grid; justify-items: start; gap: 24px; }
+  .sb-opening-copy { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 24px; min-width: 0; overflow-wrap: break-word; }
+  .sb-opening-copy > * { max-width: 100%; }
   h1 { font-size: clamp(44px, 6.4vw, 78px); font-weight: 800; line-height: .98; letter-spacing: -.025em; }
   h1 span { color: var(--sb-blue); }
-  .sb-lead { max-width: 520px; font-size: 21px; }
+  .sb-opening-copy > .sb-lead { max-width: min(520px, 100%); font-size: 21px; }
   .sb-row { display: flex; flex-wrap: wrap; gap: 12px; }
   .sb-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-  .sb-tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9px 4px 9px 4px; background: var(--sb-surface); font-size: 15px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+  .sb-tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9px 4px 9px 4px; background: var(--sb-surface); font-size: 15px; font-weight: 700; line-height: 1.4; }
+  .sb-tag .sb-icon { flex: none; }
   .sb-opening-copy .sb-tag { padding: 7px 14px; font-size: 16px; }
 
-  .sb-stage { position: relative; justify-self: center; width: 100%; max-width: 560px; height: 500px; }
+  /* The bubbles are in the flow, so longer text makes the scene taller instead of covering Gabo */
+  .sb-stage { position: relative; display: grid; grid-template-rows: minmax(108px, auto) auto; grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; justify-self: center; gap: 8px; width: 100%; max-width: 560px; min-height: 500px; padding-bottom: 264px; }
   .sb-stage-plant { position: absolute; bottom: 0; left: 4%; height: 500px; max-width: 92%; }
   .sb-gabo { position: absolute; bottom: 0; left: 50%; width: 280px; margin-left: -140px; border-radius: 28px; }
   .sb-gabo img { width: 280px; height: 280px; object-fit: contain; }
   .sb-gabo.is-cheering img { animation: sb-cheer 450ms var(--sb-ease); }
   @keyframes sb-cheer { 35% { transform: rotate(-6deg) scale(1.05); } 70% { transform: rotate(4deg) scale(1.02); } }
   .sb-tap { position: absolute; bottom: 20px; left: max(0px, 50% - 200px); color: var(--sb-blue); font: 700 17px/1.4 var(--sb-font-display); pointer-events: none; }
-  .sb-bubble { position: absolute; padding: 14px 16px; border: 1px solid var(--sb-line); background: var(--sb-surface); }
-  .sb-bubble.is-learner { top: 0; right: 0; max-width: 250px; border-radius: 20px 6px 20px 20px; }
-  .sb-bubble.is-gabo { top: 116px; left: 0; max-width: 262px; border-radius: 6px 20px 20px 20px; background: var(--sb-star-soft); }
+  .sb-bubble { position: relative; padding: 14px 16px; border: 1px solid var(--sb-line); background: var(--sb-surface); }
+  .sb-bubble.is-learner { justify-self: end; max-width: 250px; border-radius: 20px 6px 20px 20px; }
+  .sb-bubble.is-gabo { justify-self: start; max-width: 262px; border-radius: 6px 20px 20px 20px; background: var(--sb-star-soft); }
 
   /* The offline demo: a real checkbox, drawn as a switch */
   .sb-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-bottom: 40px; padding: 20px 24px; border-radius: 26px 9px 26px 9px; background: var(--sb-surface); transition: background-color 350ms, color 350ms; }
@@ -156,8 +159,9 @@
 
   /* ---------- Learning modes ---------- */
   .sb-tabs { display: grid; gap: 12px; margin-block: 24px; }
-  .sb-tab { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border: 2px solid var(--sb-line); border-radius: 24px 8px 24px 8px; background: var(--sb-surface); transition: background-color 250ms, border-color 250ms; }
+  .sb-tab { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 18px; border: 2px solid var(--sb-line); border-radius: 24px 8px 24px 8px; background: var(--sb-surface); transition: background-color 250ms, border-color 250ms; }
   .sb-tab img { width: 72px; height: 72px; object-fit: contain; }
+  .sb-tab > span { flex: 1 0 0; min-width: min-content; }
   .sb-tab strong { display: block; font: 700 25px/1.15 var(--sb-font-display); }
   .sb-tab[aria-selected='true'] { border-color: var(--sb-blue); background: var(--sb-mode); }
   .is-kalma { --sb-mode: var(--sb-mint-soft); }
@@ -168,19 +172,20 @@
   .sb-panel[hidden] { display: none; }
   .sb-panel.is-new > * { animation: sb-fade 250ms ease-out; }
   @keyframes sb-fade { from { opacity: 0; } }
-  .sb-panel-copy { display: grid; gap: 20px; }
+  .sb-panel-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; overflow-wrap: break-word; }
   .sb-panel-copy .sb-tags { margin-top: 8px; }
   .sb-panel-lead { font-size: 21px; }
   .sb-panel-lead + p { margin-top: 8px; }
   .sb-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 20px; }
   .sb-lists ul { display: grid; gap: 4px; margin-top: 8px; }
   .sb-lists li { display: flex; gap: 8px; }
+  .sb-lists li .sb-icon { flex: none; }
   .sb-lists .sb-icon { margin-top: 4px; }
 
   /* A drawing of the practice screen, not a working control */
-  .sb-demo-card { display: grid; justify-self: center; gap: 12px; width: 100%; max-width: 400px; padding: 16px; border: 1px solid var(--sb-line); border-radius: 24px; background: var(--sb-surface); }
-  .sb-demo-board { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 112px; padding: 14px 12px 14px 18px; border-radius: 18px; background: var(--sb-blue); color: #fffaf0; }
-  .sb-demo-board > div { display: grid; flex: 1 1 0; gap: 4px; min-width: 0; font-size: 15px; }
+  .sb-demo-card { display: grid; grid-template-columns: minmax(0, 1fr); justify-self: center; gap: 12px; width: 100%; max-width: 400px; padding: 16px; border: 1px solid var(--sb-line); border-radius: 24px; background: var(--sb-surface); }
+  .sb-demo-board { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 112px; padding: 14px 12px 14px 18px; border-radius: 18px; background: var(--sb-blue); color: #fffaf0; }
+  .sb-demo-board > div { display: grid; flex: 1 0 0; gap: 4px; min-width: min-content; font-size: 15px; }
   .sb-demo-board b { display: flex; align-items: center; gap: 4px; }
   .sb-demo-board img { width: 78px; height: 78px; object-fit: contain; }
   .sb-demo-question { font: 700 20px/1.32 var(--sb-font-display); }

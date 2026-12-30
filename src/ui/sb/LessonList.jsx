@@ -26,17 +26,17 @@ export function SbAccordion({ open, locked = false, onToggle, head, end, childre
   )
 }
 
-// A lesson the learner can open. `children` go under the title; `action` is the
-// word beside the arrow; `meter` gets a line of its own.
+// A lesson the learner can open: the whole row is the button. `children` go under the
+// title and `meter` gets a line of its own. `action` (Start, Continue or Review) is not
+// shown; screen readers hear it before the title.
 export function SbLessonRow({ lesson, title, action, meter, children, onClick }) {
   return (
     <button type="button" className="sb-lesson" onClick={onClick}>
       <span className={`sb-tile is-${domainTone(lesson.domain)}`}>
-        <LessonIcon refId={lesson.ref} title={title} competency={lesson.competency} domain={lesson.domain} size={28} />
+        <LessonIcon refId={lesson.ref} title={title} competency={lesson.competency} domain={lesson.domain} size={38} strokeWidth={2.8} look="tile" />
       </span>
       <span className="sb-lesson-body">
-        <span className="sb-lesson-text"><strong>{title}</strong>{children}</span>
-        <span className="sb-lesson-end">{action}<SbIcon name="arrowRight" /></span>
+        <span className="sb-lesson-text"><strong><span className="sr-only">{action}: </span>{title}</strong>{children}</span>
         {meter}
       </span>
     </button>

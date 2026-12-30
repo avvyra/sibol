@@ -16,7 +16,7 @@ import { DEFAULT_MODE } from './lib/tutor-modes.js'
 import { screenAfterSplash } from './lib/onboarding-flow.js'
 import { modeUi } from './lib/mode-ui.js'
 import ModeTransition from './ui/ModeTransition.jsx'
-import OfflineBanner from './ui/OfflineBanner.jsx'
+import OfflineBanner, { useOfflineNotice } from './ui/OfflineBanner.jsx'
 import { t } from './lib/i18n.js'
 import Splash from './screens/Splash.jsx'
 import Onboarding from './screens/Onboarding.jsx'
@@ -30,9 +30,11 @@ import Generating from './screens/Generating.jsx'
 import BottomNav from './ui/BottomNav.jsx'
 import SoundToggle from './ui/SoundToggle.jsx'
 import { loadSoundPrefs, pauseBgm, primeAudio, resumeBgm, startBgm, stopBgm } from './lib/sound.js'
-import { prepareQuestionSession } from './lib/question-session.js'
+import { startQuestionSession } from './screens/question-prep.js'
 import { DEFAULT_GRADE, isSupportedGrade } from './lib/grades.js'
 import { apiUrl } from './lib/api-base.js'
+
+const NO_LESSONS = []
 
 const Classroom3D = lazy(() => import('./screens/Classroom3D.jsx'))
 
@@ -52,8 +54,16 @@ export default function App() {
   const [modeSwitch, setModeSwitch] = useState(null) // { to, id } while the switch cover shows
   const [questionSession, setQuestionSession] = useState(null)
   const [content, setContent] = useState([])
-  const classroomStartRef = useRef(false)
-  const next = pickNext(content, mastery, due)
+  const [lessonsState, setLessonsState] = useState('loading') // 'loading' | 'ready' | 'error'
+  const [briefRead, setBriefRead] = useState(false) // both parts read, so a failed or cancelled start keeps them open
+  const [startError, setStartError] = useState(null) // the class that did not open: '2d' | '3d'
+  const offlineNotice = useOfflineNotice(online)
+  const savedRef = useRef(null) // promise: the saved name, grade, language and mode are in place
+  const preparingRef = useRef(null) // the class being prepared, while the preparing screen shows
+  const leaveGameRef = useRef(null) // set by Games while a game is in progress
+  const gradeLoadRef = useRef(0)
+  const lessons = lessonsState === 'ready' ? content : NO_LESSONS
+  const next = pickNext(lessons, mastery, due)
 
   async function refreshLearning(nextGrade = grade) {
     const [nextMastery, nextDue] = await Promise.all([
@@ -64,9 +74,23 @@ export default function App() {
     setDue(nextDue)
   }
 
+  // Opens a grade's lessons with its progress. Only the newest call counts, so a slow
+  // first load cannot replace the grade that was picked after it.
+  async function openGrade(nextGrade) {
+    const load = ++gradeLoadRef.current
+    setLessonsState('loading')
+    const [nextContent, progressOpened] = await Promise.all([
+      loadContentByGrade(nextGrade).catch(() => null),
+      refreshLearning(nextGrade).then(() => true, () => false),
+    ])
+    if (load !== gradeLoadRef.current) return
+    setContent(nextContent ?? NO_LESSONS)
+    setLessonsState(nextContent && progressOpened ? 'ready' : 'error')
+  }
+
   useEffect(() => {
     initVoices()
-    ;(async () => {
+    savedRef.current = (async () => {
       await migrateMastery()
       const [savedLang, savedMode, savedGrade, savedName] = await Promise.all([
         loadLang(),
@@ -83,9 +107,9 @@ export default function App() {
       setModeState(savedMode)
       setGrade(initialGrade)
       setStudentName(savedName ?? '')
-      setContent(await loadContentByGrade(initialGrade))
-      await refreshLearning(initialGrade)
+      return initialGrade
     })()
+    savedRef.current.then(openGrade).catch(() => setLessonsState('error'))
     loadSoundPrefs()
   }, [])
 
@@ -142,6 +166,11 @@ export default function App() {
   }
 
   function navTo(key) {
+    if (leaveGameRef.current && key !== 'games') leaveGameRef.current(() => openTab(key))
+    else openTab(key)
+  }
+
+  function openTab(key) {
     if (key === 'lessons') setScreen('start')
     else if (key === 'practice') {
       setTopicMode('practice')
@@ -173,32 +202,45 @@ export default function App() {
     if (!competency) return
     setActive(competency)
     setCurrent(competency)
+    setBriefRead(false)
+    setStartError(null)
     setBriefOrigin(screen)
     setScreen('brief')
   }
 
   async function enterClassroom(kind) {
-    if (!active || classroomStartRef.current) return
-    classroomStartRef.current = true
+    if (!active || preparingRef.current) return
+    setBriefRead(true)
+    setStartError(null)
     setScreen('generating')
+    const preparing = startQuestionSession({
+      grade,
+      mode: 'quiz',
+      scope: { key: `lesson:${active.ref}`, refs: [active.ref] },
+      count: 5,
+      language: lang,
+      mastery,
+      connectivity: online,
+      competencies: content,
+    })
+    preparingRef.current = preparing
     try {
-      const session = await prepareQuestionSession({
-        grade,
-        mode: 'quiz',
-        scope: { key: `lesson:${active.ref}`, refs: [active.ref] },
-        count: 5,
-        language: lang,
-        mastery,
-        connectivity: online,
-        competencies: content,
-      })
+      const session = await preparing.ready
+      if (!session) return // cancelled
       setQuestionSession(session)
       setScreen(kind === '3d' ? 'classroom3d' : 'classroom')
     } catch {
+      setStartError(kind)
       setScreen('brief')
     } finally {
-      classroomStartRef.current = false
+      if (preparingRef.current === preparing) preparingRef.current = null
     }
+  }
+
+  function cancelClassroom() {
+    preparingRef.current?.cancel()
+    preparingRef.current = null
+    setScreen('brief')
   }
 
   async function handleAnswered(ref, correct) {
@@ -210,8 +252,7 @@ export default function App() {
     setGrade(nextGrade)
     setActive(null)
     setCurrent(null)
-    const [nextContent] = await Promise.all([loadContentByGrade(nextGrade), refreshLearning(nextGrade)])
-    setContent(nextContent)
+    await openGrade(nextGrade)
     setScreen(destination)
   }
 
@@ -235,12 +276,14 @@ export default function App() {
   // The sound button of the top bars. Calm has no music, so no button.
   const soundButton = modeUi(mode).music ? <SoundToggle lang={lang} /> : null
 
+  const offlineBanner = <OfflineBanner state={offlineNotice} over3d={screen === 'classroom3d'} tt={(key, vars) => t(key, lang, vars)} />
+
   // The redesign lives inside .sb-app. The 3D class and its loading message stay
   // outside it, so none of the new styles can reach them (design-reference/RULES.md).
   return (
     <>
-      {screen === 'classroom3d' ? renderScreen() : <div className="sb-app">{renderScreen()}</div>}
-      <OfflineBanner online={online} over3d={screen === 'classroom3d'} tt={(key, vars) => t(key, lang, vars)} />
+      {screen === 'classroom3d' ? renderScreen() : <div className="sb-app">{offlineBanner}{renderScreen()}</div>}
+      {screen === 'classroom3d' && offlineBanner}
       {modeCover}
     </>
   )
@@ -254,6 +297,7 @@ export default function App() {
           onStart={async () => {
             primeAudio()
             if (modeUi(mode).music) startBgm()
+            await savedRef.current.catch(() => {}) // never the default grade for a moment
             const name = await get('gabay:studentName')
             setScreen(screenAfterSplash(name))
           }}
@@ -264,13 +308,12 @@ export default function App() {
       return (
         <Onboarding
           lang={lang}
-          onDone={async ({ name, grade: selectedGrade, mode: selectedMode }) => {
+          onDone={({ name, grade: selectedGrade, mode: selectedMode }) => {
             setStudentName(name)
             changeMode(selectedMode ?? DEFAULT_MODE)
             setGrade(selectedGrade)
-            const [nextContent] = await Promise.all([loadContentByGrade(selectedGrade), refreshLearning(selectedGrade)])
-            setContent(nextContent)
-            setScreen('home')
+            setScreen('home') // at once: Lessons shows that the lessons are loading
+            openGrade(selectedGrade)
           }}
         />
       )
@@ -280,14 +323,14 @@ export default function App() {
       return withNav('lessons', (
         <Lessons
           lang={lang}
-          competencies={content}
+          competencies={lessons}
+          lessonsState={lessonsState}
           mastery={mastery}
           next={next}
           studentName={studentName}
           grade={grade}
           online={online}
           onPick={goBrief}
-          onViewAll={openBrowse}
           soundButton={soundButton}
         />
       ))
@@ -298,11 +341,11 @@ export default function App() {
           key={topicMode}
           online={online}
           lang={lang}
-          competencies={content}
+          competencies={lessons}
           mastery={mastery}
           due={due}
-          grade={grade}
           mode={topicMode}
+          lessonsState={lessonsState}
           onBrowse={openBrowse}
           onPick={goBrief}
           onBack={() => setScreen('start')}
@@ -318,6 +361,8 @@ export default function App() {
           competency={active}
           score={mastery[active.ref] ?? 0}
           answered={Object.prototype.hasOwnProperty.call(mastery, active.ref)}
+          read={briefRead}
+          startError={startError}
           onEnter={() => enterClassroom('2d')}
           onEnter3D={() => enterClassroom('3d')}
           onBack={() => setScreen(briefOrigin)}
@@ -361,14 +406,15 @@ export default function App() {
       )
 
     case 'generating':
-      return <Generating lang={lang} />
+      return <Generating lang={lang} onCancel={cancelClassroom} />
 
     case 'progress':
       return withNav('profile', (
         <Progress
           online={online}
           lang={lang}
-          competencies={content}
+          competencies={lessons}
+          lessonsState={lessonsState}
           mastery={mastery}
           grade={grade}
           studentName={studentName}
@@ -382,21 +428,21 @@ export default function App() {
 
     case 'games':
       return withNav('games', (
-        <Games online={online} grade={grade} competencies={content} mastery={mastery} lang={lang} mode={mode} onAnswered={handleAnswered} soundButton={soundButton} />
+        <Games online={online} grade={grade} competencies={lessons} lessonsState={lessonsState} mastery={mastery} lang={lang} mode={mode} onAnswered={handleAnswered} leaveRef={leaveGameRef} soundButton={soundButton} />
       ))
 
     default:
       return withNav('lessons', (
         <Lessons
           lang={lang}
-          competencies={content}
+          competencies={lessons}
+          lessonsState={lessonsState}
           mastery={mastery}
           next={next}
           studentName={studentName}
           grade={grade}
           online={online}
           onPick={goBrief}
-          onViewAll={openBrowse}
           soundButton={soundButton}
         />
       ))

@@ -1,5 +1,6 @@
 import gaboStar from '../../assets/gabo/gabo-star-pose.webp'
 import gaboStudy from '../../assets/gabo/gabo-study.webp'
+import { SbButton } from './Buttons.jsx'
 import SbIcon from './Icons.jsx'
 
 const TONES = {
@@ -32,6 +33,22 @@ export function SbLoading({ title, className = '', children }) {
       <p className="sb-state-title">{title}</p>
       {children && <p className="sb-state-text">{children}</p>}
     </div>
+  )
+}
+
+// In place of a lesson list while the lessons open ('loading'), or when they could not
+// ('error'). A failed lesson file stays failed until the page is loaded again
+// (lib/content.js keeps it), so Try again reloads the app.
+export function SbLessonsState({ state, tt }) {
+  if (state !== 'error') return <SbLoading className="is-lessons" title={tt('lessons.loading')} />
+  return (
+    <SbEmpty
+      icon="warning"
+      title={tt('lessons.errorTitle')}
+      action={<SbButton onClick={() => window.location.reload()}>{tt('classroom.retry')}</SbButton>}
+    >
+      {tt('lessons.errorBody')}
+    </SbEmpty>
   )
 }
 

@@ -3,8 +3,8 @@ import { get, set } from 'idb-keyval'
 import { RichText } from '../ui/Primitives.jsx'
 import { Mascot } from '../ui/Mascot.jsx'
 import {
-  domainTone, resultTint, SbBackButton, SbButton, SbCard, SbChip, SbChoice, SbHeroTitle, SbIcon, SbMasteryMeter,
-  SbMathFloat, SbMessage, SbNetStatus, SbTag, SbTextField, SbTopBar, SbVerdict,
+  domainTone, resultTint, SbBackButton, SbButton, SbChip, SbChoices, SbHeroTitle, SbIcon, SbLessonsState, SbMasteryMeter,
+  SbMathFloat, SbMessage, SbMissedReview, SbNetStatus, SbSheet, SbTag, SbTextField, SbTopBar, SbVerdict, answerKeyboard, useAnswer,
 } from '../ui/sb/index.js'
 import { checkAnswer, choiceOptions } from '../lib/check.js'
 import { feedbackFor, vibrateCorrect, vibrateWrong } from '../lib/feedback.js'
@@ -12,12 +12,13 @@ import { recordAttempt } from '../lib/history.js'
 import { makeT, localize, localizeChoice } from '../lib/i18n.js'
 import { sfx, playButtonSfx } from '../lib/sound.js'
 import StepScaffold from '../ui/StepScaffold.jsx'
-import { prepareQuestionSession } from '../lib/question-session.js'
 import { ChoiceVisual, QuestionVisual } from '../ui/LearningVisual.jsx'
 import { topicTitleLocalized } from '../lib/topics.js'
 import { modeUi } from '../lib/mode-ui.js'
 import { revealSoon } from '../lib/scroll.js'
 import Generating from './Generating.jsx'
+import { startQuestionSession } from './question-prep.js'
+import QuestionText from './QuestionText.jsx'
 import './Games.css'
 
 const COUNT_OPTIONS = [5, 10, 15, 20]
@@ -55,7 +56,7 @@ const GAMES = [
   },
 ]
 
-export default function Games({ online = true, grade = 6, competencies = [], mastery = {}, lang = 'taglish', mode = 'none', onAnswered = async () => {}, soundButton }) {
+export default function Games({ online = true, grade = 6, competencies = [], lessonsState = 'ready', mastery = {}, lang = 'taglish', mode = 'none', onAnswered = async () => {}, leaveRef, soundButton }) {
   const tt = makeT(lang)
   const ui = modeUi(mode)
   const [gameKey, setGameKey] = useState(null)
@@ -63,8 +64,7 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
   const [count, setCount] = useState(10)
   const [questions, setQuestions] = useState([])
   const [idx, setIdx] = useState(0)
-  const [input, setInput] = useState('')
-  const [result, setResult] = useState(null)
+  const { input, result, ...answer } = useAnswer() // result: null | true | false
   const [fb, setFb] = useState(null)
   const [coins, setCoins] = useState(0)
   const [streak, setStreak] = useState(0)
@@ -74,10 +74,13 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
   const [attemptRecorded, setAttemptRecorded] = useState(false)
   const [stepsDone, setStepsDone] = useState(true)
   const [generating, setGenerating] = useState(false)
+  const [startError, setStartError] = useState(false)
   const [questionSource, setQuestionSource] = useState('bundled')
   const completionSaved = useRef(false)
   const inputRef = useRef(null)
-  const startingRef = useRef(false)
+  const choicesRef = useRef(null)
+  const preparingRef = useRef(null)
+  const [leave, setLeave] = useState(null) // where to go once the learner agrees to leave the game
   const questionRef = useRef(null)
   const actionRef = useRef(null)
 
@@ -86,6 +89,17 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
   const roundOptions = choiceOptions(round)
   const done = started && questions.length > 0 && idx >= questions.length
   const score = round?.ref ? mastery[round.ref] ?? 0 : 0
+
+  // While a game is in progress, the bottom navigation asks here before it leaves.
+  const inProgress = started && !done
+  useEffect(() => {
+    if (!leaveRef || !inProgress) return undefined
+    leaveRef.current = (go) => setLeave(() => go)
+    return () => { leaveRef.current = null }
+  }, [inProgress, leaveRef])
+
+  // Another tab was opened while the questions were being prepared.
+  useEffect(() => () => preparingRef.current?.cancel(), [])
 
   // Victory jingle when a game finishes (summary appears).
   useEffect(() => {
@@ -108,27 +122,29 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
   }, [feedbackReady])
 
   async function startGame() {
-    if (!game || startingRef.current) return
-    startingRef.current = true
+    if (!game || preparingRef.current) return
+    setStartError(false)
     setGenerating(true)
+    const preparing = startQuestionSession({
+      grade,
+      mode: 'game',
+      scope: { key: `game:${game.key}`, game: game.gameTag },
+      count,
+      language: lang,
+      mastery,
+      connectivity: online,
+      competencies,
+    })
+    preparingRef.current = preparing
     try {
-      const session = await prepareQuestionSession({
-        grade,
-        mode: 'game',
-        scope: { key: `game:${game.key}`, game: game.gameTag },
-        count,
-        language: lang,
-        mastery,
-        connectivity: online,
-        competencies,
-      })
+      const session = await preparing.ready
+      if (!session) return // cancelled
       const nextQuestions = session.questions
       setQuestions(nextQuestions)
       setQuestionSource(session.source)
       setStarted(true)
       setIdx(0)
-      setInput('')
-      setResult(null)
+      answer.clear()
       setFb(null)
       setCoins(0)
       setStreak(0)
@@ -138,23 +154,33 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
       setAttemptRecorded(false)
       setStepsDone(!(nextQuestions[0]?.steps?.length > 0))
       completionSaved.current = false
+    } catch {
+      setStartError(true)
     } finally {
-      startingRef.current = false
-      setGenerating(false)
+      if (preparingRef.current === preparing) {
+        preparingRef.current = null
+        setGenerating(false)
+      }
     }
   }
 
+  function cancelStart() {
+    preparingRef.current?.cancel()
+    preparingRef.current = null
+    setGenerating(false)
+  }
+
   function backToPicker() {
+    setStartError(false)
     setGameKey(null)
     setStarted(false)
   }
 
   async function submit() {
-    if (result !== null || !input.trim()) return
+    const ok = answer.submit((value) => checkAnswer(round, value))
+    if (ok === null) return // nothing to check, or a double tap: count once
     const locRound = { ...round, q: localize(round.q, lang), solution: localize(round.solution, lang) }
-    const ok = checkAnswer(round, input)
     const f = feedbackFor(locRound, ok, lang, idx)
-    setResult(ok)
     setFb(f)
     if (ui.sfx) sfx(ok ? 'correct' : 'wrong')
     if (ok) vibrateCorrect()
@@ -179,19 +205,20 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
       setStepsDone(!(questions[next]?.steps?.length > 0))
       return next
     })
-    setInput('')
-    setResult(null)
+    answer.clear()
     setFb(null)
     setFeedbackReady(false)
     setAttemptRecorded(false)
   }
 
   function tryAgain() {
-    setInput('')
-    setResult(null)
+    answer.clear()
     setFb(null)
     setFeedbackReady(false)
-    window.setTimeout(() => inputRef.current?.focus(), 0)
+    window.setTimeout(() => {
+      if (inputRef.current) inputRef.current.focus()
+      else choicesRef.current?.querySelector('[role="radio"]')?.focus({ preventScroll: true })
+    }, 0)
   }
 
   function openPicker() {
@@ -205,12 +232,13 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
     return (
       <main key="picker" className="sb-page has-nav">
         <SbMathFloat />
-        <div className="sb-hero is-mint">
+        <div className="sb-hero is-scene is-mint">
           <SbTopBar tt={tt} online={online}>{soundButton}</SbTopBar>
           <SbHeroTitle title={tt('games.pick')} scene="play"><p>{tt('games.pickSub')}</p></SbHeroTitle>
         </div>
         <div className="sb-game-main sb-game-picker">
-          {GAMES.map((g) => (
+          {lessonsState !== 'ready' && <SbLessonsState state={lessonsState} tt={tt} />}
+          {lessonsState === 'ready' && GAMES.map((g) => (
             <button
               key={g.key}
               type="button"
@@ -222,7 +250,6 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
             >
               <img src={g.image} alt="" width="96" height="96" />
               <span className="sb-game-pick-text"><strong>{tt(`games.${g.key}.name`)}</strong><span>{tt(`games.${g.key}.tagline`)}</span></span>
-              <SbIcon name="arrowRight" size={26} />
               <GameTags game={g} tt={tt} />
             </button>
           ))}
@@ -231,7 +258,7 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
     )
   }
 
-  if (generating) return <Generating key="preparing" lang={lang} className="has-nav" art={<Mascot size={236} scene="play" alt="" />} />
+  if (generating) return <Generating key="preparing" lang={lang} className="has-nav" art={<Mascot size={236} scene="play" alt="" />} onCancel={cancelStart} />
 
   // ---- Start screen ----
   if (!started) {
@@ -240,6 +267,7 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
         <GameTop title={tt('games.title')} backLabel={tt('games.chooseAnother')} onBack={openPicker} online={online} tt={tt}>{soundButton}</GameTop>
         <div className="sb-game-main">
           <section className={`sb-game-hero is-${game.key}`}>
+            <GameTrim trim={game.trim} />
             <img src={game.image} alt="" width="168" height="168" />
             <div>
               <h1>{tt(`games.${game.key}.name`)}</h1>
@@ -269,6 +297,11 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
             <p>{tt('games.minMax')}</p>
           </section>
 
+          {startError && (
+            <SbMessage tone="error" action={<SbButton small onClick={startGame}>{tt('classroom.retry')}</SbButton>}>
+              {tt('games.startError')}
+            </SbMessage>
+          )}
           <SbButton variant="sun" full iconEnd="arrowRight" className="sb-game-start" onClick={startGame}>
             {tt(`games.${game.key}.start`)}
           </SbButton>
@@ -312,23 +345,18 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
             <ResultStat label={tt('games.accuracy')} value={`${accuracy}%`} tone="accuracy" />
           </dl>
 
-          {wrong.length > 0 && (
-            <section className="sb-game-review" aria-labelledby="game-review-title">
-              <div>
-                <h2 id="game-review-title">{tt('class.reviewMissed')}</h2>
-                <p>{tt('games.results.reviewSubtitle')}</p>
-              </div>
-              {wrong.map((answer, index) => (
-                <MissedAnswerCard
-                  key={`${answer.sessionQuestion?.ref ?? 'question'}-${index}`}
-                  answer={answer}
-                  topic={resultTopic(answer.sessionQuestion, competencies, lang)}
-                  lang={lang}
-                  tt={tt}
-                />
-              ))}
-            </section>
-          )}
+          <SbMissedReview
+            id="game-review-title"
+            title={tt('class.reviewMissed')}
+            subtitle={tt('games.results.reviewSubtitle')}
+            items={wrong.map(({ sessionQuestion, ...entry }, index) => ({
+              ...entry,
+              key: index,
+              tag: resultTopic(sessionQuestion, competencies, lang),
+            }))}
+            lang={lang}
+            tt={tt}
+          />
 
           <div className="sb-game-actions">
             <SbButton variant="sun" full icon="repeat" onClick={() => setStarted(false)}>{tt('games.playAgain')}</SbButton>
@@ -341,13 +369,12 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
 
   // ---- Play ----
   const question = localize(round.q, lang)
-  const parsed = parseStatementQuestion(question)
   const objective = resultTopic(round, competencies, lang)
   const domain = round.domain || 'Number and Algebra'
 
   return (
     <main key="play" className={`sb-page has-nav sb-game-play ${resultTint(result)}`}>
-      <GameTop title={tt(`games.${game.key}.name`)} heading backLabel={tt('common.back')} onBack={openPicker} online={online} tt={tt}>{soundButton}</GameTop>
+      <GameTop title={tt(`games.${game.key}.name`)} heading backLabel={tt('common.back')} onBack={() => setLeave(() => openPicker)} online={online} tt={tt}>{soundButton}</GameTop>
 
       <div className="sb-game-main">
         <div className="sb-game-meta">
@@ -369,11 +396,7 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
               <SbTag icon="person">{tt(`games.${game.key}.actor`)}</SbTag>
             </div>
             {objective && <p className="sb-game-objective"><b>{tt('games.learningObjective')}:</b> {objective}</p>}
-            {parsed ? (
-              <div className="sb-game-q"><p>Is this statement correct?</p><p>{parsed.statement}</p></div>
-            ) : (
-              <div className="sb-game-q"><RichText>{question}</RichText></div>
-            )}
+            <QuestionText text={question} tt={tt} lang={lang} />
             <QuestionVisual question={question} />
             <div role="status">
               {result !== null && fb && (
@@ -396,24 +419,20 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
             {roundOptions ? (
               <>
                 <h2 id="game-answer-title">{tt('class.pickAnswer')}</h2>
-                <div role="radiogroup" aria-labelledby="game-answer-title">
-                  {roundOptions.map((option, index) => (
-                    <SbChoice
-                      key={`${String(option)}-${index}`}
-                      checked={input === option}
-                      result={result}
-                      answer={result !== null && checkAnswer(round, option)}
-                      disabled={result !== null}
-                      onClick={() => {
-                        playButtonSfx()
-                        setInput(option)
-                      }}
-                    >
-                      <ChoiceVisual value={option} />
-                      <span>{localizeChoice(option, lang)}</span>
-                    </SbChoice>
-                  ))}
-                </div>
+                <SbChoices
+                  ref={choicesRef}
+                  aria-labelledby="game-answer-title"
+                  options={roundOptions}
+                  value={input}
+                  result={result}
+                  isAnswer={(option) => result !== null && checkAnswer(round, option)}
+                  onChoose={(option) => {
+                    playButtonSfx()
+                    answer.choose(option)
+                  }}
+                >
+                  {(option) => <><ChoiceVisual value={option} /><span>{localizeChoice(option, lang)}</span></>}
+                </SbChoices>
               </>
             ) : (
               <SbTextField
@@ -422,17 +441,17 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
                 correct={result === true}
                 wrong={result === false}
                 value={input}
-                onChange={(event) => setInput(event.target.value)}
-                onKeyDown={(event) => event.key === 'Enter' && result === null && submit()}
+                onChange={(event) => answer.choose(event.target.value)}
+                onKeyDown={(event) => event.key === 'Enter' && submit()}
                 disabled={result !== null}
-                inputMode="decimal"
-                pattern="[0-9.]*"
+                autoComplete="off"
+                {...answerKeyboard(round.answer)}
                 placeholder={tt('common.answerPlaceholder')}
               />
             )}
 
             {result === null ? (
-              <SbButton full onClick={submit} disabled={!input.trim()}>{tt(`games.${game.key}.action`)}</SbButton>
+              <SbButton full onClick={submit} disabled={!input.trim()}>{tt('common.submitAnswer')}</SbButton>
             ) : !feedbackReady ? (
               <p className="sb-game-wait">{tt('classroom.readSolution')}</p>
             ) : result ? (
@@ -445,6 +464,31 @@ export default function Games({ online = true, grade = 6, competencies = [], mas
           </section>
         )}
       </div>
+
+      {leave && (
+        <SbSheet
+          variant="dialog"
+          title={tt('games.leave.title')}
+          icon={<span className="sb-sheet-icon is-warning"><SbIcon name="warning" size={34} /></span>}
+          describedBy="game-leave-copy"
+          onClose={() => setLeave(null)}
+        >
+          <p id="game-leave-copy" className="sb-game-leave">{tt('games.leave.body')}</p>
+          <div className="sb-game-actions">
+            <SbButton full onClick={() => setLeave(null)}>{tt('games.leave.stay')}</SbButton>
+            <SbButton
+              variant="ghost-danger"
+              full
+              onClick={() => {
+                setLeave(null)
+                leave()
+              }}
+            >
+              {tt('games.leave.go')}
+            </SbButton>
+          </div>
+        </SbSheet>
+      )}
     </main>
   )
 }
@@ -488,74 +532,12 @@ function GameTags({ game, tt }) {
   )
 }
 
-function parseStatementQuestion(text) {
-  const match = text.match(/^Is this (?:solution|statement) correct\? (.+?)\s+Proposed answer:\s+(.+)$/)
-  if (!match) return null
-  const body = match[1].replace(/\.$/, '')
-  const answer = match[2]
-  let statement = buildStatement(body, answer)
-  return { statement }
-}
-
-function buildStatement(body, answer) {
-  // "Compute [mentally]: X" → "X = answer"
-  const computeLeadMatch = body.match(/^Compute(?: mentally)?:\s*(.+)/)
-  if (computeLeadMatch) return `${computeLeadMatch[1]} = ${answer}`
-
-  // "..., compute X" embedded (e.g. "At a sari-sari store, compute ₱72.46 - ₱17.37")
-  const computeEmbedMatch = body.match(/,\s*compute\s+(.+)$/i)
-  if (computeEmbedMatch) return `${computeEmbedMatch[1]} = ${answer}`
-
-  // "Name [thing]" → "The [answer] is [thing]."
-  const nameMatch = body.match(/^Name (.+)/)
-  if (nameMatch) return `The ${answer} is ${nameMatch[1].toLowerCase().replace(/\.$/, '')}.`
-
-  // "Find/Calculate/Estimate [property]" → body = answer
-  const findMatch = body.match(/^(?:Find|Calculate|Estimate)\s+(.+)/i)
-  if (findMatch) return `${body.replace(/\.$/, '')} = ${answer}`
-
-  // Question-form body (ends with "?") → drop only the trailing question, keep any leading context
-  if (body.trim().endsWith('?')) {
-    const sentences = body.trim().split(/(?<=[.!?])\s+/)
-    const context = sentences.slice(0, -1).join(' ')
-    return context ? `${context} ${answer}` : answer
-  }
-
-  // "What is [X]?" / "Which [X]?" / "Does [X]?" → "[Answer]" (concise)
-  const whatMatch = body.match(/(?:What|Which|How|Does|Do|Is|Are|Can)\s+.+\?/)
-  if (whatMatch) return answer
-
-  // Math-result verbs → body = answer
-  const mathVerbMatch = body.match(/^(?:Round|Convert|Divide|Evaluate|Reduce|Express|Rewrite)\s+.+/i)
-  if (mathVerbMatch) return `${body.replace(/[.!]$/, '')} = ${answer}`
-
-  // Default: body as context + answer as statement (always readable)
-  return `${body.replace(/[.!]$/, '')}. ${answer}`
-}
-
 function ResultStat({ label, value, tone }) {
   return (
     <div className={`is-${tone}`}>
       <dt>{label}</dt>
       <dd>{value}</dd>
     </div>
-  )
-}
-
-function MissedAnswerCard({ answer, topic, lang, tt }) {
-  return (
-    <SbCard as="article" className="sb-game-missed">
-      <div className="sb-game-missed-head">
-        <SbTag tone="cheek" icon="repeat">{tt('games.results.needsReview')}</SbTag>
-        {topic && <SbTag>{topic}</SbTag>}
-      </div>
-      <h3><RichText>{answer.q}</RichText></h3>
-      <dl>
-        <div className="is-wrong"><dt>{tt('common.yourAnswer')}</dt><dd>{answer.your ? localizeChoice(answer.your, lang) : '—'}</dd></div>
-        <div><dt>{tt('common.correctAnswer')}</dt><dd>{localizeChoice(answer.answer, lang)}</dd></div>
-      </dl>
-      {answer.solution && <SbMessage tone="tip" title={tt('common.explanation')}><RichText>{answer.solution}</RichText></SbMessage>}
-    </SbCard>
   )
 }
 

@@ -1,8 +1,8 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  MODE_TILE, SbButton, SbCard, SbChoice, SbHeroTitle, SbIcon, SbMasteryMeter, SbMathFloat, SbSheet, SbTag, SbTile, SbTopBar,
+  MODE_TILE, SbButton, SbCard, SbChoice, SbHeroTitle, SbIcon, SbLessonsState, SbMasteryMeter, SbMathFloat, SbSheet, SbTag, SbTile, SbTopBar,
 } from '../ui/sb/index.js'
-import { hasAnswered, loadStreak } from '../lib/mastery.js'
+import { loadStreak } from '../lib/mastery.js'
 import { loadHistory } from '../lib/history.js'
 import { LANGS } from '../lib/lang.js'
 import { MODES, MODE_IDS } from '../lib/tutor-modes.js'
@@ -29,12 +29,16 @@ const ACHIEVEMENT_DEFS = [
 
 const AWARDS_PER_ROW = 3
 
+// The streak and answers read last time. The tab opens with them, then reads them again,
+// so the numbers never start from 0.
+let lastRead = null
+const NO_HISTORY = []
+
 // The learner's profile: who, progress, achievements, settings.
-export default function Progress({ competencies, mastery, studentName = '', grade = 6, online = true, lang = 'taglish', onChangeGrade, onLang, mode = 'none', onMode, soundButton = null }) {
+export default function Progress({ competencies, mastery, studentName = '', grade = 6, online = true, lang = 'taglish', onChangeGrade, onLang, mode = 'none', onMode, lessonsState = 'ready', soundButton = null }) {
   const tt = makeT(lang)
-  const [answered, setAnswered] = useState(new Set())
-  const [streak, setStreak] = useState(0)
-  const [history, setHistory] = useState([])
+  const [saved, setSaved] = useState(lastRead) // { streak, history } | null while it loads the first time
+  const [failed, setFailed] = useState(false)
   const [showAllAchievements, setShowAllAchievements] = useState(false)
   const [revealedAchievement, setRevealedAchievement] = useState(null)
   const [expandedPreference, setExpandedPreference] = useState(null)
@@ -44,18 +48,21 @@ export default function Progress({ competencies, mastery, studentName = '', grad
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([
-      loadStreak(),
-      loadHistory(),
-      Promise.all(competencies.map(async (competency) => [competency.ref, await hasAnswered(competency.ref, grade)])),
-    ]).then(([savedStreak, savedHistory, pairs]) => {
-      if (cancelled) return
-      setStreak(savedStreak)
-      setHistory(savedHistory)
-      setAnswered(new Set(pairs.filter(([, value]) => value).map(([ref]) => ref)))
-    })
+    Promise.all([loadStreak(), loadHistory()]).then(([streak, history]) => {
+      lastRead = { streak, history }
+      if (!cancelled) setSaved(lastRead)
+    }).catch(() => !cancelled && setFailed(true))
     return () => { cancelled = true }
-  }, [competencies, grade, mastery])
+  }, [grade, mastery])
+
+  const streak = saved?.streak ?? 0
+  const history = saved?.history ?? NO_HISTORY
+  const progressState = lessonsState === 'ready' && !saved ? (failed ? 'error' : 'loading') : lessonsState
+  // A lesson is in `mastery` from its first answer on, also when that answer was wrong.
+  const answered = useMemo(
+    () => new Set(competencies.map(({ ref }) => ref).filter((ref) => Object.hasOwn(mastery, ref))),
+    [competencies, mastery],
+  )
 
   const answeredScores = competencies.filter((competency) => answered.has(competency.ref)).map((competency) => mastery[competency.ref] ?? 0)
   const average = answeredScores.length ? answeredScores.reduce((sum, value) => sum + value, 0) / answeredScores.length : 0
@@ -145,7 +152,7 @@ export default function Progress({ competencies, mastery, studentName = '', grad
   return (
     <main className="sb-page has-nav">
       <SbMathFloat />
-      <div className="sb-hero is-cheek">
+      <div className="sb-hero is-cheek is-profile">
         <SbTopBar tt={tt} online={online}>{soundButton}</SbTopBar>
         <SbHeroTitle title={studentName || tt('profile.learner')} size={nameSize} scene="wink">
           <SbTag>{tt('onboarding.gradeLabel', { grade })}</SbTag>
@@ -153,69 +160,74 @@ export default function Progress({ competencies, mastery, studentName = '', grad
       </div>
 
       <div className="sb-profile">
-        <SbCard as="section" tone="board" className="sb-profile-board" aria-labelledby="progress-title">
-          <div className="sb-profile-overall">
-            <div>
-              <h2 id="progress-title">{tt('profile.overall')}</h2>
-              {lessonsStarted > 0 && <p>{tt('profile.overallNote')}</p>}
-            </div>
-            <strong>{averagePct}%</strong>
-          </div>
-          <SbMasteryMeter score={average} label={tt('profile.overall')} showValue={false} />
-          <ul className="sb-profile-stats" aria-label={tt('profile.learningSummary')}>
-            <li>
-              <span>{tt('profile.currentStreak')}</span>
-              <strong><SbIcon name="flame" size={26} />{tt(streak === 1 ? 'profile.dayCount' : 'profile.dayCountPlural', { count: streak })}</strong>
-              {streak > 0 && <span>{tt('profile.keepGoing')}</span>}
-            </li>
-            <li>
-              <span>{tt('progress.lessonsHeading')}</span>
-              <strong><SbIcon name="book" size={26} />{tt(lessonsStarted === 1 ? 'profile.lessonCount' : 'profile.lessonCountPlural', { count: lessonsStarted })}</strong>
-              <span>{tt('profile.inProgress', { count: lessonsInProgress })}</span>
-            </li>
-          </ul>
-        </SbCard>
+        {progressState !== 'ready' && <SbLessonsState state={progressState} tt={tt} />}
+        {progressState === 'ready' && (
+          <>
+            <SbCard as="section" tone="board" className="sb-profile-board" aria-labelledby="progress-title">
+              <div className="sb-profile-overall">
+                <div>
+                  <h2 id="progress-title">{tt('profile.overall')}</h2>
+                  {lessonsStarted > 0 && <p>{tt('profile.overallNote')}</p>}
+                </div>
+                <strong>{averagePct}%</strong>
+              </div>
+              <SbMasteryMeter score={average} label={tt('profile.overall')} showValue={false} />
+              <ul className="sb-profile-stats" aria-label={tt('profile.learningSummary')}>
+                <li>
+                  <span>{tt('profile.currentStreak')}</span>
+                  <strong><SbIcon name="flame" size={26} />{tt(streak === 1 ? 'profile.dayCount' : 'profile.dayCountPlural', { count: streak })}</strong>
+                  {streak > 0 && <span>{tt('profile.keepGoing')}</span>}
+                </li>
+                <li>
+                  <span>{tt('progress.lessonsHeading')}</span>
+                  <strong><SbIcon name="book" size={26} />{tt(lessonsStarted === 1 ? 'profile.lessonCount' : 'profile.lessonCountPlural', { count: lessonsStarted })}</strong>
+                  <span>{tt('profile.inProgress', { count: lessonsInProgress })}</span>
+                </li>
+              </ul>
+            </SbCard>
 
-        <SbCard as="section" className="sb-profile-awards" aria-labelledby="achievements-title">
-          <div className="sb-profile-awards-head">
-            <div>
-              <h2 id="achievements-title">{tt('profile.achievements')}</h2>
-              <p>{tt('profile.achievementsUnlocked', { count: unlockedAchievementCount, total: ACHIEVEMENT_DEFS.length })}</p>
-            </div>
-            <SbButton variant="link" sound={false} onClick={() => setShowAllAchievements((showing) => !showing)} aria-expanded={showAllAchievements}>
-              {tt(showAllAchievements ? 'profile.showLess' : 'profile.viewAll')}
-            </SbButton>
-          </div>
-          <div className="sb-vine" role="progressbar" aria-label={tt('profile.achievementProgress')} aria-valuemin="0" aria-valuemax={ACHIEVEMENT_DEFS.length} aria-valuenow={unlockedAchievementCount}>
-            <i style={{ width: `${achievementProgress * 100}%` }} />
-          </div>
-          <div className="sb-profile-award-grid">
-            {shownAchievements.map((achievement, index) => {
-              const row = shownAchievements.slice(index + 1 - AWARDS_PER_ROW, index + 1)
-              const revealed = (index + 1) % AWARDS_PER_ROW === 0 && row.find(({ key }) => key === revealedAchievement)
-              return (
-                <Fragment key={achievement.key}>
-                  <button
-                    type="button"
-                    className={`sb-profile-award is-${achievement.tone} ${achievement.unlocked ? '' : 'is-locked'}`}
-                    onClick={() => setRevealedAchievement((current) => current === achievement.key ? null : achievement.key)}
-                    title={tt(`achievement.${achievement.key}.req`)}
-                    aria-expanded={revealedAchievement === achievement.key}
-                    aria-label={`${tt(`achievement.${achievement.key}.name`)}, ${tt(achievement.unlocked ? 'profile.unlocked' : 'progress.locked')}. ${tt(`achievement.${achievement.key}.req`)}`}
-                  >
-                    <span className="sb-profile-badge">
-                      <AchievementIcon kind={achievement.icon} />
-                      <i><SbIcon name={achievement.unlocked ? 'check' : 'lock'} size={18} /></i>
-                    </span>
-                    <strong>{tt(`achievement.${achievement.key}.name`)}</strong>
-                  </button>
-                  {/* Under its own row, at full width, so it is easy to read. */}
-                  {revealed && <p className="sb-profile-award-req">{tt(`achievement.${revealed.key}.req`)}</p>}
-                </Fragment>
-              )
-            })}
-          </div>
-        </SbCard>
+            <SbCard as="section" className="sb-profile-awards" aria-labelledby="achievements-title">
+              <div className="sb-profile-awards-head">
+                <div>
+                  <h2 id="achievements-title">{tt('profile.achievements')}</h2>
+                  <p>{tt('profile.achievementsUnlocked', { count: unlockedAchievementCount, total: ACHIEVEMENT_DEFS.length })}</p>
+                </div>
+                <SbButton variant="link" sound={false} onClick={() => setShowAllAchievements((showing) => !showing)} aria-expanded={showAllAchievements}>
+                  {tt(showAllAchievements ? 'profile.showLess' : 'profile.viewAll')}
+                </SbButton>
+              </div>
+              <div className="sb-vine" role="progressbar" aria-label={tt('profile.achievementProgress')} aria-valuemin="0" aria-valuemax={ACHIEVEMENT_DEFS.length} aria-valuenow={unlockedAchievementCount}>
+                <i style={{ width: `${achievementProgress * 100}%` }} />
+              </div>
+              <div className="sb-profile-award-grid">
+                {shownAchievements.map((achievement, index) => {
+                  const row = shownAchievements.slice(index + 1 - AWARDS_PER_ROW, index + 1)
+                  const revealed = (index + 1) % AWARDS_PER_ROW === 0 && row.find(({ key }) => key === revealedAchievement)
+                  return (
+                    <Fragment key={achievement.key}>
+                      <button
+                        type="button"
+                        className={`sb-profile-award is-${achievement.tone} ${achievement.unlocked ? '' : 'is-locked'}`}
+                        onClick={() => setRevealedAchievement((current) => current === achievement.key ? null : achievement.key)}
+                        title={tt(`achievement.${achievement.key}.req`)}
+                        aria-expanded={revealedAchievement === achievement.key}
+                        aria-label={`${tt(`achievement.${achievement.key}.name`)}, ${tt(achievement.unlocked ? 'profile.unlocked' : 'progress.locked')}. ${tt(`achievement.${achievement.key}.req`)}`}
+                      >
+                        <span className="sb-profile-badge">
+                          <AchievementIcon kind={achievement.icon} />
+                          <i><SbIcon name={achievement.unlocked ? 'check' : 'lock'} size={18} /></i>
+                        </span>
+                        <strong>{tt(`achievement.${achievement.key}.name`)}</strong>
+                      </button>
+                      {/* Under its own row, at full width, so it is easy to read. */}
+                      {revealed && <p className="sb-profile-award-req">{tt(`achievement.${revealed.key}.req`)}</p>}
+                    </Fragment>
+                  )
+                })}
+              </div>
+            </SbCard>
+          </>
+        )}
 
         <SbCard as="section" className="sb-profile-prefs" aria-labelledby="preferences-title">
           <h2 id="preferences-title">{tt('profile.settings')}</h2>
@@ -225,8 +237,7 @@ export default function Progress({ competencies, mastery, studentName = '', grad
               <div key={preference.key} className="sb-profile-pref">
                 <button type="button" ref={preference.key === 'grade' ? gradeRowRef : undefined} onClick={() => togglePreference(preference.key)} aria-expanded={open}>
                   <SbTile icon={preference.icon} tone={preference.tone} />
-                  <strong>{preference.label}</strong>
-                  <span>{preference.value}</span>
+                  <span className="sb-profile-pref-text"><strong>{preference.label}</strong><span>{preference.value}</span></span>
                   <SbIcon name="chevron" />
                 </button>
                 {open && <div className={`sb-profile-options is-${preference.key}`} role="radiogroup" aria-label={preference.listLabel}>{preference.options}</div>}

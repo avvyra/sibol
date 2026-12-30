@@ -1,3 +1,5 @@
+import { topicTitle } from '../lib/topics.js'
+
 const ICON_RULES = [
   ['tessellation', /tessellat|tile|tiling/i],
   ['transformation', /transformation|translation|reflection|rotation|rotate|reflect|slide/i],
@@ -11,6 +13,14 @@ const ICON_RULES = [
   ['geometry', /geometry|shape|angle|triangle|quadrilateral|circle|line/i],
 ]
 
+// Lessons with a drawing of their own in the lists. Matched on the short English title.
+const TOPIC_RULES = [
+  ['protractor', /^Measuring Angles$/],
+  ['symmetry', /Symmetr/],
+  ['clock', /\bTime\b|^Clock/],
+  ['shapes', /^Shape (Properties|Heights)$|^Classifying Shapes$|Quadrilaterals$/],
+]
+
 export function lessonIconKind({ refId = '', title = '', competency = '', domain = '' } = {}) {
   const lessonSource = [title, competency].join(' ')
   const specificKind = ICON_RULES.find(([, pattern]) => pattern.test(lessonSource))?.[0]
@@ -20,20 +30,42 @@ export function lessonIconKind({ refId = '', title = '', competency = '', domain
   return 'number'
 }
 
-export default function LessonIcon({ refId, title, competency, domain, size = 32, strokeWidth = 3.6, decorative = true, label }) {
+function topicKind({ refId, competency }) {
+  const title = topicTitle(refId, competency)
+  return TOPIC_RULES.find(([, pattern]) => pattern.test(title))?.[0]
+}
+
+// look: line | board (the "continue" card) | tile (the lesson lists: filled, and drawn
+// for the topic where it has a drawing of its own).
+export default function LessonIcon({ refId, title, competency, domain, size = 32, strokeWidth = 3.6, look = 'line', decorative = true, label }) {
   const kind = lessonIconKind({ refId, title, competency, domain })
+  const topic = look === 'tile' ? topicKind({ refId, competency }) : undefined
   const accessibility = decorative
     ? { 'aria-hidden': true }
     : { role: 'img', 'aria-label': label }
 
   return (
-    <svg viewBox="0 0 48 48" width={size} height={size} data-icon-kind={kind} focusable="false" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" {...accessibility}>
-      <IconPaths kind={kind} />
+    <svg viewBox="0 0 48 48" width={size} height={size} data-icon-kind={topic ?? kind} focusable="false" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" {...accessibility}>
+      {look !== 'line' && FILLED[topic ?? kind] ? FILLED[topic ?? kind] : <IconPaths kind={kind} />}
     </svg>
   )
 }
 
-// `sb-icon-accent` marks the one line the "continue" board draws in gold.
+const SUN = '#ffcb3d'
+const PALE_SUN = '#ffe08c'
+const LEAF = '#8fabd6'
+
+// `sb-icon-accent` takes the accent color of the place it is drawn in.
+const FILLED = {
+  geometry: <><path d="M8 38 32 9M8 38h32" strokeWidth="3.6" /><path d="M13.5 35.3 24.3 22.2A17 17 0 0 1 30.5 35.3Z" fill={SUN} stroke={SUN} strokeWidth="1" /></>,
+  measurement: <><path d="M6 32 32 6 42 16 16 42Z" fill={PALE_SUN} /><path d="M12 26 16 30M18 20 24 26M24 14 28 18" /></>,
+  transformation: <><path d="M8 31h13V18H8Zm20-13h12v12H28Z" fill={LEAF} /><path className="sb-icon-accent" d="M20 12h13l-4-4m4 4-4 4M27 36H14l4 4m-4-4 4-4" /></>,
+  protractor: <><path d="M5 37A19 19 0 0 1 43 37Z" fill={PALE_SUN} /><path className="sb-icon-accent" d="M24 37 36 14" strokeWidth="3.4" /></>,
+  shapes: <><path d="M24 5 34 21H14ZM6 27H20V41H6Z" fill={LEAF} /><circle cx="34.5" cy="34" r="7.5" fill={SUN} /></>,
+  symmetry: <><path d="M18 12V36H5ZM30 12V36H43Z" fill={LEAF} /><path className="sb-icon-accent" d="M24 6V11M24 18V23M24 30V35M24 42V43" /></>,
+  clock: <><circle cx="24" cy="24" r="18" fill={PALE_SUN} /><path className="sb-icon-accent" d="M24 13V24L31 28" strokeWidth="3.4" /></>,
+}
+
 function IconPaths({ kind }) {
   if (kind === 'tessellation') return <><path d="m8 18 8-5 8 5-8 5Zm16 0 8-5 8 5-8 5ZM16 29l8-5 8 5-8 5Z" /><path d="m8 18 8 11 8-11 8 11 8-11" /></>
   if (kind === 'transformation') return <><path d="M8 31h13V18H8Zm20-13h12v12H28Z" /><path className="sb-icon-accent" d="M20 12h13l-4-4m4 4-4 4M27 36H14l4 4m-4-4 4-4" /></>

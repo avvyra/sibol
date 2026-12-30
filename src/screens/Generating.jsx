@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import gaboStudy from '../assets/gabo/gabo-study.webp'
-import { SbPlant } from '../ui/sb/index.js'
+import { SbButton, SbPlant } from '../ui/sb/index.js'
 import { makeT } from '../lib/i18n.js'
 import './Generating.css'
 
 const SUB_KEYS = ['questions.generatingSub', 'questions.generatingSub2', 'questions.generatingSub3', 'questions.generatingSub4']
 const SUB_STEP_MS = 3200
 
-// `art` replaces the studying Gabo; the games show him playing.
-export default function Generating({ lang = 'taglish', art = <img src={gaboStudy} alt="" />, className = '' }) {
+// `art` replaces the studying Gabo; the games show him playing. A slow question server
+// can take over a minute, so onCancel lets the learner go back.
+export default function Generating({ lang = 'taglish', art = <img src={gaboStudy} alt="" />, className = '', onCancel }) {
   const tt = makeT(lang)
   const [elapsedMs, setElapsedMs] = useState(0)
 
@@ -35,6 +36,7 @@ export default function Generating({ lang = 'taglish', art = <img src={gaboStudy
         <span className="sb-vine"><i style={{ width: `${progress}%` }} /></span>
         <SbPlant stage={progress > 80 ? 2 : progress > 45 ? 1 : 0} size={48} />
       </div>
+      {onCancel && <SbButton variant="ghost" onClick={onCancel}>{tt('common.cancel')}</SbButton>}
     </main>
   )
 }

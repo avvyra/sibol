@@ -15,11 +15,22 @@
   background-color: var(--sb-ground);
   color: var(--sb-ink);
   font: 400 17px/1.5 var(--sb-font-text);
+  overflow-wrap: break-word;
 }
+/* Rows wrap instead of cutting text off. "width: min-content" with a max-width of 100%
+   means: as wide as its longest word, then it takes the space that is left. When that
+   word does not fit beside its neighbour, the neighbour moves to the next line. Sizes in
+   em follow the learner's text size, so a column also gives way when the text is large. */
 .sb-app .sb-page :is(h1, h2, h3) { color: var(--sb-ink); font-family: var(--sb-font-display); letter-spacing: -0.01em; text-wrap: balance; }
 
-/* Room for the bottom navigation. */
-.sb-app .sb-page.has-nav { padding-bottom: max(104px, 92px + env(safe-area-inset-bottom)); }
+/* In a grid that does not stretch its items, a long word may not push out of its column.
+   :where() keeps this weaker than a max-width of the item itself. */
+.sb-app :where(.sb-hero-title > div, .sb-lesson-text, .sb-message-body, .sb-ask-reply, .sb-class-title, .sb-setup-intro, .sb-stages li, .sb-welcome-name, .sb-home-greeting, .sb-game-hero, .sb-domain h3 > button) > * { max-width: 100%; }
+
+/* The page scrolls above the bottom navigation, which is as tall as its text needs. */
+.sb-app:has(> .sb-nav) { display: flex; flex-direction: column; }
+.sb-app:has(> .sb-nav) > .sb-page { flex: 1 1 0; height: auto; min-height: 0; }
+.sb-app .sb-page.has-nav { padding-bottom: 17px; }
 /* Colored top of a page: top bar, title and Teacher Gabo. */
 .sb-app .sb-hero { border-radius: 0 0 44px 14px; background: var(--sb-star-soft); }
 .sb-app .sb-hero.is-sky { background: var(--sb-blue-soft); }
@@ -32,16 +43,34 @@
 .sb-app .sb-hero h1.is-long { font-size: 22px; line-height: 1.15; }
 /* The first block of the page sits half on the hero: it needs a -28px top margin. */
 .sb-app .sb-hero:has(> .sb-hero-title) { padding-bottom: 28px; }
-.sb-app .sb-hero-title { display: grid; grid-template-columns: minmax(0, 1fr) 118px; align-items: end; gap: 12px; padding: 0 20px; }
-.sb-app .sb-hero-title > div { display: grid; align-self: center; justify-items: start; gap: 6px; padding: 6px 0 18px; }
+.sb-app .sb-hero-title { display: flex; flex-wrap: wrap; align-items: end; gap: 0 12px; padding: 0 20px; }
+.sb-app .sb-hero-title > div { display: grid; flex: 1 1 8em; align-self: center; min-width: 0; justify-items: start; gap: 6px; padding: 6px 0 18px; }
 .sb-app .sb-hero-title p { font-size: 17px; line-height: 1.35; text-wrap: pretty; }
 .sb-app .sb-hero-title .sb-tag.is-sand { background: var(--sb-surface); color: var(--sb-ink); }
-.sb-app .sb-hero-title > img { max-width: none; margin: 0 -5px -8px; }
+.sb-app .sb-hero-title > img { flex: none; max-width: none; margin: 0 -5px -8px auto; }
 @media (max-width: 379px) {
   .sb-app .sb-hero h1 { font-size: 30px; }
   .sb-app .sb-hero h1.is-mid { font-size: 24px; }
   .sb-app .sb-hero h1.is-long { font-size: 20px; }
 }
+.sb-app .sb-hero.is-scene {
+  --hero-base: var(--sb-star-soft);
+  --hero-hill: var(--sb-right);
+  --hero-back: var(--sb-mint-soft);
+  --hero-sun: #ffc4b6;
+  --hero-glow: var(--sb-cheek-soft);
+  background: radial-gradient(420px 84px at 78% calc(100% + 20px), var(--hero-hill) 99%, transparent 100%),
+    radial-gradient(240px 88px at 10% calc(100% + 16px), var(--hero-back) 99%, transparent 100%),
+    radial-gradient(circle 60px at calc(100% - 79px) calc(100% - 90px), var(--hero-sun) 98.5%, transparent 100%),
+    radial-gradient(circle 76px at calc(100% - 79px) calc(100% - 90px), var(--hero-glow) 99%, transparent 100%),
+    var(--hero-base);
+}
+.sb-app .sb-hero.is-sky.is-scene { --hero-base: var(--sb-blue-soft); --hero-hill: #c6d5ec; --hero-sun: #ffe08c; --hero-glow: var(--sb-star-soft); }
+.sb-app .sb-hero.is-mint.is-scene { --hero-base: var(--sb-mint-soft); --hero-back: var(--sb-star-soft); --hero-sun: #ffe08c; --hero-glow: var(--sb-star-soft); }
+:root[data-mode='kalma'] .sb-app .sb-hero.is-scene { --hero-hill: #cfe3d7; --hero-sun: var(--sb-star-soft); --hero-glow: transparent; }
+.sb-app .sb-hero.is-scene .sb-hero-title > div { gap: 8px; padding: 2px 0 14px; }
+.sb-app .sb-hero.is-scene .sb-hero-title p { position: relative; padding: 8px 14px; border-radius: 18px 18px 6px 18px; background: var(--sb-surface); font: 500 17px/1.25 var(--sb-font-display); }
+.sb-app .sb-hero.is-scene .sb-hero-title p::after { position: absolute; right: -11px; bottom: 9px; width: 13px; height: 18px; background: inherit; clip-path: polygon(0 0, 100% 78%, 0 100%); content: ""; }
 
 /* ---------- Floating numbers (SbMathFloat) ---------- */
 /* The picture repeats every 480 x 560px. Its layer is one picture larger than the
@@ -67,6 +96,7 @@
   border: 2px solid transparent;
   border-radius: var(--sb-leaf);
   font: 700 18px/1.2 var(--sb-font-display);
+  overflow-wrap: anywhere;
   text-align: center;
   transition: background-color 180ms, border-color 180ms, transform 120ms;
 }
@@ -86,6 +116,7 @@
   font: 700 17px/1.4 var(--sb-font-text);
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
+  text-align: start;
   text-underline-offset: 4px;
 }
 
@@ -114,12 +145,12 @@
   background: var(--sb-surface);
   color: var(--sb-ink);
   font: 700 17px/1.4 var(--sb-font-text);
-  white-space: nowrap;
-  transition: background-color 180ms, border-color 180ms, color 180ms, transform 120ms;
+  text-align: center;
+  transition: background-color 150ms, border-color 150ms, color 150ms;
 }
 .sb-app .sb-chip[aria-pressed='true'] { border-color: var(--sb-blue); background: var(--sb-blue); color: #fff; }
 
-.sb-app .sb-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 18px; background: var(--sb-sunk); }
+.sb-app .sb-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 18px; background: var(--sb-sunk); }
 .sb-app .sb-tab {
   flex: 1 1 0;
   min-width: min-content;
@@ -129,7 +160,7 @@
   color: var(--sb-ink);
   font: 700 17px/1.3 var(--sb-font-text);
   text-align: center;
-  transition: background-color 180ms, transform 120ms;
+  transition: background-color 150ms;
 }
 .sb-app .sb-tab[aria-pressed='true'] { background: var(--sb-surface); box-shadow: 0 1px 3px rgb(26 27 43 / 18%); }
 
@@ -159,8 +190,6 @@
 .sb-app .sb-btn.is-ghost-danger:enabled:active { background: var(--sb-danger-soft); }
 .sb-app .sb-btn.is-link:enabled:active { color: var(--sb-blue-deep); }
 .sb-app .sb-icon-btn:enabled:active { background: var(--sb-blue-soft); transform: scale(0.94); }
-.sb-app .sb-chip:enabled:active,
-.sb-app .sb-tab:enabled:active { transform: scale(0.97); }
 
 .sb-app .sb-btn:focus-visible,
 .sb-app .sb-icon-btn:focus-visible,
@@ -213,14 +242,14 @@
 .sb-app .sb-field-error { display: flex; gap: 8px; color: var(--sb-danger); font: 700 16px/1.4 var(--sb-font-text); }
 
 .sb-app .sb-search { position: relative; }
-.sb-app .sb-search .sb-icon { position: absolute; top: 16px; left: 16px; color: var(--sb-muted); pointer-events: none; }
+.sb-app .sb-search .sb-icon { position: absolute; top: calc(50% - 12px); left: 16px; color: var(--sb-muted); pointer-events: none; }
 .sb-app .sb-search .sb-input { padding-left: 48px; }
 
 /* ---------- Parts of a lesson ---------- */
 /* Tabs under a colored bar: blue is open, light blue is finished. */
-.sb-app .sb-parts { display: flex; gap: 6px; scroll-margin-top: 20px; }
-.sb-app .sb-parts button { display: flex; flex: 1 1 0; flex-direction: column; gap: 9px; min-width: 0; min-height: 52px; padding: 4px 0; border-radius: 6px; color: var(--sb-muted); font-size: 16px; font-weight: 700; line-height: 1.3; text-align: left; }
-.sb-app .sb-parts button::before { flex: none; height: 6px; border-radius: 4px; background: var(--sb-line); content: ''; transition: background-color 180ms; }
+.sb-app .sb-parts { display: flex; flex-wrap: wrap; gap: 6px; scroll-margin-top: 20px; }
+.sb-app .sb-parts button { display: flex; flex: 1 1 0; flex-direction: column; gap: 9px; min-width: min-content; min-height: 52px; padding: 4px 0; border-radius: 6px; color: var(--sb-muted); font-size: 16px; font-weight: 700; line-height: 1.3; text-align: left; }
+.sb-app .sb-parts button::before { flex: none; height: 6px; border-radius: 4px; background: var(--sb-line); content: ''; transition: background-color 150ms; }
 .sb-app .sb-parts .is-done::before { background: var(--sb-growth); }
 .sb-app .sb-parts [aria-selected='true'] { color: var(--sb-ink); }
 .sb-app .sb-parts [aria-selected='true']::before { background: var(--sb-blue); }
@@ -229,16 +258,21 @@
 @media (hover: hover) {
   .sb-app .sb-parts button:enabled:hover { color: var(--sb-ink); }
 }
-.sb-app .sb-parts.is-class button { flex: 1 1 auto; }
-.sb-app .sb-parts.is-class span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sb-app .sb-parts.is-class button { flex: 1 1 auto; align-items: center; justify-content: center; min-height: 46px; padding: 4px 7px; border-radius: 15px 4px 15px 4px; transition: background-color 150ms; }
+.sb-app .sb-parts.is-class button::before { display: none; }
+.sb-app .sb-parts.is-class button.is-done { background: var(--sb-mint-soft); color: #12533f; }
+.sb-app .sb-parts.is-class button[aria-selected='true'] { background: var(--sb-blue); color: #fff; }
+.sb-app .sb-parts.is-class span { display: flex; align-items: center; gap: 6px; }
 @media (max-width: 379px) {
   .sb-app .sb-parts.is-class button { font-size: 15px; }
+  .sb-app .sb-parts.is-class { column-gap: 4px; }
   .sb-app .sb-parts.is-class span { gap: 3px; }
 }
 
 /* ---------- Answers (Answer.jsx, StepScaffold.jsx) ---------- */
 .sb-app .sb-choice {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   width: 100%;
@@ -252,7 +286,7 @@
   text-align: left;
   transition: border-color 180ms, background-color 180ms;
 }
-.sb-app .sb-choice > span { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.sb-app .sb-choice > span:not(.sb-tile) { flex: 1 0 auto; width: min-content; max-width: 100%; overflow-wrap: break-word; }
 .sb-app .sb-choice > i { flex: none; width: 24px; height: 24px; border: 2px solid var(--sb-edge); border-radius: 50%; background: var(--sb-surface); transition: border-width 180ms; }
 .sb-app .sb-choice.is-on { border-color: var(--sb-blue); background: var(--sb-blue-soft); }
 .sb-app .sb-choice.is-on > i { border: 8px solid var(--sb-blue); }
@@ -267,7 +301,7 @@
 }
 
 .sb-app .sb-gabo-btn { position: relative; display: grid; flex: none; place-items: center; width: 64px; height: 64px; border: 2px solid var(--sb-star); border-radius: 50%; background: var(--sb-star-soft); }
-.sb-app .sb-gabo-btn b { position: absolute; top: -4px; right: -4px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--sb-blue); color: #fff; font: 700 15px/1 var(--sb-font-text); }
+.sb-app .sb-gabo-btn b { position: absolute; top: -4px; right: -4px; display: grid; place-items: center; min-width: 24px; min-height: 24px; border-radius: 50%; background: var(--sb-blue); color: #fff; font: 700 15px/1 var(--sb-font-text); }
 .sb-app .sb-gabo-btn:focus-visible { outline: 3px solid var(--sb-focus); outline-offset: 3px; }
 @media (hover: hover) {
   .sb-app .sb-gabo-btn:hover { border-color: var(--sb-blue); }
@@ -277,8 +311,9 @@
 .sb-app .sb-step-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: var(--sb-muted); }
 .sb-app .sb-step-prompt { font: 700 23px/1.25 var(--sb-font-display); text-wrap: pretty; }
 .sb-app .sb-step.is-large .sb-step-prompt { font-size: 26px; }
-.sb-app .sb-step-answer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; }
-.sb-app .sb-step-answer label { grid-column: 1 / -1; color: var(--sb-muted); font-size: 16px; }
+.sb-app .sb-step-answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.sb-app .sb-step-answer label { color: var(--sb-muted); font-size: 16px; }
+.sb-app .sb-step-answer .sb-btn { margin-top: 6px; }
 
 /* ---------- The screen after an answer (resultTint in Answer.jsx) ---------- */
 /* The page, the bar at its foot and the navigation change color together, once:
@@ -329,8 +364,8 @@
   gap: 6px;
   padding: 3px 10px;
   border-radius: 9px 4px 9px 4px;
+  max-width: 100%;
   font: 700 15px/1.4 var(--sb-font-text);
-  white-space: nowrap;
 }
 .sb-app .sb-tag.is-sand { background: var(--sb-sunk); color: var(--sb-ink); }
 .sb-app .sb-tag.is-mint { background: var(--sb-mint-soft); color: #12533f; }
@@ -380,13 +415,14 @@
 /* ---------- Lesson lists (LessonList.jsx) ---------- */
 .sb-app .sb-acc { padding: 0; overflow: hidden; }
 .sb-app .sb-acc h2 { font: inherit; letter-spacing: normal; }
-.sb-app .sb-acc h2 > button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; text-align: left; transition: background-color 180ms; }
-.sb-app .sb-acc-end { display: inline-flex; flex: none; align-items: center; gap: 4px; font-weight: 700; }
+.sb-app .sb-acc h2 > button { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; width: 100%; padding: 16px; text-align: left; transition: background-color 180ms; }
+.sb-app .sb-acc-end { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-weight: 700; }
 .sb-app .sb-acc-end.has-label { color: var(--sb-blue); }
 .sb-app .sb-acc [aria-expanded='true'] .sb-acc-end .sb-icon { rotate: 180deg; }
 
 .sb-app .sb-lesson {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   width: 100%;
@@ -395,14 +431,13 @@
   text-align: left;
   transition: background-color 180ms;
 }
-.sb-app .sb-lesson-body { display: flex; flex: 1 1 0; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-width: 0; }
+.sb-app .sb-lesson-body { display: flex; flex: 1 0 auto; width: min-content; max-width: 100%; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
 .sb-app .sb-lesson-body > .sb-mastery { flex: 1 1 100%; }
-/* Never narrower than its longest word: if that does not fit beside the action,
-   the action moves to its own line instead of cutting the word. */
-.sb-app .sb-lesson-text { display: grid; flex: 1 1 0; justify-items: start; gap: 2px; min-width: min-content; }
+.sb-app .sb-lesson-text { display: grid; flex: 1 0 auto; width: min-content; max-width: 100%; grid-template-columns: 100%; justify-items: start; gap: 2px; }
 .sb-app .sb-lesson-text > strong { font: 700 18px/1.25 var(--sb-font-display); }
 .sb-app .sb-lesson-text > small { color: var(--sb-muted); font-size: 15px; line-height: 1.4; }
-.sb-app .sb-lesson-end { display: inline-flex; flex: none; align-items: center; gap: 4px; margin-left: auto; color: var(--sb-blue); font-weight: 700; }
+.sb-app .sb-lesson .sb-tile { color: #3c588b; }
+.sb-app .sb-lesson .sb-tile .sb-icon-accent { stroke: var(--sb-cheek-deep); }
 
 @media (max-width: 379px) {
   .sb-app .sb-lesson { gap: 10px; padding-inline: 12px; }
@@ -419,11 +454,13 @@
 }
 
 /* ---------- Top bar ---------- */
-.sb-app .sb-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; padding: 16px 20px 8px; }
+/* Above the heading, whose font box is taller than its line and would cover the button's edge. */
+.sb-app .sb-top { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; padding: 16px 20px 8px; }
 .sb-app .sb-top-end { display: flex; align-items: center; gap: 12px; }
+.sb-app .sb-top > :is(.sb-top-end, .sb-net) { margin-left: auto; }
 .sb-app .sb-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--sb-ink); font: 800 25px/1 var(--sb-font-display); }
 .sb-app .sb-brand img { width: 40px; height: auto; }
-.sb-app .sb-net { display: inline-flex; align-items: center; gap: 7px; color: var(--sb-muted); font: 700 15px/1.4 var(--sb-font-text); white-space: nowrap; }
+.sb-app .sb-net { display: inline-flex; align-items: center; gap: 7px; color: var(--sb-muted); font: 700 15px/1.4 var(--sb-font-text); }
 .sb-app .sb-net i { width: 9px; height: 9px; border-radius: 50%; background: #1f8a66; }
 .sb-app .sb-net.is-off i { width: 11px; height: 11px; border: 2.5px solid var(--sb-cheek-deep); background: transparent; }
 .sb-app .sb-on-dark .sb-net { color: #fff; }
@@ -459,7 +496,7 @@
 
 /* ---------- Messages ---------- */
 .sb-app .sb-message { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: var(--sb-r-m); color: var(--sb-ink); font: 400 17px/1.5 var(--sb-font-text); }
-.sb-app .sb-message-body { display: grid; flex: 1 1 0; min-width: 0; justify-items: start; }
+.sb-app .sb-message-body { display: grid; flex: 1 1 0; grid-template-columns: minmax(0, 1fr); min-width: 0; justify-items: start; }
 .sb-app .sb-message-body .sb-btn { margin-top: 12px; }
 .sb-app .sb-message.is-tip { background: var(--sb-star-soft); }
 .sb-app .sb-message.is-info { background: var(--sb-blue-soft); }
@@ -478,6 +515,9 @@
 .sb-app .sb-empty.is-compact { gap: 8px; padding: 32px 20px; }
 .sb-app .sb-empty.is-compact .sb-state-title { font-size: 19px; }
 .sb-app .sb-loading .sb-state-title { font-size: 32px; line-height: 1.15; }
+/* Waits a moment before it shows, so a quick load does not flash. */
+.sb-app .sb-loading.is-lessons { border: 1px solid var(--sb-line); border-radius: var(--sb-r-l); background: var(--sb-surface); animation: sb-cover-in 150ms 250ms ease-out both; }
+.sb-app .sb-loading.is-lessons .sb-state-title { font-size: 23px; }
 .sb-app .sb-state-text { max-width: 300px; color: var(--sb-muted); font: 400 18px/1.5 var(--sb-font-text); }
 
 /* ---------- Sheet and dialog ---------- */
@@ -496,6 +536,8 @@
   color: var(--sb-ink);
   font: 400 17px/1.5 var(--sb-font-text);
 }
+/* A panel taller than the screen scrolls; its parts keep their height. */
+.sb-app .sb-sheet > * { flex: none; }
 .sb-app .sb-sheet.is-sheet { max-height: 92%; padding: 0 20px max(28px, env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--sb-ground); }
 .sb-app .sb-sheet.is-dialog { padding: 26px 24px; border-radius: 28px; background: var(--sb-surface); }
 .sb-app .sb-sheet-head { display: flex; align-items: center; gap: 12px; }
@@ -509,13 +551,12 @@
 
 /* ---------- Bottom navigation (ui/BottomNav.jsx) ---------- */
 .sb-app .sb-nav {
-  position: fixed;
+  position: relative;
   z-index: 50;
-  inset: auto 0 0;
   display: flex;
+  flex: none;
+  flex-wrap: wrap;
   gap: 2px;
-  max-width: 440px;
-  margin: 0 auto;
   padding: 8px 6px max(12px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--sb-line);
   background: var(--sb-surface);
@@ -526,14 +567,14 @@
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  min-width: 0;
+  min-width: min-content;
   min-height: 60px;
   padding: 4px 0;
   border-radius: 14px;
   color: var(--sb-muted);
   font: 700 15px/1.4 var(--sb-font-text);
 }
-.sb-app .sb-nav-icon { display: grid; place-items: center; width: 58px; height: 34px; border-radius: 17px 6px 17px 6px; transition: background-color 180ms; }
+.sb-app .sb-nav-icon { display: grid; place-items: center; width: 58px; height: 34px; border-radius: 17px 6px 17px 6px; transition: background-color 150ms; }
 .sb-app .sb-nav-item[aria-current] { color: var(--sb-blue-deep); }
 .sb-app .sb-nav-item[aria-current] .sb-nav-icon { background: var(--sb-blue); color: #fff; }
 .sb-app .sb-nav-item:active:not([aria-current]) .sb-nav-icon { background: var(--sb-sunk); }
@@ -555,11 +596,13 @@
   z-index: 200;
   inset: 0;
   display: grid;
-  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: safe center;
   justify-items: center;
   gap: 18px;
   padding: 24px;
-  overflow: hidden;
+  overflow: hidden auto;
+  overflow-wrap: break-word;
   background: var(--sb-star-soft);
   color: var(--sb-ink);
   font: 400 20px/1.5 var(--sb-font-text);
@@ -571,7 +614,7 @@
 .sb-app.sb-cover.is-cheek { background: var(--sb-cheek-soft); }
 .sb-app.sb-cover.is-leaving { animation: sb-cover-out var(--sb-cover-exit) ease-in both; }
 .sb-app .sb-cover-gabo { margin: -7px 0; animation: sb-cover-pop 420ms var(--sb-ease) both; }
-.sb-app .sb-cover-text { display: grid; gap: 4px; }
+.sb-app .sb-cover-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; width: 100%; }
 .sb-app .sb-cover-text h2 { color: var(--sb-ink); font: 700 46px/1.15 var(--sb-font-display); letter-spacing: -0.01em; text-wrap: balance; }
 .sb-app .sb-cover-text p:first-child { font-size: 18px; }
 .sb-app .sb-cover-bar { width: min(220px, 100%); height: 10px; overflow: hidden; border-radius: 6px; background: rgb(255 255 255 / 65%); }
@@ -580,14 +623,16 @@
 .sb-app.sb-cover.is-calm .sb-cover-gabo { animation-name: sb-cover-in; }
 
 /* ---------- Connection message (ui/OfflineBanner.jsx) ---------- */
-/* Lies over the top bar for a few seconds, and is at least as tall, so nothing on
-   the page jumps under a finger. Taps go through it. Over the 3D class it keeps its own look (modes.css). */
+/* A strip above the page for a few seconds. The page below gets shorter, so the notice
+   never covers the greeting or a button. Over the 3D class it keeps its own look (modes.css). */
+.sb-app:has(> .sb-offline) { display: flex; flex-direction: column; }
+.sb-app:has(> .sb-offline) > .sb-page { flex: 1 1 0; height: auto; min-height: 0; }
 @keyframes sb-offline-in { from { translate: 0 -100%; } }
 .sb-app.sb-offline {
-  position: fixed;
-  z-index: 150; /* under the mode switch */
-  inset: 0 0 auto;
+  position: relative;
+  z-index: 1;
   display: flex;
+  flex: none;
   align-items: flex-start;
   gap: 12px;
   height: auto;
@@ -598,7 +643,7 @@
   color: var(--sb-ink);
   font: 400 17px/1.5 var(--sb-font-text);
   animation: sb-offline-in 320ms var(--sb-ease) both;
-  pointer-events: none;
+  overflow-wrap: break-word;
 }
 .sb-app.sb-offline.is-back { align-items: center; background: var(--sb-mint-soft); }
 .sb-app .sb-offline-dot { flex: none; width: 12px; height: 12px; margin-top: 8px; border: 2.5px solid var(--sb-cheek-deep); border-radius: 50%; }
@@ -642,3 +687,18 @@
   .sb-app .sb-parts button::before,
   .sb-app .sb-choice > i { transition: none; }
 }
+
+/* ---------- Review of missed questions ---------- */
+.sb-app .sb-review { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.sb-app .sb-review h2 { font-weight: 700; line-height: 1.2; font-size: 20px; }
+.sb-app .sb-review h2 + p { color: var(--sb-muted); font-size: 16px; line-height: 1.3; }
+.sb-app .sb-missed { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; border-radius: 28px 9px 28px 9px; }
+.sb-app .sb-missed-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.sb-app .sb-missed h3 { font-size: 20px; font-weight: 700; line-height: 1.3; overflow-wrap: break-word; text-wrap: pretty; }
+.sb-app .sb-missed dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5em), 1fr)); gap: 8px; }
+.sb-app .sb-missed dl > div { background: var(--sb-mint-soft); padding: 10px 14px; border-radius: 20px 7px 20px 7px; }
+.sb-app .sb-missed dl > .is-wrong { background: var(--sb-danger-soft); }
+.sb-app .sb-missed dt { font-size: 15px; }
+.sb-app .sb-missed dd { font-weight: 700; overflow-wrap: anywhere; }
+.sb-app .sb-review > div:first-child { position: relative; margin: 6px 0 2px 84px; padding: 10px 14px; border: 1px solid var(--sb-line); border-radius: 18px 18px 18px 6px; background: var(--sb-surface); }
+.sb-app .sb-review > div:first-child::before { position: absolute; bottom: -6px; left: -86px; width: 76px; height: 76px; background: url('../../assets/gabo/gabo-star-pose.webp') center / contain no-repeat; content: ""; pointer-events: none; }

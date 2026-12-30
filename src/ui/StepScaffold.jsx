@@ -3,7 +3,7 @@ import { checkAnswer } from '../lib/check.js'
 import { localize } from '../lib/i18n.js'
 import { vibrateCorrect, vibrateWrong } from '../lib/feedback.js'
 import { sfx } from '../lib/sound.js'
-import { SbButton, SbCard, SbIcon, SbTag } from './sb/index.js'
+import { SbButton, SbCard, SbIcon, SbTag, answerKeyboard } from './sb/index.js'
 
 // calm (Kalma): no sound effect or shake on a wrong step. size 'large' (Hakbang):
 // the bigger step card. Styled in ui/sb/components.css; the games use it too.
@@ -60,14 +60,14 @@ export default function StepScaffold({ item, lang, tt, onComplete, calm = false,
           value={input}
           onChange={(event) => { setInput(event.target.value); setWrong(false) }}
           onKeyDown={(event) => event.key === 'Enter' && submit()}
-          inputMode="decimal"
-          pattern="[0-9.]*"
+          autoComplete="off"
+          {...answerKeyboard(item.step_answers?.[step])}
           type="text"
           aria-invalid={wrong || undefined}
           aria-describedby={wrong ? `${inputId}-error` : undefined}
           className={`sb-input ${wrong ? 'is-bad' : ''}`}
         />
-        <SbButton onClick={submit} disabled={!input.trim()}>{tt('class.answer')}</SbButton>
+        <SbButton full onClick={submit} disabled={!input.trim()}>{tt('common.submitAnswer')}</SbButton>
       </div>
       {wrong && <p id={`${inputId}-error`} className="sb-field-error" role="alert"><SbIcon name="repeat" size={22} />{tt('classroom.tryAgain')}</p>}
     </SbCard>

@@ -12,8 +12,8 @@ import { feedbackFor, vibrateCorrect, vibrateWrong } from '../lib/feedback.js'
 import { recordAttempt } from '../lib/history.js'
 import { topicTitleLocalized } from '../lib/topics.js'
 import {
-  masteryStage, resultTint, SbBubble, SbButton, SbCard, SbChoice, SbGaboButton, SbIcon, SbIconButton, SbMasteryMeter, SbMessage, SbNetStatus,
-  SbPlant, SbSheet, SbTag, SbTextField, SbVerdict, useKeyboardSpace,
+  masteryStage, resultTint, SbBubble, SbButton, SbCard, SbChoices, SbGaboButton, SbIcon, SbIconButton, SbMasteryMeter, SbMessage, SbMissedReview, SbNetStatus,
+  SbPlant, SbSheet, SbTag, SbTextField, SbVerdict, answerKeyboard, useAnswer, useKeyboardSpace,
 } from '../ui/sb/index.js'
 import StepScaffold from '../ui/StepScaffold.jsx'
 import { ChoiceVisual, QuestionVisual } from '../ui/LearningVisual.jsx'
@@ -21,6 +21,8 @@ import { visualKeyForCompetency } from '../lib/visual-assets.js'
 import { lessonTeaching } from '../lib/lesson-teaching.js'
 import { sfx } from '../lib/sound.js'
 import { stripMarkdown } from '../lib/strip-markdown.js'
+import { missedAnswers, realExplanation } from './missed-answers.js'
+import { parseStatementQuestion } from './statement-question.js'
 import './Classroom.css'
 import ThinkingIndicator from '../ui/ThinkingIndicator.jsx'
 import { modeUi } from '../lib/mode-ui.js'
@@ -48,14 +50,6 @@ const TABS = [
 
 const plain = stripMarkdown
 
-function uniqueIncorrectAnswers(answers = []) {
-  const byQuestion = new Map()
-  answers.forEach((answer) => {
-    byQuestion.set(answer.q, answer)
-  })
-  return [...byQuestion.values()].filter((answer) => !answer.correct)
-}
-
 export default function Classroom({ competency, questions, questionSource = 'bundled', score, answered = false, online, lang = 'taglish', mode, onLang, onAnswered, onExit }) {
   const c = useMemo(() => ({ ...competency, items: questions?.length ? questions : competency.items }), [competency, questions])
   const teaching = useMemo(() => lessonTeaching(c), [c])
@@ -67,8 +61,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
   const [teacherOpen, setTeacherOpen] = useState(false)
 
   const [idx, setIdx] = useState(0)
-  const [input, setInput] = useState('')
-  const [result, setResult] = useState(null) // null | true | false
+  const { input, result, ...answer } = useAnswer() // result: null | true | false
   const [done, setDone] = useState(false)
   const [correctCount, setCorrectCount] = useState(0)
   const [answers, setAnswers] = useState([]) // session log for the summary
@@ -80,6 +73,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
   const [showCorrectOverlay, setShowCorrectOverlay] = useState(false)
   const [stepsDone, setStepsDone] = useState(!(c.items[0]?.steps?.length > 0))
   const inputRef = useRef(null)
+  const choicesRef = useRef(null)
   const actionRef = useRef(null)
   const panelRef = useRef(null)
   const pageRef = useRef(null)
@@ -98,11 +92,13 @@ export default function Classroom({ competency, questions, questionSource = 'bun
   const [listening, setListening] = useState(false)
   const [transcribing, setTranscribing] = useState(false)
   const [micError, setMicError] = useState(false)
+  const [needQuestion, setNeedQuestion] = useState(false) // Ask was tapped with an empty box
+  const questionRef = useRef(null)
   const recRef = useRef(null)
 
   const item = c.items[idx]
   const itemOptions = choiceOptions(item)
-  const completionIncorrectAnswers = useMemo(() => uniqueIncorrectAnswers(answers), [answers])
+  const completionIncorrectAnswers = useMemo(() => missedAnswers(answers), [answers])
   const completionCorrectCount = Math.max(0, c.items.length - completionIncorrectAnswers.length)
 
   useEffect(() => {
@@ -220,9 +216,9 @@ export default function Classroom({ competency, questions, questionSource = 'bun
     }
     setNudge(null)
     const locItem = { ...item, q: localize(item.q, lang), solution: localize(item.solution, lang) }
-    const ok = checkAnswer(item, input)
+    const ok = answer.submit((value) => checkAnswer(item, value))
+    if (ok === null) return // a double tap counts once
     const f = feedbackFor(locItem, ok, lang, idx)
-    setResult(ok)
     setFb(f)
     if (ui.sfx) sfx(ok ? 'correct' : 'wrong')
     if (ok) vibrateCorrect()
@@ -237,7 +233,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
       window.setTimeout(() => actionRef.current?.focus(), 0)
     }, Math.max(2000, ok ? 1500 : 500))
     if (ok) setCorrectCount((n) => n + 1)
-    const entry = { q: locItem.q, your: input.trim(), answer: item.answer, correct: ok, solution: locItem.solution }
+    const entry = { n: idx + 1, q: locItem.q, your: input.trim(), answer: item.answer, correct: ok, solution: locItem.solution }
     setAnswers((a) => [...a, entry])
     recordAttempt({ ref: item.ref ?? c.ref, q: locItem.q, your: input.trim(), answer: item.answer, correct: ok, feedback: ok ? f.headline : f.body, source: item.source ?? questionSource })
     onAnswered(c.ref, ok)
@@ -249,26 +245,26 @@ export default function Classroom({ competency, questions, questionSource = 'bun
       return
     }
     setIdx((i) => i + 1)
-    setInput('')
-    setResult(null)
+    answer.clear()
     setFb(null)
     setNudge(null)
     setFeedbackReady(false)
   }
 
   function tryAgain() {
-    setInput('')
-    setResult(null)
+    answer.clear()
     setFb(null)
     setNudge(null)
     setFeedbackReady(false)
-    window.setTimeout(() => inputRef.current?.focus(), 0)
+    window.setTimeout(() => {
+      if (inputRef.current) inputRef.current.focus()
+      else choicesRef.current?.querySelector('[role="radio"]')?.focus({ preventScroll: true })
+    }, 0)
   }
 
   function restart() {
     setIdx(0)
-    setInput('')
-    setResult(null)
+    answer.clear()
     setFb(null)
     setNudge(null)
     setDone(false)
@@ -289,7 +285,13 @@ export default function Classroom({ competency, questions, questionSource = 'bun
 
   async function askGabay(q) {
     const text = (q ?? question).trim()
-    if (!text || thinking) return
+    if (thinking) return
+    setMicError(false)
+    setNeedQuestion(!text)
+    if (!text) {
+      questionRef.current?.focus()
+      return
+    }
     setThinking(true)
     setReply(null)
     stopSpeaking()
@@ -342,6 +344,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
     }
 
     setMicError(false)
+    setNeedQuestion(false)
     // Browser speech recognition first, started inside the tap: iOS refuses one
     // started after an await. Gemini used to go first, but no deployment has a
     // working /api/transcribe (the hub has no such route, Vercel no credentials),
@@ -495,7 +498,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
                     className="sb-class-q"
                   />
                 ) : (
-                  <p className="sb-class-q">{localize(item.q, lang)}</p>
+                  <ClassQuestion text={localize(item.q, lang)} lang={lang} tt={tt} />
                 )}
                 <QuestionVisual question={localize(item.q, lang)} dark />
 
@@ -522,26 +525,9 @@ export default function Classroom({ competency, questions, questionSource = 'bun
             itemOptions ? (
               <section className="sb-class-answer" aria-label={tt('class.pickAnswer')}>
                 <p>{tt('class.pickAnswer')}</p>
-                <div role="radiogroup" aria-label={tt('class.pickAnswer')}>
-                  {itemOptions.map((opt) => (
-                    <SbChoice
-                      key={opt}
-                      checked={input === opt}
-                      result={result}
-                      disabled={result !== null}
-                      onClick={() => {
-                        if (result === null) {
-                          setInput(opt)
-                          setNudge(null)
-                        }
-                      }}
-                    >
-                      <ChoiceVisual value={opt} />
-                      <span>{localizeChoice(opt, lang)}</span>
-                    </SbChoice>
-                  ))}
-                </div>
-                {nudge && <p className="sb-field-error" role="alert"><SbIcon name="info" size={22} />{tt('common.' + nudge)}</p>}
+                <SbChoices ref={choicesRef} options={itemOptions} value={input} result={result} onChoose={answer.choose} aria-label={tt('class.pickAnswer')}>
+                  {(option) => <><ChoiceVisual value={option} /><span>{localizeChoice(option, lang)}</span></>}
+                </SbChoices>
               </section>
             ) : (
               <SbTextField
@@ -552,14 +538,14 @@ export default function Classroom({ competency, questions, questionSource = 'bun
                 wrong={result === false}
                 value={input}
                 onChange={(e) => {
-                  setInput(e.target.value)
+                  answer.choose(e.target.value)
                   if (nudge) setNudge(null)
                 }}
-                onKeyDown={(e) => e.key === 'Enter' && (result === null ? submit() : next())}
+                onKeyDown={(e) => e.key === 'Enter' && submit()}
                 disabled={result !== null}
                 placeholder={tt('common.answerPlaceholder')}
-                inputMode="decimal"
-                pattern="[0-9.]*"
+                autoComplete="off"
+                {...answerKeyboard(item.answer)}
               />
             )
           )}
@@ -596,7 +582,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
         {tab === 'practice' && !done && (itemOptions || stepsDone) && (
           <footer className="sb-class-bar">
             {result === null ? (
-              <SbButton onClick={submit} disabled={!input.trim()}>{tt('class.answer')}</SbButton>
+              <SbButton onClick={submit} disabled={!input.trim()}>{tt('common.submitAnswer')}</SbButton>
             ) : !feedbackReady ? (
               <p className="sb-class-wait">{tt('classroom.readSolution')}</p>
             ) : result ? (
@@ -649,13 +635,20 @@ export default function Classroom({ competency, questions, questionSource = 'bun
             <div ref={askRef} className="sb-ask-form">
               <div className="sb-ask-row">
                 <input
+                  ref={questionRef}
                   type="text"
                   value={question}
-                  onChange={(event) => setQuestion(event.target.value)}
+                  onChange={(event) => {
+                    setQuestion(event.target.value)
+                    setMicError(false)
+                    setNeedQuestion(false)
+                  }}
                   onKeyDown={(event) => event.key === 'Enter' && askGabay()}
                   placeholder={tt('class.askPlaceholder')}
                   aria-label={tt('class.askPlaceholder')}
-                  className="sb-input"
+                  aria-invalid={needQuestion || undefined}
+                  aria-describedby={needQuestion ? 'ask-need-question' : undefined}
+                  className={`sb-input ${needQuestion ? 'is-bad' : ''}`}
                 />
                 {(isRecognitionSupported() || isMediaRecorderSupported()) && (
                   <SbIconButton
@@ -668,6 +661,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
                   />
                 )}
               </div>
+              {needQuestion && <p id="ask-need-question" className="sb-field-error" role="alert"><SbIcon name="info" size={22} />{tt('class.needQuestion')}</p>}
               {listening && <div className="sb-ask-listen"><MicMeter active={listening} label={tt('class.micListening')} /></div>}
               {transcribing && <p role="status">{tt('class.listening')}</p>}
               {micError && !listening && <SbMessage tone="error">{tt('class.micError')}</SbMessage>}
@@ -700,6 +694,20 @@ export default function Classroom({ competency, questions, questionSource = 'bun
   )
 }
 
+// A True or False question reads as three parts: what to check, the problem, and the
+// answer to judge. Every word stays as written.
+function ClassQuestion({ text, lang, tt }) {
+  const statement = parseStatementQuestion(text)
+  if (!statement) return <p className="sb-class-q">{text}</p>
+  return (
+    <>
+      <p className="sb-class-q">{lang === 'en' ? text.slice(0, text.indexOf('?') + 1) : tt('games.statementCheck')}</p>
+      <p className="sb-class-problem">{statement.question}</p>
+      <p className="sb-class-proposed"><b>{tt('games.proposedAnswer')}:</b><span>{statement.answer}</span></p>
+    </>
+  )
+}
+
 // Shared lesson-completion summary. Uses the existing session answer log so every
 // lesson and question count renders the same results layout.
 function Summary({ incorrectAnswers, correctCount, total, lang = 'taglish' }) {
@@ -719,17 +727,19 @@ function Summary({ incorrectAnswers, correctCount, total, lang = 'taglish' }) {
         </div>
       </SbCard>
 
-      {incorrectAnswers.length > 0 && <h3 className="sb-class-review">{tt('class.reviewMissed')}</h3>}
-      {incorrectAnswers.map((answer, answerIndex) => (
-        <SbCard as="article" key={answerIndex} className="sb-class-missed">
-          <h4>{answer.q}</h4>
-          <dl>
-            <div className="is-wrong"><dt>{tt('common.yourAnswer')}</dt><dd>{answer.your ? localizeChoice(answer.your, lang) : '\u2014'}</dd></div>
-            <div><dt>{tt('common.correctAnswer')}</dt><dd>{localizeChoice(answer.answer, lang)}</dd></div>
-          </dl>
-          {answer.solution && <p><strong>{tt('common.explanation')}:</strong> <RichText>{answer.solution}</RichText></p>}
-        </SbCard>
-      ))}
+      <SbMissedReview
+        id="class-review-title"
+        title={tt('class.reviewMissed')}
+        subtitle={tt('class.reviewSubtitle')}
+        items={incorrectAnswers.map((entry) => ({
+          ...entry,
+          key: entry.n,
+          tag: `${tt('common.question')} ${entry.n}`,
+          solution: realExplanation(entry.solution, entry.answer),
+        }))}
+        lang={lang}
+        tt={tt}
+      />
     </>
   )
 }
