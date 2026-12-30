@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Mascot } from './Mascot.jsx'
-import { MODE_TILE } from './sb/index.js'
+import { MODE_TILE, SbBuddy } from './sb/index.js'
 import { MODES } from '../lib/tutor-modes.js'
 import { MODE_TRANSITION, modeTransitionTimes } from '../lib/mode-ui.js'
 
@@ -46,7 +45,7 @@ export default function ModeTransition({ to, tt, lang, onApply, onDone }) {
       role="status"
       aria-live="polite"
     >
-      <Mascot size={214} alt="" pose={mode.id} className="sb-cover-gabo" />
+      <SbBuddy size={214} mode={mode.id} className="sb-cover-gabo" />
       <div className="sb-cover-text">
         <p>{tt('mode.switching')}</p>
         <h2>{mode.label[lang]}</h2>

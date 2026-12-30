@@ -7,6 +7,9 @@
 //                       character, so requests arriving through the tunnel must carry an allowed
 //                       Origin header and share an hourly cap (EDGE_TTS_MAX_PER_HOUR, default 300).
 // - GET  /api/ping   -> connectivity probe, with CORS for the deployed PWA
+// - POST /api/classroom/* -> class accounts and shared progress (api/classroom.js), kept in
+//                       ~/.sibol/classroom.db on this computer (SIBOL_DATA_DIR to change).
+//                       Never through the tunnel. Teacher tools: scripts/class-admin.mjs
 // - GET  /*          -> the built app from dist/, but ONLY for local hosts
 //                       (localhost / 127.0.0.1), so the Mac itself can use the
 //                       model with no internet (or for every host when EDGE_SERVE_APP=1). Requests that arrive through the
@@ -34,6 +37,7 @@ const MAX_BODY_BYTES = 64_000
 const { default: tutorHandler } = await import('../api/tutor.js')
 const { default: pingHandler } = await import('../api/ping.js')
 const { default: ttsHandler, ttsProvider } = await import('../api/tts.js')
+const { default: classroomHandler, openClassroom } = await import('../api/classroom.js')
 const { cors } = await import('../api/_shared.js')
 
 const MIME = {
@@ -150,6 +154,11 @@ const server = http.createServer(async (req, res) => {
       return await ttsHandler(req, res)
     }
 
+    if (pathname.startsWith('/api/classroom/')) {
+      if (req.method === 'POST') req.body = await readBody(req)
+      return await classroomHandler(req, res)
+    }
+
     if (pathname === '/api/ping') {
       // api/ping.js sets no CORS headers; the deployed PWA probes this cross-origin.
       cors(req, res)
@@ -179,7 +188,19 @@ server.listen(PORT, HOST, () => {
   console.log(`LM Studio expected at ${process.env.EDGE_LLM_URL || 'http://127.0.0.1:1234'}`)
   console.log(`Allowed cross-origin PWA: ${process.env.QUESTION_CORS_ORIGINS || '(none; same-origin only)'}`)
   checkVoice()
+  checkClassroom()
 })
+
+// The key goes to a real window only: the launcher sends this output to a log file.
+async function checkClassroom() {
+  try {
+    const { key, created } = await openClassroom()
+    if (created && process.stdout.isTTY) console.log(`Teacher key: ${key}  (a teacher types it once, to make an account)`)
+    else console.log('Classroom: ready. For the teacher key: node scripts/class-admin.mjs teacher-key')
+  } catch (error) {
+    console.warn(`!!! Classroom accounts are off (they need Node 22.13 or newer): ${error?.message}`)
+  }
+}
 
 // A hub started without the ElevenLabs settings silently left every phone on the
 // built-in voice, so say it loudly at startup and report the remaining quota.

@@ -29,7 +29,7 @@
 
 /* ---------- Picker ---------- */
 .sb-app .sb-game-picker { gap: 16px; margin-top: -28px; padding-top: 0; }
-.sb-app .sb-game-pick { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; padding: 16px; border-radius: 28px 9px 28px 9px; background: var(--game); color: var(--sb-ink); font: 400 17px/1.4 var(--sb-font-text); text-align: left; transition: border-radius 250ms var(--sb-ease), transform 120ms; }
+.sb-app .sb-game-pick { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; padding: 16px; border-radius: 28px 9px 28px 9px; background: var(--game); color: var(--sb-ink); font: 400 17px/1.4 var(--sb-font-text); text-align: left; transition: border-radius 250ms var(--sb-ease); }
 /* The game pictures have a clear border of 1/16 on every side. The negative margins
    here and below take it out, so the drawing itself fills its place. */
 .sb-app .sb-game-pick > img { width: 96px; max-width: none; height: 96px; margin: -6px; }
@@ -39,7 +39,7 @@
 .sb-app .sb-game-tags .sb-tag { overflow-wrap: anywhere; }
 .sb-app .sb-game-pick .sb-tag { padding-inline: 8px; }
 .sb-app .sb-game-pick:focus-visible { outline: 3px solid var(--sb-focus); outline-offset: 3px; }
-.sb-app .sb-game-pick:active { transform: scale(0.99); }
+.sb-app .sb-game-pick:active { background: color-mix(in srgb, var(--game) 92%, var(--sb-ink)); }
 @media (max-width: 379px) {
   .sb-app .sb-game-pick { grid-template-columns: 70px minmax(0, 1fr); }
 }

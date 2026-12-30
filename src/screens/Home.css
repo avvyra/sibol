@@ -22,9 +22,9 @@
 /* Gabo and his bubble are one button. The bubble always has room for two lines, so
    a shorter or longer message never moves the page. */
 .sb-app .sb-say { width: 100%; text-align: left; }
-.sb-app .sb-say .sb-bubble { display: grid; align-content: center; min-height: 44px; padding: 8px 14px; font: 500 17px/1.25 var(--sb-font-display); text-wrap: balance; transition: transform 120ms; }
+.sb-app .sb-say .sb-bubble { display: grid; align-content: center; min-height: 44px; padding: 8px 14px; font: 500 17px/1.25 var(--sb-font-display); text-wrap: balance; }
 .sb-app .sb-say .sb-scene { position: absolute; right: -12px; bottom: 0; width: 126px; height: 142px; }
-.sb-app .sb-say:active .sb-bubble { transform: scale(0.97); }
+.sb-app .sb-say:active .sb-bubble { background: var(--sb-blue-soft); }
 .sb-app .sb-say:focus-visible { outline: none; }
 .sb-app .sb-say:focus-visible .sb-bubble { outline: 3px solid var(--sb-focus); outline-offset: 2px; }
 
@@ -74,13 +74,13 @@
 .sb-app .sb-domain-art::before { right: calc(100% - 14px); border-radius: 6px 42px 6px 42px; rotate: 14deg; }
 .sb-app .sb-domain-art::after { left: calc(100% - 14px); border-radius: 42px 6px 42px 6px; rotate: -14deg; }
 /* Two of the pictures have a wide clear border; larger, all three drawings match. */
-.sb-app .sb-domain-art img { width: 102px; max-width: none; height: 102px; }
+.sb-app .sb-domain-art img { width: 102px; max-width: none; height: 102px; padding: 8%; object-fit: contain; }
 .sb-app .is-sun .sb-domain-art img { width: 88px; height: 88px; }
 
 .sb-app .sb-domain-lessons { border: 1px solid var(--domain); border-top: 0; border-radius: 0 0 32px 10px; background: var(--sb-surface); overflow: hidden; }
 .sb-app .sb-domain-lessons > :first-child { border-top: 0; }
 .sb-app .sb-domain h3 > button:focus-visible { outline: 3px solid var(--sb-focus); outline-offset: -4px; }
-.sb-app .sb-domain h3 > button:active .sb-btn { background: var(--sb-blue-soft); transform: translateY(2px) scale(0.985); }
+.sb-app .sb-domain h3 > button:active .sb-btn { background: var(--sb-blue-soft); }
 @media (hover: hover) {
   .sb-app .sb-domain h3 > button:hover .sb-btn { border-color: var(--sb-blue); border-radius: var(--sb-leaf-flip); }
 }

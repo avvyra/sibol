@@ -1,5 +1,4 @@
-import { Mascot } from './Mascot.jsx'
-import { SbCard, SbIcon } from './sb/index.js'
+import { SbBuddy, SbCard, SbIcon } from './sb/index.js'
 import { MODES, normalizeMode } from '../lib/tutor-modes.js'
 import './ModePreview.css'
 
@@ -29,7 +28,7 @@ export default function ModePreview({ mode, tt, lang }) {
           {(active === 'none' || active === 'kalma') && tt('modePreview.question')}
         </p>
       </div>
-      <Mascot size={78} alt="" pose={active} />
+      <SbBuddy size={78} mode={active} />
     </SbCard>
   )
 }

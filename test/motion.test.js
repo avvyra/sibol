@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { motionProfile, sectionDelay, springEasing, SPRING } from '../src/lib/motion.js'
+import { appMotion, motionProfile, sectionDelay, springEasing, SPRING } from '../src/lib/motion.js'
 
 test('reduced motion turns every animation off', () => {
   assert.equal(motionProfile('none', true).enabled, false)
@@ -47,4 +47,52 @@ test('section stagger is capped so long screens settle quickly', () => {
   assert.equal(sectionDelay(0, p), 70)
   assert.equal(sectionDelay(50, p), sectionDelay(p.section.max, p))
   assert.ok(sectionDelay(50, p) < 1000)
+})
+
+// ---- The student app: the motion table in design-accounts/README.md ----
+
+test('app: a page change fades and rises 6px in 180ms', () => {
+  for (const mode of ['none', 'pakinig', 'hakbang']) assert.deepEqual(appMotion(mode).page, { from: '0 6px', ms: 180 })
+})
+
+test('app: a button presses to 97% in 80ms and returns in 140ms without overshoot', () => {
+  for (const mode of ['none', 'pakinig', 'hakbang']) {
+    assert.deepEqual(appMotion(mode).press, { down: 0.97, downMs: 80, release: { ms: 140, easing: 'ease-out' } })
+  }
+})
+
+test('app: setup steps come from the right, or from the left for Back; sheets rise 16px', () => {
+  const p = appMotion('none')
+  assert.deepEqual(p.step, { from: '12px 0', back: '-12px 0', ms: 200 })
+  assert.deepEqual(p.sheet, { from: '0 16px', ms: 200 })
+  assert.deepEqual(p.content, { from: '0 0', ms: 150 })
+})
+
+test('app: Calm only fades, and its buttons do not move', () => {
+  const p = appMotion('kalma')
+  assert.equal(p.enabled, true)
+  assert.equal(p.press, null)
+  for (const part of [p.page, p.step, p.sheet, p.content]) assert.equal(part.from, '0 0')
+  assert.equal(p.step.back, '0 0')
+  assert.equal(p.page.ms, 180)
+})
+
+test('app: reduced motion turns everything off in every mode', () => {
+  for (const mode of ['none', 'kalma', 'pakinig', 'hakbang']) assert.deepEqual(appMotion(mode, true), { enabled: false })
+})
+
+test('the 3D class keeps its own springy profile', () => {
+  const spring = (omega, zeta) => {
+    const { ms, easing } = springEasing(omega, zeta)
+    return { ms, easing }
+  }
+  assert.deepEqual(motionProfile('none'), {
+    enabled: true,
+    bounce: true,
+    press: { down: 0.9, downMs: 90, release: spring(38, 0.3) },
+    screen: { rise: '0 16px', from: 0.97, ...spring(22, 0.55) },
+    section: { stagger: 50, max: 10, rise: '0 20px', from: 0.95, ...spring(22, 0.55) },
+    pop: { from: 0.88, rise: '0 10px', ...spring(26, 0.48) },
+    nav: spring(20, 0.62),
+  })
 })

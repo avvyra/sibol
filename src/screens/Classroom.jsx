@@ -13,7 +13,7 @@ import { recordAttempt } from '../lib/history.js'
 import { topicTitleLocalized } from '../lib/topics.js'
 import {
   masteryStage, resultTint, SbBubble, SbButton, SbCard, SbChoices, SbGaboButton, SbIcon, SbIconButton, SbMasteryMeter, SbMessage, SbMissedReview, SbNetStatus,
-  SbPlant, SbSheet, SbTag, SbTextField, SbVerdict, answerKeyboard, useAnswer, useKeyboardSpace,
+  SbBuddy, SbPlant, SbSheet, SbTag, SbTextField, SbThinking, SbVerdict, answerKeyboard, useAnswer, useKeyboardSpace,
 } from '../ui/sb/index.js'
 import StepScaffold from '../ui/StepScaffold.jsx'
 import { ChoiceVisual, QuestionVisual } from '../ui/LearningVisual.jsx'
@@ -24,7 +24,6 @@ import { stripMarkdown } from '../lib/strip-markdown.js'
 import { missedAnswers, realExplanation } from './missed-answers.js'
 import { parseStatementQuestion } from './statement-question.js'
 import './Classroom.css'
-import ThinkingIndicator from '../ui/ThinkingIndicator.jsx'
 import { modeUi } from '../lib/mode-ui.js'
 import ReadAloudText from '../ui/ReadAloudText.jsx'
 import {
@@ -69,6 +68,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
   const [paused, setPaused] = useState(false)
   const [nudge, setNudge] = useState(null) // 'needAnswer' | 'needNumber' | null — gentle input validation
   const [feedbackReady, setFeedbackReady] = useState(false)
+  const [stepWrong, setStepWrong] = useState(false) // the last try on a step card was wrong
   const [avatarState, setAvatarState] = useState('nova-idle')
   const [showCorrectOverlay, setShowCorrectOverlay] = useState(false)
   const [stepsDone, setStepsDone] = useState(!(c.items[0]?.steps?.length > 0))
@@ -381,6 +381,10 @@ export default function Classroom({ competency, questions, questionSource = 'bun
 
   const lessonTitle = topicTitleLocalized(c.ref, c.competency, lang)
   const lessonSupport = localize(c.competency, lang)
+  // Gabo beside the title: happy or thinking with the answer. He only moves on the results.
+  const showsResults = tab === 'practice' && done
+  const missed = showsResults ? completionIncorrectAnswers.length > 0 : result === false || stepWrong
+  const headerPose = tab !== 'practice' ? 'read' : missed ? 'idea' : showsResults || result ? 'celebrate' : 'read'
   const gaboButton = (
     <SbGaboButton
       className={avatarState}
@@ -411,6 +415,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
             <SbTag tone="sky">{tt(`domain.${c.domain}`)}</SbTag>
             <h1>{lessonTitle}</h1>
             {lessonSupport && lessonSupport !== lessonTitle && <p>{lessonSupport}</p>}
+            <SbBuddy pose={headerPose} still={!showsResults} size={108} />
           </div>
 
           <div className="sb-parts is-class" role="tablist" aria-label={tt('class.lessonSections')}>
@@ -551,7 +556,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
           )}
 
           {tab === 'practice' && !done && !stepsDone && !itemOptions && (
-            <StepScaffold item={item} lang={lang} tt={tt} calm={!ui.shake} size={ui.bigSteps ? 'large' : 'normal'} onComplete={() => setStepsDone(true)} />
+            <StepScaffold item={item} lang={lang} tt={tt} calm={!ui.shake} size={ui.bigSteps ? 'large' : 'normal'} onWrong={setStepWrong} onComplete={() => setStepsDone(true)} />
           )}
 
           {tab !== 'practice' && (
@@ -667,7 +672,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
               {micError && !listening && <SbMessage tone="error">{tt('class.micError')}</SbMessage>}
               {!online && <SbMessage tone="tip" icon="info">{tt('class.offlineNote')}</SbMessage>}
               <SbButton variant="sun" full onClick={() => askGabay()} disabled={thinking}>{tt('class.ask')}</SbButton>
-              {thinking && <ThinkingIndicator text={tt('class.thinking')} mode={mode} />}
+              {thinking && <SbThinking text={tt('class.thinking')} mode={mode} />}
               <div ref={replyRef} aria-live="polite">
                 {reply && (
                   <SbCard className="sb-ask-reply">

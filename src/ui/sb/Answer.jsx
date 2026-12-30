@@ -1,5 +1,5 @@
-import { Mascot } from '../Mascot.jsx'
 import { arrowTarget } from './answerState.js'
+import { SbBuddy } from './Buddy.jsx'
 import SbIcon from './Icons.jsx'
 
 // The answers to pick from. One Tab stop: arrow keys move between them and select, as
@@ -62,11 +62,11 @@ export function SbVerdict({ correct }) {
   return <span className={`sb-verdict ${correct ? 'is-good' : ''}`}><SbIcon name={correct ? 'check' : 'close'} size={22} /></span>
 }
 
-// Teacher Gabo's head-and-shoulders button. His pose follows the learning mode.
+// Teacher Gabo's round help button. It is on the question screens, so he never moves.
 export function SbGaboButton({ label, className = '', ...props }) {
   return (
     <button type="button" className={`sb-gabo-btn ${className}`} aria-label={label} title={label} {...props}>
-      <Mascot size={50} alt="" />
+      <SbBuddy pose="idle" still size={50} />
       <b aria-hidden="true">?</b>
     </button>
   )

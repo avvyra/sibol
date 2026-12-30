@@ -13,11 +13,13 @@ const GRADE_TONE = ['sun', 'cheek', 'mint']
 const MASTERY_STAGES = ['band.red', 'band.orange', 'band.green', 'progress.completed']
 
 // First-run setup. Design: design-reference/screens/Onboarding*.png
-export default function Onboarding({ lang = 'taglish', onDone }) {
+// account: { name, grade } of a student who joined a class. The class already gave both,
+// so only the learning mode is asked.
+export default function Onboarding({ lang = 'taglish', account = null, onDone }) {
   const tt = makeT(lang)
-  const [step, setStep] = useState(1)
-  const [grade, setGrade] = useState(null)
-  const [name, setName] = useState('')
+  const [step, setStep] = useState(account ? 3 : 1)
+  const [grade, setGrade] = useState(account?.grade ?? null)
+  const [name, setName] = useState(account?.name ?? '')
   const [mode, setMode] = useState(DEFAULT_MODE)
   const screenRef = useRef(null)
   const titleRef = useRef(null)
@@ -47,7 +49,7 @@ export default function Onboarding({ lang = 'taglish', onDone }) {
   return (
     <main ref={screenRef} className={`sb-page sb-setup is-${STEP_TONE[step]}`}>
       <div className="sb-setup-in">
-        <header className="sb-setup-top">
+        {!account && <header className="sb-setup-top">
           {step > 1 ? <SbBackButton label={tt('common.back')} onClick={() => setStep(step - 1)} /> : <span />}
           <div
             className="sb-setup-bars"
@@ -60,13 +62,13 @@ export default function Onboarding({ lang = 'taglish', onDone }) {
             {Array.from({ length: ONBOARDING_STEPS }, (_, i) => <i key={i} className={i < step ? 'is-done' : ''} />)}
           </div>
           <b aria-hidden="true">{step} / {ONBOARDING_STEPS}</b>
-        </header>
+        </header>}
 
         {step === 1 && (
           <div key="grade" className="sb-setup-body">
             <section className="sb-setup-stage">
               <SbBubble className="sb-setup-say"><h1 {...title}>{tt('onboarding.grade')}</h1></SbBubble>
-              <SbScene layout="study" scene="study" />
+              <SbScene layout="study" pose={grade ? 'celebrate' : 'point'} />
             </section>
             <div className="sb-setup-foot">
               <div className="sb-grades" role="radiogroup" aria-labelledby="setup-title">
@@ -87,7 +89,7 @@ export default function Onboarding({ lang = 'taglish', onDone }) {
           <div key="name" className="sb-setup-body is-name">
             <section className="sb-setup-stage">
               <SbBubble className="sb-setup-say"><h1><label htmlFor="setup-name">{tt('onboarding.name')}</label></h1></SbBubble>
-              <SbScene layout="listen" pose="pakinig" />
+              <SbScene layout="listen" pose="listen" />
             </section>
             <div className="sb-setup-foot">
               <div className="sb-name-card">
@@ -134,7 +136,7 @@ export default function Onboarding({ lang = 'taglish', onDone }) {
                 </label>
               ))}
             </div>
-            <SbButton full iconEnd="arrowRight" onClick={() => setStep(4)}>{tt('common.next')}</SbButton>
+            <SbButton full iconEnd="arrowRight" onClick={() => (account ? finish() : setStep(4))}>{tt('common.next')}</SbButton>
           </div>
         )}
 
@@ -157,7 +159,7 @@ export default function Onboarding({ lang = 'taglish', onDone }) {
                 <h1 {...title}>{tt('onboarding.masteryTitle')}</h1>
                 <p>{tt('onboarding.mastery')}</p>
               </div>
-              <SbScene layout="calm" pose="kalma" />
+              <SbScene layout="calm" pose="celebrate" />
               <SbCard as="ol" className="sb-stages" aria-label={tt('common.mastery')}>
                 {MASTERY_STAGES.map((key, stage) => (
                   <li key={key}><SbPlant stage={stage} size={38 + stage * 6} />{tt(key)}</li>

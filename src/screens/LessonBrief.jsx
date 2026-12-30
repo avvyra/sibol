@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import LessonIcon from '../ui/LessonIcon.jsx'
 import {
-  domainTone, masteryStage, SbButton, SbCard, SbIcon, SbIconButton, SbMasteryMeter, SbMessage, SbPlant, SbTile, SbTopBar,
+  domainTone, masteryStage, SbBuddy, SbButton, SbCard, SbIcon, SbIconButton, SbMasteryMeter, SbMessage, SbPlant, SbTile, SbTopBar,
 } from '../ui/sb/index.js'
 import { masteryColor } from '../lib/mastery.js'
 import { topicTitleLocalized, topicArea } from '../lib/topics.js'
 import { makeT, localize } from '../lib/i18n.js'
 import { lessonTeaching } from '../lib/lesson-teaching.js'
+import { TeacherNote } from './TeacherCard.jsx'
 import './LessonBrief.css'
 
 const TABS = ['brief.lessonOverview', 'brief.lessonSteps']
@@ -16,7 +17,8 @@ const TASKS = [
   { icon: 'hand', tone: 'sky', key: 'brief.task.askShort' },
 ]
 
-export default function LessonBrief({ competency: c, score = 0, answered = false, online = true, lang = 'taglish', read = false, startError = null, onEnter, onEnter3D, onBack, soundButton }) {
+// fromTeacher: { teacher, one } when the teacher assigned this lesson.
+export default function LessonBrief({ fromTeacher = null, competency: c, score = 0, answered = false, online = true, lang = 'taglish', read = false, startError = null, onEnter, onEnter3D, onBack, soundButton }) {
   const tt = makeT(lang), title = topicTitleLocalized(c.ref, c.competency, lang), teaching = lessonTeaching(c)
   // `furthest` is the last part opened; Done on the second part opens the classes.
   // `read`: back from the preparing screen, so both parts were read already.
@@ -67,11 +69,13 @@ export default function LessonBrief({ competency: c, score = 0, answered = false
             <p>{tt(`domain.${c.domain}`)}</p>
           </div>
           <LessonIcon refId={c.ref} title={title} competency={c.competency} domain={c.domain} size={longTitle ? 88 : 112} strokeWidth={1.9} />
+          <SbBuddy pose="geometry" size={124} />
         </div>
         {answered && <SbMasteryMeter score={score} label={tt('common.mastery')} />}
       </SbCard>
 
       <div className="sb-brief-main">
+        {fromTeacher && <TeacherNote tt={tt} lang={lang} {...fromTeacher} />}
         <SbCard as="section" className="sb-brief-lesson" aria-label={tt('brief.intro')}>
           <div className="sb-parts" role="tablist" ref={tabListRef} aria-label={tt('brief.intro')} onKeyDown={onTabKey}>
             {TABS.map((key, index) => (
@@ -134,7 +138,7 @@ export default function LessonBrief({ competency: c, score = 0, answered = false
             <SbButton variant="ghost" full className="lesson-brief-3d" icon={unlocked ? undefined : 'lock'} disabled={!unlocked} onClick={onEnter3D}>
               {tt('brief.enter3d')}
             </SbButton>
-            {!unlocked && <p>{tt('brief.readBoth')}</p>}
+            {!unlocked && <p><SbBuddy pose="point" size={68} />{tt('brief.readBoth')}</p>}
           </section>
         </div>
 

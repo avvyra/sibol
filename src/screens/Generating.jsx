@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react'
-import gaboStudy from '../assets/gabo/gabo-study.webp'
-import { SbButton, SbPlant } from '../ui/sb/index.js'
+import { SbBuddy, SbButton, SbPlant } from '../ui/sb/index.js'
 import { makeT } from '../lib/i18n.js'
 import './Generating.css'
 
 const SUB_KEYS = ['questions.generatingSub', 'questions.generatingSub2', 'questions.generatingSub3', 'questions.generatingSub4']
 const SUB_STEP_MS = 3200
 
-// `art` replaces the studying Gabo; the games show him playing. A slow question server
+// Teacher Gabo reads; the games pass `pose` to show him playing. A slow question server
 // can take over a minute, so onCancel lets the learner go back.
-export default function Generating({ lang = 'taglish', art = <img src={gaboStudy} alt="" />, className = '', onCancel }) {
+export default function Generating({ lang = 'taglish', pose = 'read', className = '', onCancel }) {
   const tt = makeT(lang)
   const [elapsedMs, setElapsedMs] = useState(0)
 
@@ -26,7 +25,7 @@ export default function Generating({ lang = 'taglish', art = <img src={gaboStudy
 
   return (
     <main className={`sb-page sb-generating ${className}`}>
-      {art}
+      <SbBuddy pose={pose} size={236} />
       <div role="status">
         <h1>{tt('questions.generating')}</h1>
         <p>{tt(subKey)}</p>

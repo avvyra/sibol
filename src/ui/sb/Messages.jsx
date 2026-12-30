@@ -1,5 +1,5 @@
-import gaboStar from '../../assets/gabo/gabo-star-pose.webp'
-import gaboStudy from '../../assets/gabo/gabo-study.webp'
+import { thinkingClass } from '../../lib/thinking.js'
+import { SbBuddy } from './Buddy.jsx'
 import { SbButton } from './Buttons.jsx'
 import SbIcon from './Icons.jsx'
 
@@ -29,7 +29,7 @@ export function SbMessage({ tone = 'info', icon, title, action, className = '', 
 export function SbLoading({ title, className = '', children }) {
   return (
     <div className={`sb-loading ${className}`} role="status" aria-live="polite">
-      <img src={gaboStudy} alt="" />
+      <SbBuddy pose="read" size={210} />
       <p className="sb-state-title">{title}</p>
       {children && <p className="sb-state-text">{children}</p>}
     </div>
@@ -52,11 +52,23 @@ export function SbLessonsState({ state, tt }) {
   )
 }
 
-// Nothing to show. With `icon` or `art` it is compact; otherwise Gabo appears.
+// Shown only while a tutor request is pending. The 3D class keeps its own
+// (ui/ThinkingIndicator.jsx); the dots and the timing are the same.
+export function SbThinking({ text, mode }) {
+  return (
+    <div role="status" aria-live="polite" className={`${thinkingClass(mode)} flex items-center gap-3`}>
+      <SbBuddy pose="idle" still size={36} className="gb-thinking-nova" />
+      <span>{text}</span>
+      <span className="gb-thinking-dots" aria-hidden="true"><i /><i /><i /></span>
+    </div>
+  )
+}
+
+// Nothing to show. With `icon` or `art` it is compact; otherwise a happy Gabo appears.
 export function SbEmpty({ title, icon, art, action, className = '', children }) {
   return (
     <div className={`sb-empty ${icon || art ? 'is-compact' : ''} ${className}`} role="status">
-      {art ?? (icon ? <span className="sb-empty-icon"><SbIcon name={icon} size={28} /></span> : <img src={gaboStar} alt="" />)}
+      {art ?? (icon ? <span className="sb-empty-icon"><SbIcon name={icon} size={28} /></span> : <SbBuddy pose="celebrate" size={170} />)}
       <p className="sb-state-title">{title}</p>
       {children && <p className="sb-state-text">{children}</p>}
       {action}

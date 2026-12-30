@@ -6,18 +6,23 @@ import LessonIcon from '../ui/LessonIcon.jsx'
 import { topicTitleLocalized } from '../lib/topics.js'
 import { makeT } from '../lib/i18n.js'
 import { isLessonCompleted, isLessonInProgress } from '../lib/progress.js'
+import iconChart from '../assets/art/icon-chart.webp'
+import iconGeometry from '../assets/art/icon-geometry.webp'
+import iconNumbers from '../assets/art/icon-numbers.webp'
+import TeacherCard from './TeacherCard.jsx'
 import './Home.css'
 
 const INITIAL_VISIBLE_LESSONS = 3
 const DOMAIN_ART = {
-  sky: '/ui-assets/measurement-geometry.png',
-  cheek: '/ui-assets/statistics-probability.png',
-  sun: '/ui-assets/number-algebra.png',
+  sky: iconGeometry,
+  cheek: iconChart,
+  sun: iconNumbers,
 }
 const CHEERS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `home.cheer.${n}`)
 
 // Design: design-current/screens/Lessons.png
-export default function Lessons({ competencies, mastery, next, studentName = '', grade = 6, online = true, lang = 'taglish', lessonsState = 'ready', onPick, soundButton }) {
+// fromTeacher: { teacher, list, onStart } when the teacher assigned something.
+export default function Lessons({ fromTeacher = null, competencies, mastery, next, studentName = '', grade = 6, online = true, lang = 'taglish', lessonsState = 'ready', onPick, soundButton }) {
   const tt = makeT(lang)
   const ready = lessonsState === 'ready'
   const [filter, setFilter] = useState('all')
@@ -127,6 +132,8 @@ export default function Lessons({ competencies, mastery, next, studentName = '',
           </SbCard>
         )}
       </div>
+
+      {fromTeacher && <TeacherCard tt={tt} lang={lang} {...fromTeacher} />}
 
       <section className="sb-home-lessons" aria-labelledby="lessons-title">
         <div className="sb-home-lessons-head">

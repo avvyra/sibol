@@ -1,7 +1,8 @@
 /* Shared pieces of the redesign. Every rule starts with .sb-app, so nothing here
    can reach the 3D class. Spacing steps: 4 8 12 16 20 24 32 48. Smallest text is
    15px, for short labels only; reading text is 16px or more.
-   Movement here is color and press feedback only; the rest comes with Phase 10. */
+   Movement here is color and the bottom menu; pages, presses and sheets move in
+   lib/motion.js. */
 
 .sb-app .sb-icon { display: block; flex: none; }
 
@@ -98,7 +99,7 @@
   font: 700 18px/1.2 var(--sb-font-display);
   overflow-wrap: anywhere;
   text-align: center;
-  transition: background-color 180ms, border-color 180ms, transform 120ms;
+  transition: background-color 180ms, border-color 180ms;
 }
 .sb-app .sb-btn.is-small { min-height: 44px; padding: 6px 16px; font-size: 16px; }
 .sb-app .sb-btn.is-full { width: 100%; }
@@ -131,7 +132,7 @@
   border-radius: 14px;
   background: var(--sb-surface);
   color: var(--sb-ink);
-  transition: background-color 180ms, border-color 180ms, transform 120ms;
+  transition: background-color 180ms, border-color 180ms;
 }
 .sb-app .sb-icon-btn.sb-back { border-color: transparent; border-radius: 16px 5px 16px 5px; }
 
@@ -182,14 +183,13 @@
   .sb-app .sb-input:enabled:hover:not(.is-bad, .is-good) { border-color: var(--sb-blue); }
 }
 
-.sb-app .sb-btn:enabled:active { transform: translateY(2px) scale(0.985); }
 .sb-app .sb-btn.is-primary:enabled:active { background: var(--sb-blue-deep); }
 .sb-app .sb-btn.is-sun:enabled:active { background: #f7ba1c; }
 .sb-app .sb-btn.is-ghost:enabled:active { background: var(--sb-blue-soft); }
 .sb-app .sb-btn.is-danger:enabled:active { background: #8d241e; }
 .sb-app .sb-btn.is-ghost-danger:enabled:active { background: var(--sb-danger-soft); }
 .sb-app .sb-btn.is-link:enabled:active { color: var(--sb-blue-deep); }
-.sb-app .sb-icon-btn:enabled:active { background: var(--sb-blue-soft); transform: scale(0.94); }
+.sb-app :is(.sb-icon-btn, .sb-gabo-btn, .sb-choice):enabled:active { background: var(--sb-blue-soft); }
 
 .sb-app .sb-btn:focus-visible,
 .sb-app .sb-icon-btn:focus-visible,
@@ -248,7 +248,7 @@
 /* ---------- Parts of a lesson ---------- */
 /* Tabs under a colored bar: blue is open, light blue is finished. */
 .sb-app .sb-parts { display: flex; flex-wrap: wrap; gap: 6px; scroll-margin-top: 20px; }
-.sb-app .sb-parts button { display: flex; flex: 1 1 0; flex-direction: column; gap: 9px; min-width: min-content; min-height: 52px; padding: 4px 0; border-radius: 6px; color: var(--sb-muted); font-size: 16px; font-weight: 700; line-height: 1.3; text-align: left; }
+.sb-app .sb-parts button { display: flex; flex: 1 1 0; flex-direction: column; gap: 9px; min-width: min-content; min-height: 52px; padding: 4px 0; border-radius: 6px; color: var(--sb-muted); font-size: 16px; font-weight: 700; line-height: 1.3; text-align: left; transition: background-color 150ms, color 150ms; }
 .sb-app .sb-parts button::before { flex: none; height: 6px; border-radius: 4px; background: var(--sb-line); content: ''; transition: background-color 150ms; }
 .sb-app .sb-parts .is-done::before { background: var(--sb-growth); }
 .sb-app .sb-parts [aria-selected='true'] { color: var(--sb-ink); }
@@ -258,7 +258,7 @@
 @media (hover: hover) {
   .sb-app .sb-parts button:enabled:hover { color: var(--sb-ink); }
 }
-.sb-app .sb-parts.is-class button { flex: 1 1 auto; align-items: center; justify-content: center; min-height: 46px; padding: 4px 7px; border-radius: 15px 4px 15px 4px; transition: background-color 150ms; }
+.sb-app .sb-parts.is-class button { flex: 1 1 auto; align-items: center; justify-content: center; min-height: 46px; padding: 4px 7px; border-radius: 15px 4px 15px 4px; }
 .sb-app .sb-parts.is-class button::before { display: none; }
 .sb-app .sb-parts.is-class button.is-done { background: var(--sb-mint-soft); color: #12533f; }
 .sb-app .sb-parts.is-class button[aria-selected='true'] { background: var(--sb-blue); color: #fff; }
@@ -301,6 +301,8 @@
 }
 
 .sb-app .sb-gabo-btn { position: relative; display: grid; flex: none; place-items: center; width: 64px; height: 64px; border: 2px solid var(--sb-star); border-radius: 50%; background: var(--sb-star-soft); }
+/* Stays still: the classes nova-* on it would make it bounce. */
+.sb-app .sb-gabo-btn:is(.nova-idle, .nova-correct, .nova-wrong) { animation: none; }
 .sb-app .sb-gabo-btn b { position: absolute; top: -4px; right: -4px; display: grid; place-items: center; min-width: 24px; min-height: 24px; border-radius: 50%; background: var(--sb-blue); color: #fff; font: 700 15px/1 var(--sb-font-text); }
 .sb-app .sb-gabo-btn:focus-visible { outline: 3px solid var(--sb-focus); outline-offset: 3px; }
 @media (hover: hover) {
@@ -393,14 +395,27 @@
 .sb-app .sb-bubble.has-tail { position: relative; border: 0; border-radius: 18px 18px 6px 18px; }
 .sb-app .sb-bubble.has-tail::after { position: absolute; right: -11px; bottom: 9px; width: 13px; height: 18px; background: inherit; clip-path: polygon(0 0, 100% 78%, 0 100%); content: ''; }
 
+/* ---------- Teacher Gabo (Buddy.jsx) ---------- */
+/* The pictures have room around them for the movement, so they are drawn a little
+   larger than their box. He keeps standing on the same line. */
+.sb-app .sb-buddy { flex: none; max-width: none; object-fit: contain; }
+.sb-app .sb-buddy:not([data-art='play']) { scale: 1.16; transform-origin: 50% 88%; }
+.sb-app :is(.sb-gabo-btn, .gb-thinking) .sb-buddy:not([data-art='play']) { scale: 1.1; }
+.sb-app .sb-art-icon { width: 36px; height: 36px; object-fit: contain; }
+
 /* ---------- Teacher Gabo and his plant (Scene.jsx) ---------- */
+@keyframes sb-sway { from { rotate: -1.6deg; } to { rotate: 1.6deg; } }
 /* The numbers are pixels in a drawing 340 wide and --h tall. Everything is placed
    in percent of it, so the whole drawing scales down together. */
 .sb-app .sb-scene { position: relative; flex: 1 1 0; width: 100%; min-height: 0; }
 .sb-app .sb-scene-art { position: absolute; bottom: 0; left: 50%; height: min(100%, var(--h) * 1px); aspect-ratio: 340 / var(--h); translate: -50% 0; }
 .sb-app .sb-scene-plant,
 .sb-app .sb-scene-gabo { position: absolute; left: 50%; translate: -50% 0; }
-.sb-app .sb-scene-plant { bottom: calc(var(--plant-up) / var(--h) * 100%); width: calc(var(--plant) / 340 * 100%); height: auto; overflow: visible; }
+.sb-app .sb-scene-plant { bottom: calc(var(--plant-up) / var(--h) * 100%); width: calc(var(--plant) / 340 * 100%); height: auto; overflow: visible; transform-origin: 50% 100%; animation: sb-sway 5s ease-in-out infinite alternate; }
+:root[data-mode='kalma'] .sb-app .sb-scene-plant { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sb-app .sb-scene-plant { animation: none; }
+}
 .sb-app .sb-scene-gabo { bottom: calc(var(--gabo-up) / var(--h) * 100%); width: calc(var(--gabo) / 340 * 100%); aspect-ratio: 1; }
 /* Beside a greeting: his feet end behind the card below him. */
 .sb-app .sb-scene.is-greet { --h: 330; --plant: 300; --plant-up: 55; --gabo: 243; --gabo-up: -16; }
@@ -477,22 +492,8 @@
 .sb-app .sb-on-dark .sb-vine { border-color: rgb(255 255 255 / 60%); background: rgb(255 255 255 / 12%); }
 .sb-app .sb-on-dark .sb-vine i { background: var(--sb-star); }
 
-.sb-app .sb-plant { flex: none; }
-/* Every plant grows from the same soil line, so a small one is low in its square.
-   Beside a bar or a number it moves up to the middle. */
-.sb-app :is(.sb-mastery, .sb-topics-facts) .sb-plant.is-stage-0 { translate: 0 -22%; }
-.sb-app :is(.sb-mastery, .sb-topics-facts) .sb-plant.is-stage-1 { translate: 0 -14%; }
-.sb-app :is(.sb-mastery, .sb-topics-facts) .sb-plant.is-stage-2 { translate: 0 -6%; }
-.sb-app .sb-plant-soil { stroke: var(--sb-cheek-deep); }
-.sb-app .sb-plant-seed { fill: var(--sb-cheek); stroke: var(--sb-cheek-deep); }
-.sb-app .sb-plant-stem { stroke: #3c588b; }
-.sb-app .sb-plant-leaf { fill: var(--sb-growth); stroke: #3c588b; }
-.sb-app .sb-plant-leaf.is-new { fill: #c6d5ec; }
-/* The flower stays yellow in Calm too, where --sb-star turns gray-blue. */
-.sb-app .sb-plant-flower { fill: #ffcb3d; stroke: var(--sb-star-deep); }
-.sb-app .sb-on-dark .sb-plant-soil { stroke: var(--sb-cheek); }
-.sb-app .sb-on-dark .sb-plant-stem { stroke: #c6d5ec; }
-.sb-app .sb-on-dark .sb-plant-leaf { stroke: var(--sb-blue); }
+.sb-app .sb-plant { flex: none; object-fit: contain; }
+.sb-app .sb-mastery .sb-plant { width: 30px; height: 30px; margin: -8px -2px 0; }
 
 /* ---------- Messages ---------- */
 .sb-app .sb-message { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: var(--sb-r-m); color: var(--sb-ink); font: 400 17px/1.5 var(--sb-font-text); }
@@ -509,6 +510,7 @@
 .sb-app .sb-loading img { width: 220px; height: 210px; margin-bottom: 12px; object-fit: contain; }
 .sb-app .sb-empty { gap: 16px; padding: 28px 22px; border: 1px solid var(--sb-line); border-radius: var(--sb-r-l); background: var(--sb-surface); }
 .sb-app .sb-empty img { width: 170px; height: auto; }
+.sb-app .sb-empty-icon > .sb-art-icon { width: 48px; height: 48px; }
 .sb-app .sb-empty-icon,
 .sb-app .sb-sheet-icon { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 16px 5px 16px 5px; background: var(--sb-sunk); }
 .sb-app .sb-state-title { font: 700 23px/1.2 var(--sb-font-display); text-wrap: balance; }
@@ -574,11 +576,15 @@
   color: var(--sb-muted);
   font: 700 15px/1.4 var(--sb-font-text);
 }
-.sb-app .sb-nav-icon { display: grid; place-items: center; width: 58px; height: 34px; border-radius: 17px 6px 17px 6px; transition: background-color 150ms; }
+.sb-app .sb-nav-icon { display: grid; place-items: center; width: 58px; height: 34px; border-radius: 17px 6px 17px 6px; isolation: isolate; transition: background-color 180ms, color 180ms; }
 .sb-app .sb-nav-item[aria-current] { color: var(--sb-blue-deep); }
-.sb-app .sb-nav-item[aria-current] .sb-nav-icon { background: var(--sb-blue); color: #fff; }
+.sb-app .sb-nav-item[aria-current] .sb-nav-icon { color: #fff; }
+/* The blue shape behind the chosen icon. It fades and grows; the icon stays still. */
+.sb-app .sb-nav-icon::before { grid-area: 1 / 1; z-index: -1; width: 100%; height: 100%; border-radius: inherit; background: var(--sb-blue); content: ''; opacity: 0; scale: 0.92; transition: opacity 180ms ease-out, scale 180ms ease-out; }
+.sb-app .sb-nav-icon > * { grid-area: 1 / 1; }
+.sb-app .sb-nav-item[aria-current] .sb-nav-icon::before { opacity: 1; scale: 1; }
 .sb-app .sb-nav-item:active:not([aria-current]) .sb-nav-icon { background: var(--sb-sunk); }
-.sb-app .sb-nav-item[aria-current]:active .sb-nav-icon { background: var(--sb-blue-deep); }
+.sb-app .sb-nav-item[aria-current]:active .sb-nav-icon::before { background: var(--sb-blue-deep); }
 @media (hover: hover) {
   .sb-app .sb-nav-item:hover .sb-nav-icon { border-radius: 6px 17px 6px 17px; }
   .sb-app .sb-nav-item:hover:not([aria-current]) .sb-nav-icon { background: var(--sb-sunk); }
@@ -670,22 +676,22 @@
 :root[data-mode='kalma'] .sb-app .sb-on-dark .sb-btn.is-sun:enabled:is(:hover, :active) { background: var(--sb-blue-soft); }
 :root[data-mode='kalma'] .sb-app .sb-btn:not(.is-link):hover { border-radius: var(--sb-leaf); }
 :root[data-mode='kalma'] .sb-app .sb-nav-icon { border-radius: 17px 6px 17px 6px; }
+:root[data-mode='kalma'] .sb-app .sb-nav-icon::before { scale: 1; }
 :root[data-mode='kalma'] .sb-app .sb-card.is-board { background-image: none; }
-:root[data-mode='kalma'] .sb-app [class^='sb-'] { transition: none; }
+/* Colors may fade, nothing moves. */
+:root[data-mode='kalma'] .sb-app [class^='sb-'] { transition-property: background-color, border-color, color; }
 
 :root[data-mode='pakinig'] .sb-app .sb-btn:not(.is-link) { min-height: 66px; font-size: 22px; }
 :root[data-mode='pakinig'] .sb-app .sb-btn.is-small { min-height: 48px; padding-inline: 14px; font-size: 18px; }
 :root[data-mode='pakinig'] .sb-app .sb-choice { min-height: 66px; font-size: 21px; letter-spacing: 0.02em; }
-:root[data-mode='kalma'] .sb-app .sb-gabo-btn { animation: none; }
 
 :root[data-mode='hakbang'] .sb-app .sb-btn:not(.is-link) { min-height: 62px; font-size: 20px; }
 :root[data-mode='hakbang'] .sb-app .sb-btn.is-small { min-height: 48px; font-size: 17px; }
 :root[data-mode='hakbang'] .sb-app :is(.sb-field, .sb-step) .sb-input { min-height: 66px; font-size: 26px; font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {
-  .sb-app [class^='sb-'],
-  .sb-app .sb-parts button::before,
-  .sb-app .sb-choice > i { transition: none; }
+  .sb-app *,
+  .sb-app *::before { transition: none !important; }
 }
 
 /* ---------- Review of missed questions ---------- */
@@ -701,4 +707,4 @@
 .sb-app .sb-missed dt { font-size: 15px; }
 .sb-app .sb-missed dd { font-weight: 700; overflow-wrap: anywhere; }
 .sb-app .sb-review > div:first-child { position: relative; margin: 6px 0 2px 84px; padding: 10px 14px; border: 1px solid var(--sb-line); border-radius: 18px 18px 18px 6px; background: var(--sb-surface); }
-.sb-app .sb-review > div:first-child::before { position: absolute; bottom: -6px; left: -86px; width: 76px; height: 76px; background: url('../../assets/gabo/gabo-star-pose.webp') center / contain no-repeat; content: ""; pointer-events: none; }
+.sb-app .sb-review > div:first-child > .sb-buddy { position: absolute; bottom: -6px; left: -86px; pointer-events: none; }

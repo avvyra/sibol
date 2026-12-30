@@ -4,6 +4,7 @@ import { topicTitle, topicTitleLocalized } from '../lib/topics.js'
 import { makeT } from '../lib/i18n.js'
 import { difficultyFor } from '../lib/difficulty.js'
 import { isLessonCompleted, isLessonStarted, summarizeLessons } from '../lib/progress.js'
+import iconFind from '../assets/art/icon-find.webp'
 import './TopicPicker.css'
 
 const ALL = '__all__'
@@ -61,6 +62,7 @@ export default function TopicPicker({
   // With a search or difficulty chosen, topics may be due but hidden: that is "no results".
   const noPracticeDue = practice && !searching && difficulty === ALL && shown.length === 0
   const ready = lessonsState === 'ready'
+  const noResults = ready && !noPracticeDue && shown.length === 0
 
   return (
     <main className="sb-page has-nav">
@@ -69,8 +71,7 @@ export default function TopicPicker({
         <SbTopBar tt={tt} online={online} onBack={practice ? undefined : onBack}>{soundButton}</SbTopBar>
         <SbHeroTitle
           title={tt(practice ? 'topics.practiceHeading' : 'topics.heading')}
-          scene={practice ? 'study' : undefined}
-          pose={practice ? undefined : 'kalma'}
+          pose={noResults ? 'idea' : practice ? 'write' : 'read'}
         >
           <p>{tt(practice ? 'topics.practiceSub' : 'topics.sub')}</p>
         </SbHeroTitle>
@@ -95,7 +96,7 @@ export default function TopicPicker({
         {ready && noPracticeDue && (
           <SbEmpty title={tt('topics.nothingDue')} action={<SbButton full iconEnd="arrowRight" onClick={onBrowse}>{tt('topics.browseNew')}</SbButton>} />
         )}
-        {ready && !noPracticeDue && shown.length === 0 && <SbEmpty icon="search" title={tt('topics.noResults')} />}
+        {noResults && <SbEmpty art={<span className="sb-empty-icon"><img src={iconFind} alt="" className="sb-art-icon" /></span>} title={tt('topics.noResults')} />}
 
         {groups.map((group, groupIndex) => {
           // Practice is short, so it starts open; Browse opens its first group.

@@ -109,6 +109,9 @@
   /* The bubbles are in the flow, so longer text makes the scene taller instead of covering Gabo */
   .sb-stage { position: relative; display: grid; grid-template-rows: minmax(108px, auto) auto; grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; justify-self: center; gap: 8px; width: 100%; max-width: 560px; min-height: 500px; padding-bottom: 264px; }
   .sb-stage-plant { position: absolute; bottom: 0; left: 4%; height: 500px; max-width: 92%; }
+  /* The pictures have room around them for the movement, so they are drawn larger. */
+  .sb-buddy { scale: 1.16; transform-origin: 50% 88%; }
+  picture { display: contents; }
   .sb-gabo { position: absolute; bottom: 0; left: 50%; width: 280px; margin-left: -140px; border-radius: 28px; }
   .sb-gabo img { width: 280px; height: 280px; object-fit: contain; }
   .sb-gabo.is-cheering img { animation: sb-cheer 450ms var(--sb-ease); }
@@ -296,7 +299,7 @@
 
 <nav class="sb-nav" aria-label="Main">
   <div class="sb-wrap">
-    <a class="sb-brand" href="#top"><img src="/landing/gabo-wink.webp" alt="" width="40" height="40">SIBOL</a>
+    <a class="sb-brand" href="#top"><img src="/landing/art/gabo-head.webp" alt="" width="40" height="40">SIBOL</a>
     <div class="sb-nav-links">
       <a class="sb-link" href="#how">How it works</a>
       <a class="sb-link" href="#modes">Learning modes</a>
@@ -324,8 +327,8 @@
         </div>
       </div>
       <div class="sb-stage">
-        <svg class="sb-stage-plant" viewBox="0 0 340 400" aria-hidden="true"><path d="M170 320C166 260 178 210 170 96" fill="none" stroke="#3c588b" stroke-width="9" stroke-linecap="round"/><path d="M170 262C92 266 28 218 14 126 104 120 164 170 170 262Z" fill="#8fabd6"/><path d="M170 256C132 206 88 168 36 142" fill="none" stroke="#3c588b" stroke-width="4" stroke-linecap="round"/><path d="M171 212C174 116 236 62 328 62 326 158 262 212 171 212Z" fill="#c6d5ec"/><path d="M176 206C212 156 254 116 304 86" fill="none" stroke="#3c588b" stroke-width="4" stroke-linecap="round"/><path d="M170 104C140 84 138 46 168 20 196 48 198 84 170 104Z" fill="#ffcb3d"/></svg>
-        <button type="button" class="sb-gabo" id="gabo" aria-label="Tap Teacher Gabo for a cheer"><img src="/landing/gabo-star-pose.webp" alt="Teacher Gabo, a cream cat with blue headphones, holding a star" width="280" height="280"></button>
+        <svg class="sb-stage-plant" viewBox="0 0 340 400" aria-hidden="true"><path d="M170 320C166 260 178 210 170 96" fill="none" stroke="#1f7a4d" stroke-width="9" stroke-linecap="round"/><path d="M170 262C92 266 28 218 14 126 104 120 164 170 170 262Z" fill="#7fd69b"/><path d="M170 256C132 206 88 168 36 142" fill="none" stroke="#1f7a4d" stroke-width="4" stroke-linecap="round"/><path d="M171 212C174 116 236 62 328 62 326 158 262 212 171 212Z" fill="#b4ecc0"/><path d="M176 206C212 156 254 116 304 86" fill="none" stroke="#1f7a4d" stroke-width="4" stroke-linecap="round"/><path d="M170 104C140 84 138 46 168 20 196 48 198 84 170 104Z" fill="#ffcb3d"/></svg>
+        <button type="button" class="sb-gabo" id="gabo" aria-label="Tap Teacher Gabo for a cheer"><picture><source srcset="/landing/art/gabo-wave-still.webp" media="(prefers-reduced-motion: reduce)"><img class="sb-buddy" src="/landing/art/gabo-wave.webp" alt="Teacher Gabo, a cream cat with blue headphones, waving hello" width="280" height="280"></picture></button>
         <span class="sb-tap" aria-hidden="true">Tap me!</span>
         <p class="sb-bubble is-learner"><b>Learner</b><br><span lang="fil">Paano ko malalaman kung acute ang angle?</span></p>
         <p class="sb-bubble is-gabo" aria-live="polite"><b>Teacher Gabo</b> on this laptop<br><span id="says" lang="fil">Kung mas maliit siya sa 90 degrees, acute siya!</span></p>
@@ -403,9 +406,9 @@
         <p>Every child learns differently. Three modes, designed with learners with disabilities and learning differences in mind. Each one changes how the app looks <b>and</b> how the AI talks.</p>
       </div>
       <div class="sb-tabs" role="tablist" aria-label="Learning modes">
-        <button type="button" class="sb-tab is-kalma" role="tab" id="t-kalma" aria-controls="p-kalma" aria-selected="true"><img src="/landing/gabo-calm.webp" alt="" width="72" height="72"><span><strong>Kalma</strong>Calm and focused</span></button>
-        <button type="button" class="sb-tab is-pakinig" role="tab" id="t-pakinig" aria-controls="p-pakinig" aria-selected="false" tabindex="-1"><img src="/landing/gabo-listen.webp" alt="" width="72" height="72"><span><strong>Pakinig</strong>Listen and hear it</span></button>
-        <button type="button" class="sb-tab is-hakbang" role="tab" id="t-hakbang" aria-controls="p-hakbang" aria-selected="false" tabindex="-1"><img src="/landing/gabo-hakbang.webp" alt="" width="72" height="72"><span><strong>Hakbang</strong>One step at a time</span></button>
+        <button type="button" class="sb-tab is-kalma" role="tab" id="t-kalma" aria-controls="p-kalma" aria-selected="true"><img class="sb-buddy" src="/landing/art/gabo-idle-still.webp" alt="" width="72" height="72"><span><strong>Kalma</strong>Calm and focused</span></button>
+        <button type="button" class="sb-tab is-pakinig" role="tab" id="t-pakinig" aria-controls="p-pakinig" aria-selected="false" tabindex="-1"><picture><source srcset="/landing/art/gabo-listen-still.webp" media="(prefers-reduced-motion: reduce)"><img class="sb-buddy" src="/landing/art/gabo-listen.webp" alt="" width="72" height="72" loading="lazy"></picture><span><strong>Pakinig</strong>Listen and hear it</span></button>
+        <button type="button" class="sb-tab is-hakbang" role="tab" id="t-hakbang" aria-controls="p-hakbang" aria-selected="false" tabindex="-1"><picture><source srcset="/landing/art/gabo-steps-still.webp" media="(prefers-reduced-motion: reduce)"><img class="sb-buddy" src="/landing/art/gabo-steps.webp" alt="" width="72" height="72" loading="lazy"></picture><span><strong>Hakbang</strong>One step at a time</span></button>
       </div>
       <div class="sb-panel is-kalma" role="tabpanel" id="p-kalma" aria-labelledby="t-kalma" tabindex="0">
         <div class="sb-panel-copy">
@@ -431,7 +434,7 @@
           </div>
         </div>
         <div class="sb-demo-card" role="img" aria-label="Preview of the practice screen in Kalma (Calm)">
-          <div class="sb-demo-board"><div><b>Question 1 of 5</b><span class="sb-demo-question">What is 12 + 15?</span></div><img src="/landing/gabo-calm.webp" alt="" width="78" height="78"></div>
+          <div class="sb-demo-board"><div><b>Question 1 of 5</b><span class="sb-demo-question">What is 12 + 15?</span></div><img class="sb-buddy" src="/landing/art/gabo-idle-still.webp" alt="" width="78" height="78"></div>
           <span class="sb-demo-choice is-on"><i></i>27</span>
           <span class="sb-demo-choice"><i></i>28</span>
         </div>
@@ -461,7 +464,7 @@
           <p><b>3/4</b> becomes <b>“three fourths”</b>, <b>×</b> becomes <b>“times”</b></p>
         </div>
         <div class="sb-demo-card" role="img" aria-label="Preview of the practice screen in Pakinig (Listen)">
-          <div class="sb-demo-board"><div><b><svg class="sb-icon" width="18" height="18" aria-hidden="true"><use href="#i-sound"/></svg>0.8×</b><span class="sb-demo-question">What is <mark>twelve</mark> plus fifteen?</span></div><img src="/landing/gabo-listen.webp" alt="" width="78" height="78"></div>
+          <div class="sb-demo-board"><div><b><svg class="sb-icon" width="18" height="18" aria-hidden="true"><use href="#i-sound"/></svg>0.8×</b><span class="sb-demo-question">What is <mark>twelve</mark> plus fifteen?</span></div><picture><source srcset="/landing/art/gabo-listen-still.webp" media="(prefers-reduced-motion: reduce)"><img class="sb-buddy" src="/landing/art/gabo-listen.webp" alt="" width="78" height="78" loading="lazy"></picture></div>
           <span class="sb-demo-choice is-on"><i></i>27</span>
           <span class="sb-demo-choice"><i></i>28</span>
         </div>
@@ -490,7 +493,7 @@
           </div>
         </div>
         <div class="sb-demo-card" role="img" aria-label="Preview of the practice screen in Hakbang (Step by step)">
-          <div class="sb-demo-board"><div><b><svg class="sb-icon" width="18" height="18" aria-hidden="true"><use href="#i-steps"/></svg>1 / 3</b><span>Step 1 of 3: add the ones</span><span class="sb-demo-question">2 + 5 = ?</span></div><img src="/landing/gabo-hakbang.webp" alt="" width="78" height="78"></div>
+          <div class="sb-demo-board"><div><b><svg class="sb-icon" width="18" height="18" aria-hidden="true"><use href="#i-steps"/></svg>1 / 3</b><span>Step 1 of 3: add the ones</span><span class="sb-demo-question">2 + 5 = ?</span></div><picture><source srcset="/landing/art/gabo-steps-still.webp" media="(prefers-reduced-motion: reduce)"><img class="sb-buddy" src="/landing/art/gabo-steps.webp" alt="" width="78" height="78" loading="lazy"></picture></div>
           <span class="sb-demo-choice is-on"><i></i>7</span>
           <span class="sb-demo-choice"><i></i>8</span>
         </div>
@@ -532,7 +535,7 @@
 
   <section class="sb-final">
     <div class="sb-wrap">
-      <img src="/landing/gabo-wink.webp" alt="Teacher Gabo winking" width="200" height="200">
+      <picture><source srcset="/landing/art/gabo-celebrate-still.webp" media="(prefers-reduced-motion: reduce)"><img class="sb-buddy" src="/landing/art/gabo-celebrate.webp" alt="Teacher Gabo hugging a star" width="200" height="200" loading="lazy"></picture>
       <div>
         <h2 lang="fil">Tara, mag-aral tayo!</h2>
         <p>Let’s learn together. Open SIBOL and ask Teacher Gabo your first math question.</p>

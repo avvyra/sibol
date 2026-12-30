@@ -55,8 +55,7 @@ export function SbSheet({ variant = 'sheet', title, icon, closeLabel, describedB
   }, [])
 
   return (
-    // data-no-motion: lib/motion.js would scale the whole dimmed area. Phase 10 adds the real entrance.
-    <div className={`sb-scrim is-${variant}`} data-no-motion onClick={(e) => e.target === e.currentTarget && onCloseRef.current?.()}>
+    <div className={`sb-scrim is-${variant}`} onClick={(e) => e.target === e.currentTarget && onCloseRef.current?.()}>
       <section
         ref={panelRef}
         className={`sb-sheet is-${variant} ${className}`}

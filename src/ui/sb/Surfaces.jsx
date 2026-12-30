@@ -1,5 +1,8 @@
 import gaboHead from '../../assets/gabo/gabo-head.webp'
-import { Mascot } from '../Mascot.jsx'
+import iconLeaf from '../../assets/art/icon-leaf.webp'
+import iconListen from '../../assets/art/icon-listen.webp'
+import iconSteps from '../../assets/art/icon-steps.webp'
+import { SbBuddy } from './Buddy.jsx'
 import { SbBackButton } from './Buttons.jsx'
 import SbIcon from './Icons.jsx'
 
@@ -23,16 +26,21 @@ export function SbTag({ tone = 'sand', icon, className = '', children }) {
 }
 
 // Icon on a soft leaf-shaped tile. tone: sand | mint | sun | cheek | sky
-export function SbTile({ icon, tone = 'sand', className = '' }) {
-  return <span className={`sb-tile is-${tone} ${className}`}><SbIcon name={icon} /></span>
+// `art` is a picture file, in place of the line icon.
+export function SbTile({ icon, art, tone = 'sand', className = '' }) {
+  return (
+    <span className={`sb-tile is-${tone} ${className}`}>
+      {art ? <img src={art} alt="" className="sb-art-icon" /> : <SbIcon name={icon} />}
+    </span>
+  )
 }
 
 // Icon and tone of each learning mode, the same in setup, the profile and the mode switch.
 export const MODE_TILE = {
   none: { icon: 'sparkle', tone: 'sun' },
-  kalma: { icon: 'wave', tone: 'mint' },
-  pakinig: { icon: 'ear', tone: 'sky' },
-  hakbang: { icon: 'steps', tone: 'cheek' },
+  kalma: { art: iconLeaf, tone: 'mint' },
+  pakinig: { art: iconListen, tone: 'sky' },
+  hakbang: { art: iconSteps, tone: 'cheek' },
 }
 
 // What Teacher Gabo says. Add the class has-tail when he stands on its right.
@@ -69,15 +77,15 @@ export function SbTopBar({ tt, online, onBack, children, className = '' }) {
 }
 
 // Title of a main tab, with Teacher Gabo standing on the edge of the colored top.
-// Goes under SbTopBar inside .sb-hero. `scene` and `pose` are passed on to Mascot.
-export function SbHeroTitle({ id, title, size = '', scene, pose, children }) {
+// Goes under SbTopBar inside .sb-hero. `pose` is passed on to SbBuddy.
+export function SbHeroTitle({ id, title, size = '', pose, children }) {
   return (
     <div className="sb-hero-title">
       <div>
         <h1 id={id} className={size}>{title}</h1>
         {children}
       </div>
-      <Mascot size={128} alt="" scene={scene} pose={pose} />
+      <SbBuddy size={128} pose={pose} />
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { RichText } from '../Primitives.jsx'
 import { localizeChoice } from '../../lib/i18n.js'
+import { SbBuddy } from './Buddy.jsx'
 import { SbMessage } from './Messages.jsx'
 import { SbCard, SbTag } from './Surfaces.jsx'
 
@@ -10,6 +11,7 @@ export function SbMissedReview({ id, title, subtitle, items, lang, tt }) {
   return (
     <section className="sb-review" aria-labelledby={id}>
       <div>
+        <SbBuddy pose="idea" size={76} />
         <h2 id={id}>{title}</h2>
         <p>{subtitle}</p>
       </div>

@@ -25,8 +25,8 @@
 }
 :root[data-mode='kalma'] .sb-app .sb-brief-board.sb-brief-board.is-board { --hero-sun: var(--sb-star-soft); --hero-glow: transparent; }
 .sb-app .sb-brief-board .sb-brief-title { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); align-content: start; gap: 9px 0; padding: 4px 142px 0 20px; }
-.sb-app .sb-brief-board .sb-brief-title::after { position: absolute; right: 12px; bottom: -20px; width: 124px; height: 124px; background: url('../assets/gabo/gabo-study.webp') center / contain no-repeat; content: ""; pointer-events: none; }
-.sb-app .sb-brief-board .sb-brief-title:has(+ .sb-mastery)::after { bottom: 0; }
+.sb-app .sb-brief-title > .sb-buddy { position: absolute; right: 12px; bottom: -20px; pointer-events: none; }
+.sb-app .sb-brief-title:has(+ .sb-mastery) > .sb-buddy { bottom: 0; }
 .sb-app .sb-brief-board .sb-brief-title > div { display: contents; }
 .sb-app .sb-brief-board .sb-brief-title h1 { grid-area: 1 / 1 / 2 / 3; }
 .sb-app .sb-brief-board .sb-brief-title h1.is-long { font-size: 30px; line-height: 1.05; }
@@ -39,7 +39,7 @@
 /* ---------- The two parts ---------- */
 .sb-app .sb-brief-lesson { display: flex; flex-direction: column; gap: 16px; min-height: 420px; padding: 18px 20px 20px; border-radius: 28px 9px 28px 9px; }
 .sb-app .sb-brief-lesson > .sb-parts { gap: 4px; margin: -6px -8px 0; padding: 5px; border: 1px solid var(--sb-line); border-radius: 20px 7px 20px 7px; background: var(--sb-ground); }
-.sb-app .sb-brief-lesson > .sb-parts > button { align-items: center; justify-content: center; min-height: 44px; padding: 4px 7px; border-radius: 15px 4px 15px 4px; text-align: center; transition: background-color 180ms; }
+.sb-app .sb-brief-lesson > .sb-parts > button { align-items: center; justify-content: center; min-height: 44px; padding: 4px 7px; border-radius: 15px 4px 15px 4px; text-align: center; }
 .sb-app .sb-brief-lesson > .sb-parts > button::before { display: none; }
 .sb-app .sb-brief-lesson > .sb-parts > button.is-done { background: var(--sb-mint-soft); color: #12533f; }
 .sb-app .sb-brief-lesson > .sb-parts > button[aria-selected='true'] { background: var(--sb-blue); color: #fff; }
@@ -58,7 +58,7 @@
 /* ---------- Ways into the class ---------- */
 .sb-app .sb-brief-entry { display: grid; gap: 10px; }
 .sb-app .sb-brief-entry p { position: relative; display: grid; order: -1; align-items: center; min-height: 48px; margin: 6px 0 6px 80px; padding: 8px 16px; border: 1px solid var(--sb-line); border-radius: 18px 18px 18px 6px; background: var(--sb-surface); color: var(--sb-ink); font: 700 17px/1.25 var(--sb-font-display); text-wrap: balance; }
-.sb-app .sb-brief-entry p::before { position: absolute; bottom: -8px; left: -80px; width: 68px; height: 68px; background: url('../assets/gabo/gabo-star-pose.webp') center / contain no-repeat; content: ""; pointer-events: none; }
+.sb-app .sb-brief-entry p > .sb-buddy { position: absolute; bottom: -8px; left: -80px; pointer-events: none; }
 .sb-app .sb-brief-entry p::after { position: absolute; bottom: 9px; left: -11px; width: 13px; height: 18px; background: inherit; clip-path: polygon(100% 0, 0 78%, 100% 100%); content: ""; }
 .sb-app .sb-brief-enter:enabled { min-height: 62px; font-size: 20px; }
 

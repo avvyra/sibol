@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { get, set } from 'idb-keyval'
 import { RichText } from '../ui/Primitives.jsx'
-import { Mascot } from '../ui/Mascot.jsx'
 import {
-  domainTone, resultTint, SbBackButton, SbButton, SbChip, SbChoices, SbHeroTitle, SbIcon, SbLessonsState, SbMasteryMeter,
+  domainTone, resultTint, SbBackButton, SbBuddy, SbButton, SbChip, SbChoices, SbHeroTitle, SbIcon, SbLessonsState, SbMasteryMeter,
   SbMathFloat, SbMessage, SbMissedReview, SbNetStatus, SbSheet, SbTag, SbTextField, SbTopBar, SbVerdict, answerKeyboard, useAnswer,
 } from '../ui/sb/index.js'
 import { checkAnswer, choiceOptions } from '../lib/check.js'
@@ -234,7 +233,7 @@ export default function Games({ online = true, grade = 6, competencies = [], les
         <SbMathFloat />
         <div className="sb-hero is-scene is-mint">
           <SbTopBar tt={tt} online={online}>{soundButton}</SbTopBar>
-          <SbHeroTitle title={tt('games.pick')} scene="play"><p>{tt('games.pickSub')}</p></SbHeroTitle>
+          <SbHeroTitle title={tt('games.pick')} pose="play"><p>{tt('games.pickSub')}</p></SbHeroTitle>
         </div>
         <div className="sb-game-main sb-game-picker">
           {lessonsState !== 'ready' && <SbLessonsState state={lessonsState} tt={tt} />}
@@ -258,7 +257,7 @@ export default function Games({ online = true, grade = 6, competencies = [], les
     )
   }
 
-  if (generating) return <Generating key="preparing" lang={lang} className="has-nav" art={<Mascot size={236} scene="play" alt="" />} onCancel={cancelStart} />
+  if (generating) return <Generating key="preparing" lang={lang} className="has-nav" pose="play" onCancel={cancelStart} />
 
   // ---- Start screen ----
   if (!started) {
@@ -504,7 +503,7 @@ function GameTop({ title, heading = false, backLabel, onBack, online, tt, childr
           <Title className="sb-game-title">{title}</Title>
         </>
       ) : (
-        <span className="sb-brand sb-game-brand"><Mascot size={40} scene="play" alt="" />{tt('games.title')}</span>
+        <span className="sb-brand sb-game-brand"><SbBuddy pose="play" size={40} />{tt('games.title')}</span>
       )}
       <div className="sb-top-end">
         <SbNetStatus online={online} tt={tt} />

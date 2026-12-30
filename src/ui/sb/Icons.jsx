@@ -10,6 +10,8 @@ const PATHS = {
   pencil: <path d="M5 19l1-4.5L16.5 4l3.5 3.5L9.5 18 5 19ZM14 6.5l3.5 3.5" />,
   game: <><rect x="2.5" y="7.5" width="19" height="11" rx="5.5" /><path d="M7.5 11v4M5.5 13h4M16 12h.01M18.5 14.5h.01" /></>,
   person: <><circle cx="12" cy="8" r="3.7" /><path d="M4.5 20c.6-4 3.5-6 7.5-6s6.9 2 7.5 6" /></>,
+  people: <><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 19.5c.8-3.5 3.3-5 6.5-5s5.7 1.5 6.5 5M15.5 5.3a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.3 3.6 4.7" /></>,
+  clipboard: <><rect x="5" y="4.5" width="14" height="16" rx="2.5" /><path d="M9 4.5V3h6v1.5M8.5 12l2.5 2.5 4.5-5" /></>,
   soundOn: <><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" /></>,
   soundOff: <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9.5l5 5M21 9.5l-5 5" />,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>,
@@ -37,6 +39,11 @@ const PATHS = {
   globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9z" /></>,
   trophy: <path d="M7.5 4.5h9V10a4.5 4.5 0 0 1-9 0zM7.5 6.5H4V8a3.5 3.5 0 0 0 3.5 3.5M16.5 6.5H20V8a3.5 3.5 0 0 1-3.5 3.5M12 14.5V18M8.5 20h7" />,
   angle: <><path d="M4 19 16 4.5M4 19h16" /><path d="M9.5 19a5.5 5.5 0 0 0-2-4.2" /></>,
+  house: <path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6" />,
+  mail: <><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" /><path d="m4 8 8 5.5L20 8" /></>,
+  key: <><circle cx="8" cy="15" r="4" /><path d="m11 12 8-8M16 7l3 3" /></>,
+  clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5.5l3.5 2" /></>,
+  wifiOff: <path d="M3 9.5a13 13 0 0 1 18 0M6.5 13a8 8 0 0 1 11 0M12 17.5v.2M4 3l16 18" />,
   hash: <path d="M4.5 9h15M4.5 15.5h15M9.5 4.5l-2 15M16.5 4.5l-2 15" />,
 }
 

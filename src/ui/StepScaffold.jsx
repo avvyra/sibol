@@ -6,8 +6,8 @@ import { sfx } from '../lib/sound.js'
 import { SbButton, SbCard, SbIcon, SbTag, answerKeyboard } from './sb/index.js'
 
 // calm (Kalma): no sound effect or shake on a wrong step. size 'large' (Hakbang):
-// the bigger step card. Styled in ui/sb/components.css; the games use it too.
-export default function StepScaffold({ item, lang, tt, onComplete, calm = false, size = 'normal' }) {
+// the bigger step card. onWrong tells the screen if the last try was wrong. Styled in ui/sb/components.css; the games use it too.
+export default function StepScaffold({ item, lang, tt, onComplete, onWrong, calm = false, size = 'normal' }) {
   const [step, setStep] = useState(0)
   const [input, setInput] = useState('')
   const [wrong, setWrong] = useState(false)
@@ -20,6 +20,11 @@ export default function StepScaffold({ item, lang, tt, onComplete, calm = false,
     setInput('')
     setWrong(false)
   }, [item])
+
+  useEffect(() => {
+    onWrong?.(wrong)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wrong])
 
   function submit() {
     if (!input.trim()) return

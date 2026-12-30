@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { get, set } from 'idb-keyval'
 import { loadContentByGrade } from './lib/content.js'
 import {
@@ -7,12 +7,13 @@ import {
   clearMasteryForGrade,
   migrateMastery,
   pickNext,
-  recordAnswer,
 } from './lib/mastery.js'
 import { initVoices } from './lib/speech.js'
 import { loadLang, saveLang, DEFAULT_LANG } from './lib/lang.js'
 import { loadMode, saveMode } from './lib/mode-pref.js'
 import { DEFAULT_MODE } from './lib/tutor-modes.js'
+import { myAssignments } from './lib/assignments.js'
+import { classSync } from './lib/class-sync.js'
 import { screenAfterSplash } from './lib/onboarding-flow.js'
 import { modeUi } from './lib/mode-ui.js'
 import ModeTransition from './ui/ModeTransition.jsx'
@@ -20,6 +21,8 @@ import OfflineBanner, { useOfflineNotice } from './ui/OfflineBanner.jsx'
 import { t } from './lib/i18n.js'
 import Splash from './screens/Splash.jsx'
 import Onboarding from './screens/Onboarding.jsx'
+import Account from './screens/Account.jsx'
+import { AcLost } from './screens/account-parts.jsx'
 import Lessons from './screens/Lessons.jsx'
 import TopicPicker from './screens/TopicPicker.jsx'
 import LessonBrief from './screens/LessonBrief.jsx'
@@ -35,8 +38,14 @@ import { DEFAULT_GRADE, isSupportedGrade } from './lib/grades.js'
 import { apiUrl } from './lib/api-base.js'
 
 const NO_LESSONS = []
+const NO_ASSIGNMENTS = []
+const SHARE_MS = 30_000
 
 const Classroom3D = lazy(() => import('./screens/Classroom3D.jsx'))
+// Only teachers load the dashboard. When its file cannot be fetched because the laptop is
+// off, the page about that opens in its place.
+const loadDashboard = () => import('./screens/Dashboard.jsx').catch(() => ({ default: DashboardLost }))
+const Dashboard = lazy(loadDashboard)
 
 export default function App() {
   const [screen, setScreen] = useState('splash')
@@ -57,6 +66,10 @@ export default function App() {
   const [lessonsState, setLessonsState] = useState('loading') // 'loading' | 'ready' | 'error'
   const [briefRead, setBriefRead] = useState(false) // both parts read, so a failed or cancelled start keeps them open
   const [startError, setStartError] = useState(null) // the class that did not open: '2d' | '3d'
+  const [accountPage, setAccountPage] = useState('role') // where the login pages start
+  const [dashboardClass, setDashboardClass] = useState(null) // the class a teacher just made
+  const account = useSyncExternalStore(classSync.subscribe, classSync.account) // who is logged in, or null
+  const [assigned, setAssigned] = useState(NO_ASSIGNMENTS) // what the teacher gave, with the progress on this device
   const offlineNotice = useOfflineNotice(online)
   const savedRef = useRef(null) // promise: the saved name, grade, language and mode are in place
   const preparingRef = useRef(null) // the class being prepared, while the preparing screen shows
@@ -66,10 +79,12 @@ export default function App() {
   const next = pickNext(lessons, mastery, due)
 
   async function refreshLearning(nextGrade = grade) {
+    const load = gradeLoadRef.current
     const [nextMastery, nextDue] = await Promise.all([
       loadMasteryForGrade(nextGrade),
       loadDueForGrade(nextGrade),
     ])
+    if (load !== gradeLoadRef.current) return // another grade or student was opened
     setMastery(nextMastery)
     setDue(nextDue)
   }
@@ -88,26 +103,43 @@ export default function App() {
     setLessonsState(nextContent && progressOpened ? 'ready' : 'error')
   }
 
+  // Puts the saved learner on the screens: when the app opens, and when another student
+  // logs in on this device.
+  async function readLearner() {
+    const [savedMode, savedGrade, savedName] = await Promise.all([
+      loadMode(),
+      get('gabay:selectedGrade'),
+      get('gabay:studentName'),
+    ])
+    // A learner onboarded before the scope narrowed to Grades 4-6 can still
+    // have 1-3 stored; fall back rather than loading an empty catalog.
+    const storedGrade = Number(savedGrade)
+    const initialGrade = isSupportedGrade(storedGrade) ? storedGrade : DEFAULT_GRADE
+    if (storedGrade !== initialGrade) await set('gabay:selectedGrade', initialGrade)
+    setModeState(savedMode)
+    setGrade(initialGrade)
+    setStudentName(savedName ?? '')
+    return initialGrade
+  }
+
+  async function switchLearner() {
+    setActive(null)
+    setCurrent(null)
+    setMastery({})
+    setDue({})
+    const nextGrade = await readLearner()
+    if (modeUi(await loadMode()).music) startBgm()
+    else stopBgm()
+    await openGrade(nextGrade)
+  }
+
   useEffect(() => {
     initVoices()
     savedRef.current = (async () => {
       await migrateMastery()
-      const [savedLang, savedMode, savedGrade, savedName] = await Promise.all([
-        loadLang(),
-        loadMode(),
-        get('gabay:selectedGrade'),
-        get('gabay:studentName'),
-      ])
-      // A learner onboarded before the scope narrowed to Grades 4-6 can still
-      // have 1-3 stored; fall back rather than loading an empty catalog.
-      const storedGrade = Number(savedGrade)
-      const initialGrade = isSupportedGrade(storedGrade) ? storedGrade : DEFAULT_GRADE
-      if (storedGrade !== initialGrade) await set('gabay:selectedGrade', initialGrade)
-      setLangState(savedLang)
-      setModeState(savedMode)
-      setGrade(initialGrade)
-      setStudentName(savedName ?? '')
-      return initialGrade
+      setLangState(await loadLang())
+      await classSync.open().catch(() => {}) // the app works without it
+      return readLearner()
     })()
     savedRef.current.then(openGrade).catch(() => setLessonsState('error'))
     loadSoundPrefs()
@@ -144,6 +176,50 @@ export default function App() {
       window.removeEventListener('offline', off)
     }
   }, [])
+
+  // Share when the app opens and when the connection returns, and show what came back.
+  const studentId = account?.role === 'student' ? account.id : null
+  useEffect(() => {
+    if (studentId && online) classSync.share({ restore: true })
+  }, [studentId, online])
+  useEffect(() => {
+    if (account?.sharedAt) refreshLearning().catch(() => {})
+  }, [account?.sharedAt])
+
+  // What the teacher assigns or ends shows up while Lessons is open, and when the app
+  // comes back to the front.
+  const onLessons = screen === 'home' || screen === 'start'
+  useEffect(() => {
+    if (!studentId || !online || !onLessons) return undefined
+    const look = () => { if (!document.hidden) classSync.share() }
+    look()
+    const timer = setInterval(look, SHARE_MS)
+    document.addEventListener('visibilitychange', look)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', look)
+    }
+  }, [studentId, online, onLessons])
+
+  // Assignments are for the grade of the class, also while the student looks at another one.
+  const assignments = account?.assignments ?? NO_ASSIGNMENTS
+  useEffect(() => {
+    if (!assignments.length) return setAssigned(NO_ASSIGNMENTS)
+    let left = false
+    Promise.all([loadContentByGrade(account.grade), loadMasteryForGrade(account.grade)])
+      .then(([classLessons, scores]) => !left && setAssigned(myAssignments(assignments, classLessons, scores)))
+      .catch(() => {}) // the other lessons still work
+    return () => { left = true }
+  }, [assignments, mastery])
+
+  async function startAssigned({ lesson }) {
+    if (account.grade !== grade) { // so the answers count for the right grade
+      await set('gabay:selectedGrade', account.grade)
+      await handleGradeChanged(account.grade)
+    }
+    goBrief(lesson)
+  }
+  const fromTeacher = assigned.length > 0 && account ? { teacher: account.teacher, list: assigned, onStart: startAssigned } : null
 
   function changeLang(nextLang) {
     setLangState(nextLang)
@@ -244,8 +320,9 @@ export default function App() {
   }
 
   async function handleAnswered(ref, correct) {
-    await recordAnswer(ref, correct, grade)
+    await classSync.saveAnswer(ref, correct, grade)
     await refreshLearning(grade)
+    classSync.share() // not awaited: learning never waits for the laptop
   }
 
   async function handleGradeChanged(nextGrade, destination = 'home') {
@@ -257,9 +334,33 @@ export default function App() {
   }
 
   async function handleProfileGradeChanged(nextGrade) {
-    await clearMasteryForGrade(grade)
+    if (!studentId) await clearMasteryForGrade(grade) // an account keeps the progress of every grade
     await set('gabay:selectedGrade', nextGrade)
     await handleGradeChanged(nextGrade, 'progress')
+  }
+
+  function openAccount(page) {
+    setAccountPage(page)
+    setScreen('account')
+  }
+
+  function openDashboard(classId = null) {
+    setDashboardClass(classId)
+    setScreen('dashboard')
+  }
+
+  // The dashboard has no sound button, so it has no music either.
+  useEffect(() => {
+    if (screen !== 'dashboard') return undefined
+    stopBgm()
+    return () => { if (modeUi(mode).music) startBgm() }
+  }, [screen])
+
+  // "Continue without an account": the learner this device already had, or the setup.
+  async function continueWithoutAccount() {
+    const hasLearner = await classSync.openDevice()
+    if (hasLearner) await switchLearner()
+    setScreen(hasLearner ? 'home' : 'onboarding')
   }
 
   const modeCover = modeSwitch && (
@@ -282,7 +383,7 @@ export default function App() {
   // outside it, so none of the new styles can reach them (design-reference/RULES.md).
   return (
     <>
-      {screen === 'classroom3d' ? renderScreen() : <div className="sb-app">{offlineBanner}{renderScreen()}</div>}
+      {screen === 'classroom3d' ? renderScreen() : <div className="sb-app">{screen !== 'dashboard' && offlineBanner}{renderScreen()}</div>}
       {screen === 'classroom3d' && offlineBanner}
       {modeCover}
     </>
@@ -298,8 +399,10 @@ export default function App() {
             primeAudio()
             if (modeUi(mode).music) startBgm()
             await savedRef.current.catch(() => {}) // never the default grade for a moment
-            const name = await get('gabay:studentName')
-            setScreen(screenAfterSplash(name))
+            if (classSync.account()?.role === 'teacher') return openDashboard()
+            const next = screenAfterSplash(await get('gabay:studentName'))
+            if (next === 'onboarding') openAccount('role')
+            else setScreen(next)
           }}
         />
       )
@@ -318,10 +421,52 @@ export default function App() {
         />
       )
 
+    case 'account':
+      return (
+        <Account
+          key={accountPage}
+          lang={lang}
+          start={accountPage}
+          onBack={() => setScreen(['join', 'login', 'waiting'].includes(accountPage) ? 'progress' : 'splash')}
+          onDashboard={openDashboard}
+          onLearn={continueWithoutAccount}
+          onSwitched={switchLearner}
+          onStudent={(askMode) => setScreen(askMode ? 'choose-mode' : 'home')}
+        />
+      )
+
+    case 'dashboard':
+      return (
+        <Suspense fallback={<div className="sb-page" />}>
+          <Dashboard
+            lang={lang}
+            start={dashboardClass}
+            online={online}
+            onNewClass={() => openAccount('teacher-class')}
+            onSignedOut={() => openAccount('teacher-login')}
+            onLoggedOut={() => openAccount('role')}
+          />
+        </Suspense>
+      )
+
+    case 'choose-mode':
+      return (
+        <Onboarding
+          lang={lang}
+          account={{ name: studentName, grade }}
+          onDone={({ mode: selectedMode }) => {
+            saveMode(selectedMode)
+            changeMode(selectedMode)
+            setScreen('home')
+          }}
+        />
+      )
+
     case 'home':
     case 'start':
       return withNav('lessons', (
         <Lessons
+          fromTeacher={fromTeacher}
           lang={lang}
           competencies={lessons}
           lessonsState={lessonsState}
@@ -353,9 +498,11 @@ export default function App() {
         />
       ))
 
-    case 'brief':
+    case 'brief': {
+      const briefAssigned = assigned.find(({ ref }) => ref === active.ref)
       return withNav(briefOrigin === 'topics' && topicMode === 'practice' ? 'practice' : 'lessons', (
         <LessonBrief
+          fromTeacher={briefAssigned && account ? { teacher: account.teacher, one: briefAssigned } : null}
           online={online}
           lang={lang}
           competency={active}
@@ -369,6 +516,7 @@ export default function App() {
           soundButton={soundButton}
         />
       ))
+    }
 
     case 'classroom':
       return (
@@ -411,6 +559,12 @@ export default function App() {
     case 'progress':
       return withNav('profile', (
         <Progress
+          account={account?.role === 'student' ? account : null}
+          onAccount={openAccount}
+          onLoggedOut={async () => {
+            await switchLearner()
+            openAccount('role')
+          }}
           online={online}
           lang={lang}
           competencies={lessons}
@@ -434,6 +588,7 @@ export default function App() {
     default:
       return withNav('lessons', (
         <Lessons
+          fromTeacher={fromTeacher}
           lang={lang}
           competencies={lessons}
           lessonsState={lessonsState}
@@ -448,4 +603,8 @@ export default function App() {
       ))
   }
   }
+}
+
+function DashboardLost({ lang, onLoggedOut }) {
+  return <AcLost teacher tt={(key, vars) => t(key, lang, vars)} onRetry={() => window.location.reload()} onBack={onLoggedOut} />
 }

@@ -7,8 +7,9 @@ import { loadHistory } from '../lib/history.js'
 import { LANGS } from '../lib/lang.js'
 import { MODES, MODE_IDS } from '../lib/tutor-modes.js'
 import { makeT } from '../lib/i18n.js'
+import ClassCard from './ClassCard.jsx'
 import './Progress.css'
-import { isLessonCompleted, isLessonInProgress } from '../lib/progress.js'
+import { isLessonCompleted } from '../lib/progress.js'
 import { GRADES } from '../lib/grades.js'
 
 const DOMAIN_ROWS = [
@@ -30,14 +31,15 @@ const ACHIEVEMENT_DEFS = [
 const AWARDS_PER_ROW = 3
 
 // The streak and answers read last time. The tab opens with them, then reads them again,
-// so the numbers never start from 0.
+// so the numbers never start from 0. `who` keeps one student's numbers from the next.
 let lastRead = null
 const NO_HISTORY = []
 
 // The learner's profile: who, progress, achievements, settings.
-export default function Progress({ competencies, mastery, studentName = '', grade = 6, online = true, lang = 'taglish', onChangeGrade, onLang, mode = 'none', onMode, lessonsState = 'ready', soundButton = null }) {
+// account: who is logged in (lib/class-sync.js), or null.
+export default function Progress({ account = null, onAccount, onLoggedOut, competencies, mastery, studentName = '', grade = 6, online = true, lang = 'taglish', onChangeGrade, onLang, mode = 'none', onMode, lessonsState = 'ready', soundButton = null }) {
   const tt = makeT(lang)
-  const [saved, setSaved] = useState(lastRead) // { streak, history } | null while it loads the first time
+  const [saved, setSaved] = useState(lastRead?.who === account?.id ? lastRead : null) // { who, streak, history } | null while it loads the first time
   const [failed, setFailed] = useState(false)
   const [showAllAchievements, setShowAllAchievements] = useState(false)
   const [revealedAchievement, setRevealedAchievement] = useState(null)
@@ -49,11 +51,11 @@ export default function Progress({ competencies, mastery, studentName = '', grad
   useEffect(() => {
     let cancelled = false
     Promise.all([loadStreak(), loadHistory()]).then(([streak, history]) => {
-      lastRead = { streak, history }
+      lastRead = { who: account?.id, streak, history }
       if (!cancelled) setSaved(lastRead)
     }).catch(() => !cancelled && setFailed(true))
     return () => { cancelled = true }
-  }, [grade, mastery])
+  }, [grade, mastery, account?.id])
 
   const streak = saved?.streak ?? 0
   const history = saved?.history ?? NO_HISTORY
@@ -68,7 +70,6 @@ export default function Progress({ competencies, mastery, studentName = '', grad
   const average = answeredScores.length ? answeredScores.reduce((sum, value) => sum + value, 0) / answeredScores.length : 0
   const averagePct = Math.round(average * 100)
   const lessonsStarted = answered.size
-  const lessonsInProgress = competencies.filter((competency) => isLessonInProgress(answered.has(competency.ref), mastery[competency.ref] ?? 0)).length
   const nameSize = studentName.length > 20 ? 'is-long' : studentName.length > 11 ? 'is-mid' : ''
   const languageLabel = LANGS.find((language) => language.key === lang)?.label ?? 'English'
 
@@ -98,7 +99,6 @@ export default function Progress({ competencies, mastery, studentName = '', grad
   }, [competencies, domainProgress, history, mastery, streak])
   const unlockedAchievementCount = achievements.filter((achievement) => achievement.unlocked).length
   const shownAchievements = achievements.slice(0, showAllAchievements ? undefined : AWARDS_PER_ROW)
-  const achievementProgress = unlockedAchievementCount / ACHIEVEMENT_DEFS.length
 
   function togglePreference(section) {
     setPendingGrade(null)
@@ -122,7 +122,7 @@ export default function Progress({ competencies, mastery, studentName = '', grad
     {
       key: 'grade', icon: 'cap', tone: 'sun', label: tt('profile.gradeLevel'), value: tt('onboarding.gradeLabel', { grade }), listLabel: tt('profile.chooseGrade'),
       options: GRADES.map((optionGrade) => (
-        <SbChoice key={optionGrade} checked={optionGrade === grade} onClick={() => optionGrade !== grade && setPendingGrade(optionGrade)}>
+        <SbChoice key={optionGrade} checked={optionGrade === grade} onClick={() => optionGrade !== grade && (account ? onChangeGrade?.(optionGrade) : setPendingGrade(optionGrade))}>
           <span>{tt('onboarding.gradeLabel', { grade: optionGrade })}</span>
         </SbChoice>
       )),
@@ -154,7 +154,7 @@ export default function Progress({ competencies, mastery, studentName = '', grad
       <SbMathFloat />
       <div className="sb-hero is-cheek is-profile">
         <SbTopBar tt={tt} online={online}>{soundButton}</SbTopBar>
-        <SbHeroTitle title={studentName || tt('profile.learner')} size={nameSize} scene="wink">
+        <SbHeroTitle title={studentName || tt('profile.learner')} size={nameSize} pose="wave">
           <SbTag>{tt('onboarding.gradeLabel', { grade })}</SbTag>
         </SbHeroTitle>
       </div>
@@ -165,23 +165,16 @@ export default function Progress({ competencies, mastery, studentName = '', grad
           <>
             <SbCard as="section" tone="board" className="sb-profile-board" aria-labelledby="progress-title">
               <div className="sb-profile-overall">
-                <div>
-                  <h2 id="progress-title">{tt('profile.overall')}</h2>
-                  {lessonsStarted > 0 && <p>{tt('profile.overallNote')}</p>}
-                </div>
+                <h2 id="progress-title">{tt('profile.overall')}</h2>
                 <strong>{averagePct}%</strong>
               </div>
               <SbMasteryMeter score={average} label={tt('profile.overall')} showValue={false} />
               <ul className="sb-profile-stats" aria-label={tt('profile.learningSummary')}>
                 <li>
-                  <span>{tt('profile.currentStreak')}</span>
-                  <strong><SbIcon name="flame" size={26} />{tt(streak === 1 ? 'profile.dayCount' : 'profile.dayCountPlural', { count: streak })}</strong>
-                  {streak > 0 && <span>{tt('profile.keepGoing')}</span>}
+                  <strong><SbIcon name="flame" size={26} />{tt('profile.dayStreak', { count: streak })}</strong>
                 </li>
                 <li>
-                  <span>{tt('progress.lessonsHeading')}</span>
                   <strong><SbIcon name="book" size={26} />{tt(lessonsStarted === 1 ? 'profile.lessonCount' : 'profile.lessonCountPlural', { count: lessonsStarted })}</strong>
-                  <span>{tt('profile.inProgress', { count: lessonsInProgress })}</span>
                 </li>
               </ul>
             </SbCard>
@@ -195,9 +188,6 @@ export default function Progress({ competencies, mastery, studentName = '', grad
                 <SbButton variant="link" sound={false} onClick={() => setShowAllAchievements((showing) => !showing)} aria-expanded={showAllAchievements}>
                   {tt(showAllAchievements ? 'profile.showLess' : 'profile.viewAll')}
                 </SbButton>
-              </div>
-              <div className="sb-vine" role="progressbar" aria-label={tt('profile.achievementProgress')} aria-valuemin="0" aria-valuemax={ACHIEVEMENT_DEFS.length} aria-valuenow={unlockedAchievementCount}>
-                <i style={{ width: `${achievementProgress * 100}%` }} />
               </div>
               <div className="sb-profile-award-grid">
                 {shownAchievements.map((achievement, index) => {
@@ -228,6 +218,8 @@ export default function Progress({ competencies, mastery, studentName = '', grad
             </SbCard>
           </>
         )}
+
+        <ClassCard account={account} tt={tt} lang={lang} onOpen={onAccount} onLoggedOut={onLoggedOut} />
 
         <SbCard as="section" className="sb-profile-prefs" aria-labelledby="preferences-title">
           <h2 id="preferences-title">{tt('profile.settings')}</h2>
