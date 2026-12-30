@@ -1,0 +1,72 @@
+{
+  "sibo-wave": {
+    "frameWidth": 320,
+    "frameHeight": 320,
+    "frames": 12,
+    "frameMs": 95,
+    "loopMs": 1140
+  },
+  "sibo-listen": {
+    "frameWidth": 320,
+    "frameHeight": 320,
+    "frames": 12,
+    "frameMs": 110,
+    "loopMs": 1320
+  },
+  "sibo-read": {
+    "frameWidth": 320,
+    "frameHeight": 320,
+    "frames": 12,
+    "frameMs": 160,
+    "loopMs": 1920
+  },
+  "sibo-idea": {
+    "frameWidth": 320,
+    "frameHeight": 320,
+    "frames": 12,
+    "frameMs": 130,
+    "loopMs": 1560
+  },
+  "sibo-point": {
+    "frameWidth": 320,
+    "frameHeight": 320,
+    "frames": 12,
+    "frameMs": 105,
+    "loopMs": 1260
+  },
+  "sibo-celebrate": {
+    "frameWidth": 320,
+    "frameHeight": 320,
+    "frames": 12,
+    "frameMs": 90,
+    "loopMs": 1080
+  },
+  "sibo-idle": {
+    "frameWidth": 320,
+    "frameHeight": 320,
+    "frames": 12,
+    "frameMs": 170,
+    "loopMs": 2040
+  },
+  "sibo-calm": {
+    "frameWidth": 320,
+    "frameHeight": 320,
+    "frames": 12,
+    "frameMs": 230,
+    "loopMs": 2760
+  },
+  "sibo-geometry": {
+    "frameWidth": 320,
+    "frameHeight": 320,
+    "frames": 12,
+    "frameMs": 135,
+    "loopMs": 1620
+  },
+  "sibo-write": {
+    "frameWidth": 320,
+    "frameHeight": 320,
+    "frames": 12,
+    "frameMs": 105,
+    "loopMs": 1260
+  }
+}
