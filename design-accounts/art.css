@@ -1,0 +1,35 @@
+/* Sibo's repaired animations, icons and growing plant. Loaded after app.css. */
+.lv{scale:1.16;transform-origin:50% 88%}
+.lv.lv-s{scale:1.1}
+.lv-dom{padding:8%}
+.ac .lv-dom{padding:0}
+.ac-role img.lv{scale:1.04;margin-left:-14px}
+.lv-ic{width:36px;height:36px;object-fit:contain}
+.sb-app .sb-plant.lv-plant{object-fit:contain;translate:none!important}
+.sb-app .sb-mastery .sb-plant.lv-plant{width:30px;height:30px;margin:-8px -2px 0}
+.ac .ac-m .sb-plant.lv-plant{width:32px;height:32px;margin:-6px 0 0}
+/* the sprout behind Sibo: her green, and a slow sway */
+:is(.sb-scene-plant,.sb-stage-plant) path[fill="#8fabd6"],.ac-sprout path[fill="#8fabd6"]{fill:#7fd69b}
+:is(.sb-scene-plant,.sb-stage-plant) path[fill="#c6d5ec"],.ac-sprout path[fill="#c6d5ec"]{fill:#b4ecc0}
+:is(.sb-scene-plant,.sb-stage-plant) path[stroke],.ac-sprout path[stroke]{stroke:#1f7a4d}
+.sb-scene-plant,.ac-sprout{transform-origin:50% 100%;animation:lv-sway 5s ease-in-out infinite alternate}
+@keyframes lv-sway{from{rotate:-1.6deg}to{rotate:1.6deg}}
+/* pictures that styles draw */
+.sb-app .sb-class-title::after{background-image:url(art/gabo-write.webp);background-size:contain;scale:1.16;transform-origin:50% 90%}
+.sb-app .sb-brief-board .sb-brief-title::after{background-image:url(art/gabo-geometry.webp);background-size:contain;scale:1.16;transform-origin:50% 90%}
+.sb-app .sb-brief-entry p::before{background-image:url(art/gabo-point.webp);background-size:contain;scale:1.12}
+.sb-app .sb-game-review>div:first-child::before{background-image:url(art/gabo-idea.webp);background-size:contain;scale:1.12}
+.sb-app[data-gabo=quiet] .sb-class-title::after{background-image:url(art/gabo-read-still.webp)}
+.sb-app[data-gabo=right] .sb-class-title::after{background-image:url(art/gabo-celebrate.webp)}
+.sb-app[data-gabo=wrong] .sb-class-title::after{background-image:url(art/gabo-idea.webp)}
+.sb-app[data-gabo=calm] :is(.sb-class-title,.sb-brief-title)::after{background-image:url(art/gabo-calm-still.webp)}
+[data-mode=kalma] :is(.sb-scene-plant,.ac-sprout){animation:none}
+@media (prefers-reduced-motion:reduce){.sb-scene-plant,.ac-sprout{animation:none}}
+
+/* note from the teacher on the lesson page */
+.sb-app .sb-brief:has(.is-note) .sb-brief-board{padding-bottom:18px}
+.sb-app .sb-brief-main:has(.is-note){gap:16px;margin-top:16px}
+.sb-app .ac-from.is-note{margin:0}
+/* who are you */
+.ac-phone .ac-roles.is-short .ac-role{grid-template-columns:minmax(0,1fr) 168px}
+.ac-role b{font-size:31px}.ac-roles.is-short .ac-role img.lv{width:176px;height:176px;margin:0 0 -26px -14px}
