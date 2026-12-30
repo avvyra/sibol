@@ -56,16 +56,22 @@ Use the [QA matrix](docs/qa/Test-Cases.csv) and [defect log](docs/qa/Defect-Log.
 
 ### Optional: run Teacher Sibo with local AI
 
-Cached lessons and practice work without the AI hub. Fresh Gemma replies require a model host; **Gemma does not run on the phone**. If no AI provider is available, Sibo can show a bundled lesson explanation rather than answer the learner’s exact question. Voice features depend on the browser and device.
+Cached lessons and practice work without the AI hub. Fresh AI replies require a model host; **the model does not run on the phone**. If no AI provider is available, Sibo can show a bundled lesson explanation rather than answer the learner’s exact question. Voice features depend on the browser and device.
 
-On a compatible Apple Silicon Mac, load `google/gemma-4-e2b` in LM Studio and start its local server on port `1234`. Then run:
+Install [Ollama](https://ollama.com), leave it running (it listens on port `11434`), and download the model once:
+
+```sh
+ollama pull hf.co/aisingapore/Gemma-SEA-LION-v5-E2B-GGUF:Q4_K_M
+```
+
+Then run:
 
 ```sh
 npm run build
 node scripts/edge-hub.mjs
 ```
 
-Open `http://localhost:8787`, ask a new math question, and check that the reply is labeled as coming from the AI server. The Apple Silicon model build and native launcher are optional and are not needed for Windows QA.
+Open `http://localhost:8787`, ask a new math question, and check that the reply is labeled as coming from the AI server. The macOS launcher still starts LM Studio and has not been moved to Ollama, so start the hub by hand.
 
 ## School use and privacy
 

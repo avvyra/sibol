@@ -1,8 +1,8 @@
-// Edge AI hub (D-018): runs on the team's Mac next to LM Studio.
+// Edge AI hub (D-018): runs on the team's Mac next to Ollama (D-021).
 //
 //   node scripts/edge-hub.mjs        listens on 127.0.0.1:8787 (EDGE_HUB_HOST to change)
 //
-// - POST /api/tutor  -> api/tutor.js with TUTOR_BACKEND=edge (Gemma 4 E2B via LM Studio)
+// - POST /api/tutor  -> api/tutor.js with TUTOR_BACKEND=edge (SEA-LION v5 E2B via Ollama)
 // - POST /api/tts    -> api/tts.js (ElevenLabs when TTS_PROVIDER=elevenlabs). Billed per
 //                       character, so requests arriving through the tunnel must carry an allowed
 //                       Origin header and share an hourly cap (EDGE_TTS_MAX_PER_HOUR, default 300).
@@ -15,7 +15,7 @@
 //                       model with no internet (or for every host when EDGE_SERVE_APP=1). Requests that arrive through the
 //                       tunnel (any other Host) reach the two API routes and nothing else.
 //
-// LM Studio itself stays on 127.0.0.1:1234 and is never exposed. Origin allow-listing,
+// Ollama itself stays on 127.0.0.1:11434 and is never exposed. Origin allow-listing,
 // size caps and rate limiting come from api/_shared.js guard(); allow the deployed PWA
 // with QUESTION_CORS_ORIGINS=https://your-pwa.example (comma-separated).
 
@@ -185,7 +185,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`Edge hub on http://${HOST}:${PORT}  (TUTOR_BACKEND=${process.env.TUTOR_BACKEND})`)
-  console.log(`LM Studio expected at ${process.env.EDGE_LLM_URL || 'http://127.0.0.1:1234'}`)
+  console.log(`Ollama expected at ${process.env.EDGE_LLM_URL || 'http://127.0.0.1:11434'}`)
   console.log(`Allowed cross-origin PWA: ${process.env.QUESTION_CORS_ORIGINS || '(none; same-origin only)'}`)
   checkVoice()
   checkClassroom()

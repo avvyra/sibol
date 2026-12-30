@@ -15,8 +15,8 @@
 //
 // Edge backend (D-018): TUTOR_BACKEND=edge (read per request) answers from a model
 // served on the team's own machine instead of Vertex. Env vars:
-//   EDGE_LLM_URL           OpenAI-compatible server, default http://127.0.0.1:1234 (LM Studio)
-//   EDGE_MODEL             default google/gemma-4-e2b
+//   EDGE_LLM_URL           OpenAI-compatible server, default http://127.0.0.1:11434 (Ollama)
+//   EDGE_MODEL             default hf.co/aisingapore/Gemma-SEA-LION-v5-E2B-GGUF:Q4_K_M
 //   EDGE_TIMEOUT_MS        upstream timeout, default 20000
 // The upstream server must never be exposed directly; only this handler is.
 //
@@ -88,16 +88,16 @@ function placeholder() {
 }
 
 // Edge backend: one chat completion against an OpenAI-compatible local server.
-// reasoning_effort 'none' is required for Gemma 4 on LM Studio: without it every
-// token goes to reasoning_content and the visible content comes back empty.
+// reasoning_effort 'none' keeps Gemma 4 based models from spending every token on
+// hidden reasoning and returning empty content.
 async function edgeComplete(system, question) {
-  const base = (process.env.EDGE_LLM_URL || 'http://127.0.0.1:1234').replace(/\/+$/, '')
+  const base = (process.env.EDGE_LLM_URL || 'http://127.0.0.1:11434').replace(/\/+$/, '')
   const timeoutMs = Number(process.env.EDGE_TIMEOUT_MS) || 20_000
   const response = await fetch(`${base}/v1/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: process.env.EDGE_MODEL || 'google/gemma-4-e2b',
+      model: process.env.EDGE_MODEL || 'hf.co/aisingapore/Gemma-SEA-LION-v5-E2B-GGUF:Q4_K_M',
       temperature: 0.4,
       max_tokens: 300,
       reasoning_effort: 'none',

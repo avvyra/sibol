@@ -5,7 +5,7 @@
 // Sends one question per mode and language to the hub's /api/tutor, runs the reply
 // through applyMode() exactly as the app does (src/lib/tutor-chain.js), and checks
 // the per-mode rules from docs/TUTOR_MODES.md. Every request goes to the hub on this
-// Mac, and the hub only talks to LM Studio on 127.0.0.1, so running this with Wi-Fi
+// Mac, and the hub only talks to Ollama on 127.0.0.1, so running this with Wi-Fi
 // off is the zero-connectivity test (docs/EDGE_RUNBOOK.md).
 //
 // The hub rate-limits /api/tutor to 10 requests a minute per client; this sends 8.

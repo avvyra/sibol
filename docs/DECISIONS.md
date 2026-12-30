@@ -115,7 +115,7 @@ Format: lightweight ADRs. Newest at the bottom. Status is one of Accepted, Propo
 
 ## D-018: Pivot to an edge AI hub: the model runs on a local laptop, phones use it over the local network
 
-- **Status:** Accepted (2026-10-10, team lead: "we are pivoting to edge AI"; server LM Studio, model Gemma 4 E2B)
+- **Status:** Accepted (2026-10-10, team lead: "we are pivoting to edge AI"; server LM Studio, model Gemma 4 E2B). Server and model default superseded by D-021.
 - **Context:** On the iPhone 13 (Safari 27.0.1, iOS 27 beta) the in-browser route failed: Gemma 4 E2B's download page was killed at about 13 to 20%, and Gemma 3 1B (WebLLM) loaded but the page then crashed ("This webpage was reloaded because a problem occurred"). WebGPU on the phone reports a 683 MB maximum buffer. All iOS browsers share WebKit's per-page limits; a native app was judged too large for the deadline.
 - **Decision:** Inference runs on a local edge device, this MacBook (Apple Silicon, 16 GB), in **LM Studio** with **Gemma 4 E2B** (`google/gemma-4-e2b`, MLX 4-bit, 4.37 GB, context 8192), listening on `127.0.0.1:1234` only. A small gateway, `scripts/edge-hub.mjs` (127.0.0.1:8787), imports `api/tutor.js` with `TUTOR_BACKEND=edge`, so the server builds the prompt from the bundled curriculum and the usual `guard()` origin allow-list, size cap and rate limit apply. The deployed PWA (any phone, iOS or Android) reaches the gateway through an **ngrok static domain**; only `/api/tutor` and `/api/ping` are reachable that way. The Mac's own browser at `http://localhost:8787` gets the app and the model with **no internet** (hybrid: the model always runs locally; other devices need the internet to reach it). The hackathon briefing lists Edge AI, Offline AI, and AI on laptops as in scope.
 - **Why not expose LM Studio directly:** a public tunnel to its raw chat-completions API would be an open model proxy for anyone with the URL.
@@ -139,6 +139,13 @@ Format: lightweight ADRs. Newest at the bottom. Status is one of Accepted, Propo
 - **Decision:** Accounts are optional. The edge hub (D-018) keeps them in one SQLite file, `~/.sibol/classroom.db`, using Node's own `node:sqlite`. "Continue without an account" stays the same app and never calls `/api/classroom`.
 - **Safeguards:** Only a name, class, PIN hash, mastery, answers, streak, last active time and assignments are stored for a student. A teacher approves each student after a parent or guardian agreed. PINs and passwords are salted `scrypt` hashes, and only a hash of each login token is kept. Requests through a tunnel are refused. Removing a student deletes their data on the laptop, but not in backup files made earlier.
 - **Consequences:** The hub needs Node 22.13 or newer. Phones must open SIBOL from the laptop's own address (`EDGE_HUB_HOST=0.0.0.0` and `EDGE_SERVE_APP=1`), which is plain HTTP on the classroom Wi-Fi: someone on that Wi-Fi who records traffic could read a PIN. A 4-digit PIN protects against classmates, not against someone who copies the database file, so the laptop itself must be kept safe.
+
+## D-021: Ollama replaces LM Studio on the edge hub
+
+- **Status:** Accepted (2026-12-30, team assignment)
+- **Decision:** The edge hub calls **Ollama** on `127.0.0.1:11434` through its OpenAI-compatible API. The default model is `hf.co/aisingapore/Gemma-SEA-LION-v5-E2B-GGUF:Q4_K_M`, a Gemma 4 E2B derivative. `EDGE_LLM_URL` and `EDGE_MODEL` still override both.
+- **Checked on a Windows laptop (2026-12-30):** English and Filipino questions answered through the hub. Teacher review of the answers is still needed.
+- **Consequences:** D-018's hub design is unchanged. The macOS launcher and setup script still use LM Studio and need to be moved or retired. Earlier benchmarks and the Wi-Fi-off log were measured on LM Studio and do not describe this setup.
 
 ---
 

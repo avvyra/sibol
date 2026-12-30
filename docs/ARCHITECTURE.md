@@ -131,11 +131,11 @@ Phone or Mac browser (PWA)
   -> POST {edge base}/api/tutor { question, ref, lang, mode }         src/lib/edge-llm.js
      -> ngrok static domain (phones) or http://localhost:8787 (the Mac itself, no internet)
         -> scripts/edge-hub.mjs on 127.0.0.1:8787                      imports api/tutor.js
-           -> LM Studio 127.0.0.1:1234, model google/gemma-4-e2b       reasoning_effort "none" required
+           -> Ollama 127.0.0.1:11434, model hf.co/aisingapore/Gemma-SEA-LION-v5-E2B-GGUF:Q4_K_M       reasoning_effort "none" required
 ```
 
 - The edge base is resolved in this order: `pref:edgeBase` (IndexedDB), `VITE_EDGE_BASE`, same origin when the page is on `localhost` or `127.0.0.1`; if none applies the edge provider is skipped.
-- The hub serves the built app (`dist/`) only to local hosts. Requests that arrive through the tunnel can reach `/api/tutor`, `/api/ping` and `/api/tts` and nothing else. LM Studio is never exposed. Because `/api/tts` is billed per character, tunnelled calls must also carry an allowed `Origin` header and share an hourly cap (`EDGE_TTS_MAX_PER_HOUR`, default 300).
+- The hub serves the built app (`dist/`) only to local hosts. Requests that arrive through the tunnel can reach `/api/tutor`, `/api/ping` and `/api/tts` and nothing else. Ollama is never exposed. Because `/api/tts` is billed per character, tunnelled calls must also carry an allowed `Origin` header and share an hourly cap (`EDGE_TTS_MAX_PER_HOUR`, default 300).
 - `/api/tutor` runs with `TUTOR_BACKEND=edge`, builds the prompt on the server from the curriculum entry (`buildTutorPrompt` in `src/lib/tutor-prompt.js`), and uses the usual `guard()` origin allow-list (`QUESTION_CORS_ORIGINS` must list the deployed PWA origin) and rate limit.
 - Edge requests send `ngrok-skip-browser-warning: 1`, which the server allows in CORS.
 

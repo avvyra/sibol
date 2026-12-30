@@ -2,11 +2,11 @@
 //
 //   node scripts/bench-edge.mjs [--runs 3] [--hub http://127.0.0.1:8787] [--out file.json]
 //
-// Part 1 talks straight to LM Studio with the exact prompt and settings that
+// Part 1 talks straight to Ollama with the exact prompt and settings that
 // api/tutor.js sends (compact prompt, temperature 0.4, max_tokens 300,
 // reasoning_effort 'none'), but streamed, so time to first token and decode speed
 // can be measured. Token counts come from the server's usage field, not estimates.
-// Part 2 times the real request path (hub /api/tutor, then LM Studio), one request
+// Part 2 times the real request path (hub /api/tutor, then Ollama), one request
 // per mode and language, which stays under the hub's 10-per-minute rate limit.
 //
 // Numbers are only valid for the machine this runs on. They say nothing about a
@@ -24,8 +24,8 @@ const arg = (name, fallback) => {
 }
 const RUNS = Number(arg('runs', 3))
 const HUB = arg('hub', 'http://127.0.0.1:8787').replace(/\/$/, '')
-const LLM = (process.env.EDGE_LLM_URL || 'http://127.0.0.1:1234').replace(/\/$/, '')
-const MODEL = process.env.EDGE_MODEL || 'google/gemma-4-e2b'
+const LLM = (process.env.EDGE_LLM_URL || 'http://127.0.0.1:11434').replace(/\/$/, '')
+const MODEL = process.env.EDGE_MODEL || 'hf.co/aisingapore/Gemma-SEA-LION-v5-E2B-GGUF:Q4_K_M'
 const OUT = arg('out')
 
 const REF = '4NA-IIe-1'
@@ -54,7 +54,7 @@ async function streamOnce(mode, lang) {
       ],
     }),
   })
-  if (!res.ok) throw new Error(`LM Studio ${res.status}`)
+  if (!res.ok) throw new Error(`Ollama ${res.status}`)
   let firstToken = null
   let usage = null
   let text = ''

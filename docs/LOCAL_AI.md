@@ -1,6 +1,6 @@
 # Local AI — on-device open-source model for the offline tutor
 
-**Superseded for the demo by D-018:** Gemma 4 E2B now runs on the team's laptop in LM Studio (MLX), not in the phone's browser; the in-browser attempts on the iPhone 13 failed. This file is the research snapshot that led there (`docs/DECISIONS.md` D-016 to D-018). The other models below are earlier candidates and fallbacks. The product is an offline-first tutor, and the model must serve that goal.
+**Superseded for the demo by D-018:** Gemma 4 E2B now runs on the team's laptop in Ollama (D-021), not in the phone's browser; the in-browser attempts on the iPhone 13 failed. This file is the research snapshot that led there (`docs/DECISIONS.md` D-016 to D-018). The other models below are earlier candidates and fallbacks. The product is an offline-first tutor, and the model must serve that goal.
 
 Status: research snapshot, 2026-10-09. Nothing here has been verified on a real iPhone. Model facts below were gathered by a separate research session and have not been independently re-checked. **Re-verify any fact that decides a purchase, license, or ship decision.**
 

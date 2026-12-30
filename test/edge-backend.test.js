@@ -78,9 +78,9 @@ test('edge request uses the documented defaults and reasoning_effort "none"', as
 
   assert.equal(calls.length, 1)
   const [call] = calls
-  assert.equal(call.url, 'http://127.0.0.1:1234/v1/chat/completions')
+  assert.equal(call.url, 'http://127.0.0.1:11434/v1/chat/completions')
   assert.equal(call.init.method, 'POST')
-  assert.equal(call.body.model, 'google/gemma-4-e2b')
+  assert.equal(call.body.model, 'hf.co/aisingapore/Gemma-SEA-LION-v5-E2B-GGUF:Q4_K_M')
   assert.equal(call.body.temperature, 0.4)
   assert.equal(call.body.max_tokens, 300)
   // Without this Gemma 4 spends every token on reasoning and returns empty content.
@@ -127,7 +127,7 @@ test('an upstream error becomes 502 and the upstream text is not echoed', async 
 
 test('a network failure (server down) becomes 502 edge_failed', async () => {
   stubFetch(() => {
-    throw new TypeError('fetch failed: connect ECONNREFUSED 127.0.0.1:1234')
+    throw new TypeError('fetch failed: connect ECONNREFUSED 127.0.0.1:11434')
   })
   const res = mockResponse()
   await handler(mockRequest(VALID), res)
