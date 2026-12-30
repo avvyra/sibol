@@ -40,21 +40,13 @@
 
 html,
 body,
-.phone-chassis,
-.phone-screen-bezel,
 #root {
   height: 100%;
 }
 
-/* Mobile: wrappers are transparent pass-through containers */
-.phone-chassis,
-.phone-screen-bezel {
-  width: 100%;
-}
-
 /* Keep the floating sound control at the app's lower-right edge.
-   `#root` is the fixed-position containing block on the desktop phone-frame
-   mockup (>=500px, see below), so this must anchor to ITS edge, not `100vw` —
+   `#root` is the fixed-position containing block on wide screens
+   (>=500px, see below), so this must anchor to ITS edge, not `100vw` —
    `vw` units measure the real browser viewport regardless of which ancestor
    establishes the containing block, so a vw-based offset used to push this
    past #root's edge and get clipped by its overflow:hidden. */
@@ -112,87 +104,21 @@ body {
   position: relative;
 }
 
-/* Phone frame mockup — desktop/tablet only */
+/* Wide screens: the same phone-width column, centered and as tall as the window. */
 @media (min-width: 500px) {
   body {
     display: flex;
-    align-items: center;
     justify-content: center;
-    min-height: 100vh;
-    padding: 48px 0;
-    background-color: #2a2a2e;
-    background-image:
-      radial-gradient(ellipse at 30% 20%, rgba(80, 60, 40, 0.4) 0%, transparent 55%),
-      radial-gradient(ellipse at 70% 80%, rgba(40, 60, 80, 0.3) 0%, transparent 55%);
   }
 
-  /* Phone chassis outer shell */
-  .phone-chassis {
-    position: relative;
-    width: fit-content;
-    height: fit-content;
-    border-radius: 58px;
-    background: linear-gradient(160deg, #3a3a3e 0%, #1c1c1f 40%, #2a2a2e 100%);
-    padding: 14px 10px;
-    box-shadow:
-      0 0 0 1px rgba(255,255,255,0.08),
-      0 32px 80px rgba(0, 0, 0, 0.6),
-      0 8px 20px rgba(0, 0, 0, 0.4),
-      inset 0 1px 0 rgba(255,255,255,0.12),
-      inset 0 -1px 0 rgba(0,0,0,0.4);
-    flex-shrink: 0;
-  }
-
-  .phone-screen-bezel {
-    width: fit-content;
-    height: fit-content;
-  }
-
-  /* Side buttons */
-  .phone-chassis::before {
-    content: '';
-    position: absolute;
-    right: -4px;
-    top: 120px;
-    width: 4px;
-    height: 70px;
-    background: linear-gradient(180deg, #3a3a3e 0%, #2a2a2e 100%);
-    border-radius: 0 3px 3px 0;
-    box-shadow: 0 30px 0 #2a2a2e, 0 32px 0 #3a3a3e, 0 62px 0 #2a2a2e, 0 64px 0 #3a3a3e;
-  }
-
-  /* Volume buttons */
-  .phone-chassis::after {
-    content: '';
-    position: absolute;
-    left: -4px;
-    top: 100px;
-    width: 4px;
-    height: 40px;
-    background: linear-gradient(180deg, #3a3a3e 0%, #2a2a2e 100%);
-    border-radius: 3px 0 0 3px;
-    box-shadow: 0 52px 0 #2a2a2e, 0 54px 0 #3a3a3e, 0 95px 0 #2a2a2e, 0 97px 0 #3a3a3e;
-  }
-
-  /* Inner bezel */
-  .phone-screen-bezel {
-    border-radius: 46px;
-    overflow: hidden;
-    background: #000;
-    box-shadow:
-      inset 0 0 0 1px rgba(0,0,0,0.8),
-      0 0 0 1px rgba(255,255,255,0.04);
-  }
-
+  /* The transform makes this the containing block of the fixed menu and dialogs,
+     so they stay inside the column. */
   #root {
-    width: 430px;
-    height: min(932px, calc(100dvh - 112px));
-    border-radius: 46px;
-    overflow: hidden;
     position: relative;
     flex-shrink: 0;
+    width: 430px;
+    overflow: hidden;
     transform: translateZ(0);
-    display: block;
   }
 
   .gb-shell {
@@ -520,9 +446,9 @@ body {
   }
 }
 
-/* Phone-frame context: fix vw-based widths, natural top-down flow */
+/* Phone-width column on wide screens: fix vw-based widths, natural top-down flow */
 @media (min-width: 500px) {
-  /* bg-image must fill the full frame even when content is shorter */
+  /* bg-image must fill the full column even when content is shorter */
   .splash-page {
     height: 100%;
     min-height: unset;
@@ -574,16 +500,6 @@ body {
 body:not(:has(.splash-page)) {
   background-color: var(--gb-background);
   background-image: none;
-}
-
-/* On desktop phone-frame view, keep the dark chassis background regardless of screen */
-@media (min-width: 500px) {
-  body:not(:has(.splash-page)) {
-    background-color: #2a2a2e;
-    background-image:
-      radial-gradient(ellipse at 30% 20%, rgba(80, 60, 40, 0.4) 0%, transparent 55%),
-      radial-gradient(ellipse at 70% 80%, rgba(40, 60, 80, 0.3) 0%, transparent 55%);
-  }
 }
 
 body:not(:has(.splash-page)) .gb-shell,

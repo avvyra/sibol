@@ -2,11 +2,9 @@
    it. Design: design-accounts/accounts.css. The fields, the ticket and the small gray text
    come from Account.css. */
 
-/* The dashboard uses the whole window: no phone frame around it (src/index.css). */
-body:has(.ac-dash) { display: block; min-height: 0; padding: 0; background: #fff9ec; }
-body:has(.ac-dash) :is(.phone-chassis, .phone-screen-bezel, #root) { width: 100%; height: 100%; padding: 0; border-radius: 0; background: none; box-shadow: none; transform: none; }
-body:has(.ac-dash) .phone-chassis::before,
-body:has(.ac-dash) .phone-chassis::after { content: none; }
+/* The dashboard uses the whole window, not the phone-width column (src/index.css). */
+body:has(.ac-dash) { display: block; background: #fff9ec; }
+body:has(.ac-dash) #root { width: 100%; transform: none; }
 
 .sb-app .ac-dash :is(h1, h2, h3) { line-height: 1.15; letter-spacing: 0; text-wrap: wrap; font-weight: 700; }
 .sb-app .ac-dash .sb-btn.is-mini { min-height: 44px; padding: 0 16px; font-size: 17px; }

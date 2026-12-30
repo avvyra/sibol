@@ -8,7 +8,7 @@
 
 /* ---------- Page ---------- */
 /* One screen: the page color, the reading font, and its own scrolling, which the
-   phone frame on wide screens needs. */
+   column on wide screens needs. */
 .sb-app .sb-page {
   height: 100%;
   overflow: hidden auto;

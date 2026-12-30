@@ -11,7 +11,7 @@ Target device (D-017): an iPhone 13 (390 x 844 pt screen) running the app as an 
 1. **Friendly neo-brutalist.** Thick dark outlines, hard offset shadows, rounded pills, flat pastel fills. Playful but legible.
 2. **One mascot, one voice.** The mascot image is "Nova" (`src/assets/nova.png`, alt text "Nova"); the tutor persona is "Teacher". Replies are warm, short, plain text.
 3. **Drawn, not emoji.** Icons and doodles are inline SVG with the same outline color, so they survive text or emoji stripping (comment in `Primitives.jsx`).
-4. **Mobile column first.** A phone-width column (max 440 px). On screens 500 px and wider the app sits inside a decorative phone frame; on a real phone the frame wrappers are transparent.
+4. **Mobile column first.** A phone-width column (max 440 px). On screens 500 px and wider it is a centered 430 px column, as tall as the window.
 5. **Offline-safe visuals.** Everything shown must work with the network off. Fonts are the known exception (section 7).
 6. **Three languages.** Every learner-facing string exists in English, Tagalog and Taglish and goes through `t()`.
 
@@ -209,7 +209,7 @@ The full file-by-file build map is in `mockups/hiyang/DESIGN.md` ("Build map"); 
 
 | Topic | Files |
 |---|---|
-| Tokens, base components, motion, phone frame | `src/index.css`, `tailwind.config.js` |
+| Tokens, base components, motion, page column | `src/index.css`, `tailwind.config.js` |
 | Shared UI | `src/ui/Primitives.jsx`, `Mascot.jsx`, `StepScaffold.jsx`, `BottomNav.jsx`, `SoundToggle.jsx`, `Icons.jsx` |
 | Screens and their styles | `src/screens/*.jsx`, `*.css` |
 | Fonts and meta | `index.html` |
