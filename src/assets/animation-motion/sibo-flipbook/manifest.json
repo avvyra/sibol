@@ -1,0 +1,92 @@
+{
+  "wave": {
+    "name": "sibo-wave.webp",
+    "ms": 85,
+    "frames": 16,
+    "width": 320,
+    "height": 320,
+    "columns": 4,
+    "rows": 4
+  },
+  "listen": {
+    "name": "sibo-listen.webp",
+    "ms": 105,
+    "frames": 16,
+    "width": 320,
+    "height": 320,
+    "columns": 4,
+    "rows": 4
+  },
+  "read": {
+    "name": "sibo-read.webp",
+    "ms": 125,
+    "frames": 16,
+    "width": 320,
+    "height": 320,
+    "columns": 4,
+    "rows": 4
+  },
+  "idea": {
+    "name": "sibo-idea.webp",
+    "ms": 110,
+    "frames": 16,
+    "width": 320,
+    "height": 320,
+    "columns": 4,
+    "rows": 4
+  },
+  "point": {
+    "name": "sibo-point.webp",
+    "ms": 95,
+    "frames": 16,
+    "width": 320,
+    "height": 320,
+    "columns": 4,
+    "rows": 4
+  },
+  "celebrate": {
+    "name": "sibo-celebrate.webp",
+    "ms": 80,
+    "frames": 16,
+    "width": 320,
+    "height": 320,
+    "columns": 4,
+    "rows": 4
+  },
+  "idle": {
+    "name": "sibo-idle.webp",
+    "ms": 125,
+    "frames": 16,
+    "width": 320,
+    "height": 320,
+    "columns": 4,
+    "rows": 4
+  },
+  "calm": {
+    "name": "sibo-calm.webp",
+    "ms": 160,
+    "frames": 16,
+    "width": 320,
+    "height": 320,
+    "columns": 4,
+    "rows": 4
+  },
+  "geometry": {
+    "name": "sibo-geometry.webp",
+    "ms": 105,
+    "frames": 16,
+    "width": 320,
+    "height": 320,
+    "columns": 4,
+    "rows": 4
+  },
+  "write": {
+    "name": "sibo-write.webp",
+    "ms": 90,
+    "frames": 16,
+    "width": 320,
+    "height": 320,
+    "columns": 4,
+    "rows": 4
+  }
+}
