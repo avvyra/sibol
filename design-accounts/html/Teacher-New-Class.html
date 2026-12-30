@@ -1,0 +1,13 @@
+<!-- Teacher: make a class. For wording, order and class names only. {{ }}, sc-if and sc-for are the design tool, not React. -->
+<main class="sb-app ac ac-phone is-mint"><div class="ac-sky"><header class="ac-sky-top"><a class="sb-icon-btn sb-back" href="Teacher-Register" aria-label="Back"><svg class="sb-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></a><span class="ac-brand"><img src="src/assets/gabo/gabo-head.webp" alt="">SIBOL</span></header>
+<div class="ac-hello"><div><h1>Make your class</h1><p class="ac-say">You can add more later.</p></div><div class="ac-gabo"><img src="src/assets/gabo/gabo-star-pose.webp" alt=""></div></div></div>
+<div class="ac-form"><div><p class="ac-label" id="gl">Grade</p><div class="sb-grades" role="radiogroup" aria-labelledby="gl" style="margin-top: 8px"><sc-for list="{{grades}}" as="g" hint-placeholder-count="3"><label class="sb-grade {{g.tone}}"><input type="radio" name="grade" checked="{{g.on}}" onChange="{{g.pick}}"><span>Grade</span><b>{{g.n}}</b></label></sc-for></div></div><div class="ac-field"><label for="sec">Section name</label><div class="ac-input "><svg class="sb-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/></svg><input id="sec" value="{{sec}}" onChange="{{setSec}}" maxlength="24" placeholder="Example: Sampaguita"></div></div><div class="ac-end"><sc-if value="{{ok}}" hint-placeholder-val="{{ false }}"><a class="sb-btn is-primary is-full" href="Teacher-Class-Ready">Make class</a></sc-if><sc-if value="{{no}}" hint-placeholder-val="{{ true }}"><button type="button" class="sb-btn is-primary is-full" disabled="{{ true }}">Make class</button></sc-if></div></div></main>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { g: 4, sec: '' };
+  set = (k, f) => (e) => this.setState({ [k]: f ? f(e.target.value) : e.target.value });
+
+  renderVals() { const s = this.state; return { ...s, setSec: this.set('sec'), grades: [[4, 'is-sun'], [5, 'is-cheek'], [6, 'is-mint']].map(([n, tone]) => ({ n, tone, on: s.g === n, pick: () => this.setState({ g: n }) })), ok: !!s.sec.trim(), no: !s.sec.trim() }; }
+}
+</script>
