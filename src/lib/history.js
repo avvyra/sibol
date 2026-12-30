@@ -37,7 +37,7 @@ export async function loadHistory() {
   return reviewable
 }
 
-// entry: { ref, q, your, answer, correct, feedback, source }
+// entry: { ref, q, your, answer, correct, feedback, source, quiz? }
 export async function recordAttempt(entry) {
   if (!isReviewableAttempt(entry)) return
   const h = await loadHistory()

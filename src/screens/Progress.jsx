@@ -11,6 +11,7 @@ import ClassCard from './ClassCard.jsx'
 import './Progress.css'
 import { isLessonCompleted, isLessonInProgress } from '../lib/progress.js'
 import { GRADES } from '../lib/grades.js'
+import { hasPerfectQuiz } from '../lib/achievements.js'
 
 const DOMAIN_ROWS = [
   { key: 'measurement', label: 'Measurement & Geometry', tone: 'blue', matches: /measurement|geometry/i },
@@ -268,26 +269,6 @@ export default function Progress({ account = null, onAccount, onLoggedOut, compe
       )}
     </main>
   )
-}
-
-function hasPerfectQuiz(history, currentRefs) {
-  let activeRef = null
-  let correctRun = 0
-  for (const attempt of history) {
-    if (!currentRefs.has(attempt.ref)) continue
-    if (!attempt.correct) {
-      activeRef = null
-      correctRun = 0
-      continue
-    }
-    if (attempt.ref === activeRef) correctRun += 1
-    else {
-      activeRef = attempt.ref
-      correctRun = 1
-    }
-    if (correctRun >= 5) return true
-  }
-  return false
 }
 
 // The achievement drawings of the first version, copied unchanged.

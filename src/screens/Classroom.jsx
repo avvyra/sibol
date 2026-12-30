@@ -81,6 +81,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
   const askRef = useRef(null)
   const replyRef = useRef(null)
   const contentEndRef = useRef(null)
+  const quizRef = useRef(Date.now()) // tags this quiz's answers (lib/achievements.js)
   useKeyboardSpace(pageRef)
 
   // --- Teacher Gabo live tutor ---
@@ -236,7 +237,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
     if (ok) setCorrectCount((n) => n + 1)
     const entry = { n: idx + 1, q: locItem.q, your: input.trim(), answer: item.answer, correct: ok, solution: locItem.solution }
     setAnswers((a) => [...a, entry])
-    recordAttempt({ ref: item.ref ?? c.ref, q: locItem.q, your: input.trim(), answer: item.answer, correct: ok, feedback: ok ? f.headline : f.body, source: item.source ?? questionSource })
+    recordAttempt({ ref: item.ref ?? c.ref, q: locItem.q, your: input.trim(), answer: item.answer, correct: ok, feedback: ok ? f.headline : f.body, source: item.source ?? questionSource, quiz: quizRef.current })
     onAnswered(c.ref, ok)
   }
 
@@ -264,6 +265,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
   }
 
   function restart() {
+    quizRef.current = Date.now()
     setIdx(0)
     answer.clear()
     setFb(null)

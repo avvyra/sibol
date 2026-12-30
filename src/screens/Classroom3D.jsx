@@ -78,6 +78,7 @@ export default function Classroom3D({ competency, questions, questionSource = 'b
   const [transcribing, setTranscribing] = useState(false)
   const [micError, setMicError] = useState(false)
   const recRef = useRef(null)
+  const quizRef = useRef(Date.now()) // tags this quiz's answers (lib/achievements.js)
 
   const item = c.items[idx]
   const itemOptions = choiceOptions(item)
@@ -292,7 +293,7 @@ export default function Classroom3D({ competency, questions, questionSource = 'b
     sfx(ok ? 'correct' : 'wrong')
     if (ok) setCorrectCount((n) => n + 1)
     setAnswers((a) => [...a, { q: locItem.q, your: input.trim(), answer: item.answer, correct: ok, solution: locItem.solution }])
-    recordAttempt({ ref: item.ref ?? c.ref, q: locItem.q, your: input.trim(), answer: item.answer, correct: ok, feedback: ok ? f.headline : f.body, source: item.source ?? questionSource })
+    recordAttempt({ ref: item.ref ?? c.ref, q: locItem.q, your: input.trim(), answer: item.answer, correct: ok, feedback: ok ? f.headline : f.body, source: item.source ?? questionSource, quiz: quizRef.current })
     onAnswered(c.ref, ok)
     speak(ok ? f.headline : `${f.headline} ${plain(f.body)}`, { lang, mode })
     sceneRef.current?.markBoard(ok)
