@@ -54,6 +54,10 @@
       "fil": "Ang 45° ay acute angle.",
       "taglish": "Ang 45° ay acute angle."
     },
+    "worked_example_figure": {
+      "angle": 45,
+      "turn": 20
+    },
     "items": [
       {
         "q": {
@@ -79,6 +83,10 @@
           "path": "src/curriculum/teaching-overrides.json",
           "item": 1,
           "review": "needs-teacher-review"
+        },
+        "figure": {
+          "angle": 60,
+          "turn": 200
         }
       },
       {
@@ -105,6 +113,10 @@
           "path": "src/curriculum/teaching-overrides.json",
           "item": 2,
           "review": "needs-teacher-review"
+        },
+        "figure": {
+          "angle": 20,
+          "turn": 115
         }
       },
       {
@@ -131,6 +143,10 @@
           "path": "src/curriculum/teaching-overrides.json",
           "item": 3,
           "review": "needs-teacher-review"
+        },
+        "figure": {
+          "angle": 85,
+          "turn": 310
         }
       },
       {
@@ -157,6 +173,10 @@
           "path": "src/curriculum/teaching-overrides.json",
           "item": 4,
           "review": "needs-teacher-review"
+        },
+        "figure": {
+          "angle": 120,
+          "turn": 20
         }
       },
       {
@@ -183,6 +203,10 @@
           "path": "src/curriculum/teaching-overrides.json",
           "item": 5,
           "review": "needs-teacher-review"
+        },
+        "figure": {
+          "angle": 95,
+          "turn": 245
         }
       },
       {
@@ -209,6 +233,10 @@
           "path": "src/curriculum/teaching-overrides.json",
           "item": 6,
           "review": "needs-teacher-review"
+        },
+        "figure": {
+          "angle": 135,
+          "turn": 150
         }
       },
       {
@@ -235,6 +263,10 @@
           "path": "src/curriculum/teaching-overrides.json",
           "item": 7,
           "review": "needs-teacher-review"
+        },
+        "figure": {
+          "angle": 90,
+          "turn": 35
         }
       },
       {
@@ -261,6 +293,9 @@
           "path": "src/curriculum/teaching-overrides.json",
           "item": 8,
           "review": "needs-teacher-review"
+        },
+        "figure": {
+          "object": "square"
         }
       },
       {
@@ -287,6 +322,9 @@
           "path": "src/curriculum/teaching-overrides.json",
           "item": 9,
           "review": "needs-teacher-review"
+        },
+        "figure": {
+          "object": "notebook"
         }
       },
       {
@@ -313,6 +351,9 @@
           "path": "src/curriculum/teaching-overrides.json",
           "item": 10,
           "review": "needs-teacher-review"
+        },
+        "figure": {
+          "clock": 1
         }
       },
       {
@@ -339,6 +380,9 @@
           "path": "src/curriculum/teaching-overrides.json",
           "item": 11,
           "review": "needs-teacher-review"
+        },
+        "figure": {
+          "clock": 3
         }
       },
       {
@@ -365,6 +409,9 @@
           "path": "src/curriculum/teaching-overrides.json",
           "item": 12,
           "review": "needs-teacher-review"
+        },
+        "figure": {
+          "clock": 5
         }
       }
     ]

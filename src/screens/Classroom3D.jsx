@@ -544,7 +544,7 @@ export default function Classroom3D({ competency, questions, questionSource = 'b
             )}
 
             <p className="font-display text-2xl font-bold leading-snug">{localize(item.q, lang)}</p>
-            <QuestionVisual question={localize(item.q, lang)} />
+            <QuestionVisual question={localize(item.q, lang)} figure={item.figure} />
 
             {itemOptions && (
               <div className="mt-3 flex flex-wrap gap-2">

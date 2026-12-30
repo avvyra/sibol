@@ -460,7 +460,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
             {tab === 'example' && (
               <SbCard as="section" tone="board" className="sb-class-example">
                 {c.visual && <div className="sb-class-drawing" dangerouslySetInnerHTML={{ __html: c.visual }} />}
-                <QuestionVisual question={localize(teaching.example.prompt, lang)} assetKey={visualKeyForCompetency(c)} dark />
+                <QuestionVisual question={localize(teaching.example.prompt, lang)} assetKey={visualKeyForCompetency(c)} figure={c.worked_example_figure} dark />
                 <h2>{localize(teaching.example.prompt, lang)}</h2>
                 <ol>
                   {teaching.example.steps.map((step, stepIndex) => (
@@ -506,7 +506,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
                 ) : (
                   <ClassQuestion text={localize(item.q, lang)} lang={lang} tt={tt} />
                 )}
-                <QuestionVisual question={localize(item.q, lang)} dark />
+                <QuestionVisual question={localize(item.q, lang)} figure={item.figure} dark />
 
                 <div role="status">
                   {result !== null && fb && (
