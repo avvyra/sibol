@@ -1,4 +1,5 @@
 import { VISUAL_ASSETS, visualForChoice, visualForQuestion } from '../lib/visual-assets.js'
+import AngleFigure from './AngleFigure.jsx'
 
 export function ChoiceVisual({ value, className = '' }) {
   const visual = visualForChoice(value)
@@ -16,9 +17,10 @@ export function ChoiceVisual({ value, className = '' }) {
   )
 }
 
-export function QuestionVisual({ question, assetKey, dark = false, className = '' }) {
+// figure: a drawing made from the question's own numbers. It wins over the stock art.
+export function QuestionVisual({ question, assetKey, figure, dark = false, className = '' }) {
   const visual = (assetKey && VISUAL_ASSETS[assetKey]) || visualForQuestion(question)
-  if (!visual) return null
+  if (!figure && !visual) return null
 
   return (
     <figure
@@ -26,13 +28,15 @@ export function QuestionVisual({ question, assetKey, dark = false, className = '
         dark ? 'border-cream/60 bg-white/95' : 'border-outline bg-cream'
       } ${className}`}
     >
-      <img
-        src={visual.src}
-        alt={visual.alt}
-        className="max-h-32 w-auto max-w-full object-contain"
-        loading="lazy"
-        decoding="async"
-      />
+      {figure ? <AngleFigure figure={figure} /> : (
+        <img
+          src={visual.src}
+          alt={visual.alt}
+          className="max-h-32 w-auto max-w-full object-contain"
+          loading="lazy"
+          decoding="async"
+        />
+      )}
     </figure>
   )
 }

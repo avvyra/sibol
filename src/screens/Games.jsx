@@ -396,7 +396,7 @@ export default function Games({ online = true, grade = 6, competencies = [], les
             </div>
             {objective && <p className="sb-game-objective"><b>{tt('games.learningObjective')}:</b> {objective}</p>}
             <QuestionText text={question} tt={tt} lang={lang} />
-            <QuestionVisual question={question} />
+            <QuestionVisual question={question} figure={round.figure} />
             <div role="status">
               {result !== null && fb && (
                 <div className={`sb-game-feedback ${result ? 'is-good' : ''}`}>

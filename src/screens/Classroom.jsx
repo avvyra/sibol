@@ -218,7 +218,8 @@ export default function Classroom({ competency, questions, questionSource = 'bun
     const locItem = { ...item, q: localize(item.q, lang), solution: localize(item.solution, lang) }
     const ok = answer.submit((value) => checkAnswer(item, value))
     if (ok === null) return // a double tap counts once
-    const f = feedbackFor(locItem, ok, lang, idx)
+    const hint = itemOptions ? localize(c.choice_hints?.[input], lang) : ''
+    const f = feedbackFor(locItem, ok, lang, idx, hint)
     setFb(f)
     if (ui.sfx) sfx(ok ? 'correct' : 'wrong')
     if (ok) vibrateCorrect()
@@ -459,7 +460,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
             {tab === 'example' && (
               <SbCard as="section" tone="board" className="sb-class-example">
                 {c.visual && <div className="sb-class-drawing" dangerouslySetInnerHTML={{ __html: c.visual }} />}
-                <QuestionVisual question={localize(teaching.example.prompt, lang)} assetKey={visualKeyForCompetency(c)} dark />
+                <QuestionVisual question={localize(teaching.example.prompt, lang)} assetKey={visualKeyForCompetency(c)} figure={c.worked_example_figure} dark />
                 <h2>{localize(teaching.example.prompt, lang)}</h2>
                 <ol>
                   {teaching.example.steps.map((step, stepIndex) => (
@@ -505,7 +506,7 @@ export default function Classroom({ competency, questions, questionSource = 'bun
                 ) : (
                   <ClassQuestion text={localize(item.q, lang)} lang={lang} tt={tt} />
                 )}
-                <QuestionVisual question={localize(item.q, lang)} dark />
+                <QuestionVisual question={localize(item.q, lang)} figure={item.figure} dark />
 
                 <div role="status">
                   {result !== null && fb && (

@@ -25,8 +25,9 @@ function pick(arr, seed = 0) {
 }
 
 // Returns { ok, headline, body } for the chalkboard / summary.
-// body is empty when correct, the worked explanation when wrong.
-export function feedbackFor(item, isCorrect, lang = 'taglish', seed = 0) {
+// body is empty when correct. When wrong it is `hint` (about the choice the learner
+// picked, so the retry still means something), else the worked explanation.
+export function feedbackFor(item, isCorrect, lang = 'taglish', seed = 0, hint = '') {
   const L = lang in HEAD_CORRECT ? lang : 'taglish'
   if (isCorrect) {
     return { ok: true, headline: pick(HEAD_CORRECT[L], seed), body: '' }
@@ -35,7 +36,7 @@ export function feedbackFor(item, isCorrect, lang = 'taglish', seed = 0) {
   const sol = item?.solution
     ? item.solution
     : `${label}: **${item?.answer ?? ''}**.`
-  return { ok: false, headline: HEAD_WRONG[L], body: sol }
+  return { ok: false, headline: HEAD_WRONG[L], body: hint || sol }
 }
 
 // One-line review feedback string (used in the Pagsasanay history log).

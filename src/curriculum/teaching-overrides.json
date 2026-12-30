@@ -1,1 +1,419 @@
-{}
+{
+  "4MG-Ia-1": {
+    "explanation": {
+      "en": "An angle smaller than 90° is acute, exactly 90° is right, and bigger than 90° but smaller than 180° is obtuse. The corner of your notebook is 90°. Compare each opening with that corner.",
+      "fil": "Ang anggulong mas maliit sa 90° ay acute, ang eksaktong 90° ay right, at ang mas malaki sa 90° pero mas maliit sa 180° ay obtuse. Ang sulok ng iyong kuwaderno ay 90°. Ihambing ang bawat buka sa sulok na iyon.",
+      "taglish": "Ang angle na mas maliit sa 90° ay acute, ang exactly 90° ay right, at ang mas malaki sa 90° pero less than 180° ay obtuse. Ang corner ng notebook mo ay 90°. I-compare ang bawat opening sa corner na iyon."
+    },
+    "choice_hints": {
+      "acute angle": {
+        "en": "An acute angle is smaller than 90°. Is this angle smaller than a square corner?",
+        "fil": "Ang acute angle ay mas maliit sa 90°. Mas maliit ba ang anggulong ito kaysa sa parisukat na sulok?",
+        "taglish": "Ang acute angle ay mas maliit sa 90°. Mas maliit ba ang angle na ito kaysa sa square corner?"
+      },
+      "right angle": {
+        "en": "A right angle is exactly 90°, a square corner. Is this angle exactly 90°?",
+        "fil": "Ang right angle ay eksaktong 90°, isang parisukat na sulok. Eksaktong 90° ba ang anggulong ito?",
+        "taglish": "Ang right angle ay exactly 90°, isang square corner. Exactly 90° ba ang angle na ito?"
+      },
+      "obtuse angle": {
+        "en": "An obtuse angle is bigger than 90° but smaller than 180°. Is this angle wider than a square corner?",
+        "fil": "Ang obtuse angle ay mas malaki sa 90° pero mas maliit sa 180°. Mas malaki ba ang anggulong ito kaysa sa parisukat na sulok?",
+        "taglish": "Ang obtuse angle ay mas malaki sa 90° pero less than 180°. Mas malaki ba ang angle na ito kaysa sa square corner?"
+      }
+    },
+    "worked_example": {
+      "en": "Classify an angle measuring 45°.",
+      "fil": "Anong uri ng anggulo ang may sukat na 45°?",
+      "taglish": "Anong klaseng angle ang may sukat na 45°?"
+    },
+    "worked_example_prompt": {
+      "en": "Classify an angle measuring 45°.",
+      "fil": "Anong uri ng anggulo ang may sukat na 45°?",
+      "taglish": "Anong klaseng angle ang may sukat na 45°?"
+    },
+    "worked_example_steps": [
+      {
+        "en": "Picture the corner of your notebook. It is exactly 90°.",
+        "fil": "Isipin ang sulok ng iyong kuwaderno. Eksaktong 90° ito.",
+        "taglish": "Isipin ang corner ng notebook mo. Exactly 90° ito."
+      },
+      {
+        "en": "Compare 45° with 90°. 45 is smaller.",
+        "fil": "Ihambing ang 45° sa 90°. Mas maliit ang 45.",
+        "taglish": "I-compare ang 45° sa 90°. Mas maliit ang 45."
+      },
+      {
+        "en": "An angle smaller than 90° is acute.",
+        "fil": "Ang anggulong mas maliit sa 90° ay acute.",
+        "taglish": "Ang angle na mas maliit sa 90° ay acute."
+      }
+    ],
+    "worked_example_answer": {
+      "en": "45° is an acute angle.",
+      "fil": "Ang 45° ay acute angle.",
+      "taglish": "Ang 45° ay acute angle."
+    },
+    "worked_example_figure": {
+      "angle": 45,
+      "turn": 20
+    },
+    "items": [
+      {
+        "q": {
+          "en": "What kind of angle measures 60°?",
+          "fil": "Anong uri ng anggulo ang may sukat na 60°?",
+          "taglish": "Anong klaseng angle ang may sukat na 60°?"
+        },
+        "answer": "acute angle",
+        "type": "mcq",
+        "options": [
+          "acute angle",
+          "right angle",
+          "obtuse angle"
+        ],
+        "solution": {
+          "en": "60° is smaller than the 90° square corner, so it is an acute angle.",
+          "fil": "Ang 60° ay mas maliit sa 90° na parisukat na sulok, kaya acute angle ito.",
+          "taglish": "Ang 60° ay mas maliit sa 90° na square corner, kaya acute angle ito."
+        },
+        "source": {
+          "package": "SIBOL-pilot",
+          "ref": "4MG-Ia-1",
+          "path": "src/curriculum/teaching-overrides.json",
+          "item": 1,
+          "review": "needs-teacher-review"
+        },
+        "figure": {
+          "angle": 60,
+          "turn": 200
+        }
+      },
+      {
+        "q": {
+          "en": "What kind of angle measures 20°?",
+          "fil": "Anong uri ng anggulo ang may sukat na 20°?",
+          "taglish": "Anong klaseng angle ang may sukat na 20°?"
+        },
+        "answer": "acute angle",
+        "type": "mcq",
+        "options": [
+          "acute angle",
+          "right angle",
+          "obtuse angle"
+        ],
+        "solution": {
+          "en": "20° is smaller than the 90° square corner, so it is an acute angle.",
+          "fil": "Ang 20° ay mas maliit sa 90° na parisukat na sulok, kaya acute angle ito.",
+          "taglish": "Ang 20° ay mas maliit sa 90° na square corner, kaya acute angle ito."
+        },
+        "source": {
+          "package": "SIBOL-pilot",
+          "ref": "4MG-Ia-1",
+          "path": "src/curriculum/teaching-overrides.json",
+          "item": 2,
+          "review": "needs-teacher-review"
+        },
+        "figure": {
+          "angle": 20,
+          "turn": 115
+        }
+      },
+      {
+        "q": {
+          "en": "What kind of angle measures 85°?",
+          "fil": "Anong uri ng anggulo ang may sukat na 85°?",
+          "taglish": "Anong klaseng angle ang may sukat na 85°?"
+        },
+        "answer": "acute angle",
+        "type": "mcq",
+        "options": [
+          "acute angle",
+          "right angle",
+          "obtuse angle"
+        ],
+        "solution": {
+          "en": "85° is smaller than the 90° square corner, so it is an acute angle.",
+          "fil": "Ang 85° ay mas maliit sa 90° na parisukat na sulok, kaya acute angle ito.",
+          "taglish": "Ang 85° ay mas maliit sa 90° na square corner, kaya acute angle ito."
+        },
+        "source": {
+          "package": "SIBOL-pilot",
+          "ref": "4MG-Ia-1",
+          "path": "src/curriculum/teaching-overrides.json",
+          "item": 3,
+          "review": "needs-teacher-review"
+        },
+        "figure": {
+          "angle": 85,
+          "turn": 310
+        }
+      },
+      {
+        "q": {
+          "en": "What kind of angle measures 120°?",
+          "fil": "Anong uri ng anggulo ang may sukat na 120°?",
+          "taglish": "Anong klaseng angle ang may sukat na 120°?"
+        },
+        "answer": "obtuse angle",
+        "type": "mcq",
+        "options": [
+          "acute angle",
+          "right angle",
+          "obtuse angle"
+        ],
+        "solution": {
+          "en": "120° is wider than the 90° square corner but less than 180°, so it is an obtuse angle.",
+          "fil": "Ang 120° ay mas malaki sa 90° na parisukat na sulok pero mas maliit sa 180°, kaya obtuse angle ito.",
+          "taglish": "Ang 120° ay mas malaki sa 90° na square corner pero less than 180°, kaya obtuse angle ito."
+        },
+        "source": {
+          "package": "SIBOL-pilot",
+          "ref": "4MG-Ia-1",
+          "path": "src/curriculum/teaching-overrides.json",
+          "item": 4,
+          "review": "needs-teacher-review"
+        },
+        "figure": {
+          "angle": 120,
+          "turn": 20
+        }
+      },
+      {
+        "q": {
+          "en": "What kind of angle measures 95°?",
+          "fil": "Anong uri ng anggulo ang may sukat na 95°?",
+          "taglish": "Anong klaseng angle ang may sukat na 95°?"
+        },
+        "answer": "obtuse angle",
+        "type": "mcq",
+        "options": [
+          "acute angle",
+          "right angle",
+          "obtuse angle"
+        ],
+        "solution": {
+          "en": "95° is wider than the 90° square corner but less than 180°, so it is an obtuse angle.",
+          "fil": "Ang 95° ay mas malaki sa 90° na parisukat na sulok pero mas maliit sa 180°, kaya obtuse angle ito.",
+          "taglish": "Ang 95° ay mas malaki sa 90° na square corner pero less than 180°, kaya obtuse angle ito."
+        },
+        "source": {
+          "package": "SIBOL-pilot",
+          "ref": "4MG-Ia-1",
+          "path": "src/curriculum/teaching-overrides.json",
+          "item": 5,
+          "review": "needs-teacher-review"
+        },
+        "figure": {
+          "angle": 95,
+          "turn": 245
+        }
+      },
+      {
+        "q": {
+          "en": "What kind of angle measures 135°?",
+          "fil": "Anong uri ng anggulo ang may sukat na 135°?",
+          "taglish": "Anong klaseng angle ang may sukat na 135°?"
+        },
+        "answer": "obtuse angle",
+        "type": "mcq",
+        "options": [
+          "acute angle",
+          "right angle",
+          "obtuse angle"
+        ],
+        "solution": {
+          "en": "135° is wider than the 90° square corner but less than 180°, so it is an obtuse angle.",
+          "fil": "Ang 135° ay mas malaki sa 90° na parisukat na sulok pero mas maliit sa 180°, kaya obtuse angle ito.",
+          "taglish": "Ang 135° ay mas malaki sa 90° na square corner pero less than 180°, kaya obtuse angle ito."
+        },
+        "source": {
+          "package": "SIBOL-pilot",
+          "ref": "4MG-Ia-1",
+          "path": "src/curriculum/teaching-overrides.json",
+          "item": 6,
+          "review": "needs-teacher-review"
+        },
+        "figure": {
+          "angle": 135,
+          "turn": 150
+        }
+      },
+      {
+        "q": {
+          "en": "What kind of angle measures 90°?",
+          "fil": "Anong uri ng anggulo ang may sukat na 90°?",
+          "taglish": "Anong klaseng angle ang may sukat na 90°?"
+        },
+        "answer": "right angle",
+        "type": "mcq",
+        "options": [
+          "acute angle",
+          "right angle",
+          "obtuse angle"
+        ],
+        "solution": {
+          "en": "It makes a square corner of exactly 90°, so it is a right angle.",
+          "fil": "Parisukat na sulok ito na eksaktong 90°, kaya right angle ito.",
+          "taglish": "Square corner ito na exactly 90°, kaya right angle ito."
+        },
+        "source": {
+          "package": "SIBOL-pilot",
+          "ref": "4MG-Ia-1",
+          "path": "src/curriculum/teaching-overrides.json",
+          "item": 7,
+          "review": "needs-teacher-review"
+        },
+        "figure": {
+          "angle": 90,
+          "turn": 35
+        }
+      },
+      {
+        "q": {
+          "en": "Classify the corner of a square.",
+          "fil": "Anong uri ng anggulo ang sulok ng isang parisukat?",
+          "taglish": "Anong klaseng angle ang corner ng isang square?"
+        },
+        "answer": "right angle",
+        "type": "mcq",
+        "options": [
+          "acute angle",
+          "right angle",
+          "obtuse angle"
+        ],
+        "solution": {
+          "en": "It makes a square corner of exactly 90°, so it is a right angle.",
+          "fil": "Parisukat na sulok ito na eksaktong 90°, kaya right angle ito.",
+          "taglish": "Square corner ito na exactly 90°, kaya right angle ito."
+        },
+        "source": {
+          "package": "SIBOL-pilot",
+          "ref": "4MG-Ia-1",
+          "path": "src/curriculum/teaching-overrides.json",
+          "item": 8,
+          "review": "needs-teacher-review"
+        },
+        "figure": {
+          "object": "square"
+        }
+      },
+      {
+        "q": {
+          "en": "What kind of angle is the corner of your notebook?",
+          "fil": "Anong uri ng anggulo ang sulok ng iyong kuwaderno?",
+          "taglish": "Anong klaseng angle ang corner ng notebook mo?"
+        },
+        "answer": "right angle",
+        "type": "mcq",
+        "options": [
+          "acute angle",
+          "right angle",
+          "obtuse angle"
+        ],
+        "solution": {
+          "en": "It makes a square corner of exactly 90°, so it is a right angle.",
+          "fil": "Parisukat na sulok ito na eksaktong 90°, kaya right angle ito.",
+          "taglish": "Square corner ito na exactly 90°, kaya right angle ito."
+        },
+        "source": {
+          "package": "SIBOL-pilot",
+          "ref": "4MG-Ia-1",
+          "path": "src/curriculum/teaching-overrides.json",
+          "item": 9,
+          "review": "needs-teacher-review"
+        },
+        "figure": {
+          "object": "notebook"
+        }
+      },
+      {
+        "q": {
+          "en": "At 1:00, what kind of angle do the clock hands make?",
+          "fil": "Sa ika-1:00, anong uri ng anggulo ang nabubuo ng mga kamay ng orasan?",
+          "taglish": "At 1:00, anong klaseng angle ang ginagawa ng clock hands?"
+        },
+        "answer": "acute angle",
+        "type": "mcq",
+        "options": [
+          "acute angle",
+          "right angle",
+          "obtuse angle"
+        ],
+        "solution": {
+          "en": "30° is smaller than the 90° square corner, so it is an acute angle.",
+          "fil": "Ang 30° ay mas maliit sa 90° na parisukat na sulok, kaya acute angle ito.",
+          "taglish": "Ang 30° ay mas maliit sa 90° na square corner, kaya acute angle ito."
+        },
+        "source": {
+          "package": "SIBOL-pilot",
+          "ref": "4MG-Ia-1",
+          "path": "src/curriculum/teaching-overrides.json",
+          "item": 10,
+          "review": "needs-teacher-review"
+        },
+        "figure": {
+          "clock": 1
+        }
+      },
+      {
+        "q": {
+          "en": "At 3:00, what kind of angle do the clock hands make?",
+          "fil": "Sa ika-3:00, anong uri ng anggulo ang nabubuo ng mga kamay ng orasan?",
+          "taglish": "At 3:00, anong klaseng angle ang ginagawa ng clock hands?"
+        },
+        "answer": "right angle",
+        "type": "mcq",
+        "options": [
+          "acute angle",
+          "right angle",
+          "obtuse angle"
+        ],
+        "solution": {
+          "en": "It makes a square corner of exactly 90°, so it is a right angle.",
+          "fil": "Parisukat na sulok ito na eksaktong 90°, kaya right angle ito.",
+          "taglish": "Square corner ito na exactly 90°, kaya right angle ito."
+        },
+        "source": {
+          "package": "SIBOL-pilot",
+          "ref": "4MG-Ia-1",
+          "path": "src/curriculum/teaching-overrides.json",
+          "item": 11,
+          "review": "needs-teacher-review"
+        },
+        "figure": {
+          "clock": 3
+        }
+      },
+      {
+        "q": {
+          "en": "At 5:00, what kind of angle do the clock hands make?",
+          "fil": "Sa ika-5:00, anong uri ng anggulo ang nabubuo ng mga kamay ng orasan?",
+          "taglish": "At 5:00, anong klaseng angle ang ginagawa ng clock hands?"
+        },
+        "answer": "obtuse angle",
+        "type": "mcq",
+        "options": [
+          "acute angle",
+          "right angle",
+          "obtuse angle"
+        ],
+        "solution": {
+          "en": "150° is wider than the 90° square corner but less than 180°, so it is an obtuse angle.",
+          "fil": "Ang 150° ay mas malaki sa 90° na parisukat na sulok pero mas maliit sa 180°, kaya obtuse angle ito.",
+          "taglish": "Ang 150° ay mas malaki sa 90° na square corner pero less than 180°, kaya obtuse angle ito."
+        },
+        "source": {
+          "package": "SIBOL-pilot",
+          "ref": "4MG-Ia-1",
+          "path": "src/curriculum/teaching-overrides.json",
+          "item": 12,
+          "review": "needs-teacher-review"
+        },
+        "figure": {
+          "clock": 5
+        }
+      }
+    ]
+  }
+}
