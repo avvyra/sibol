@@ -1,6 +1,8 @@
 /* 2D classroom (Classroom.jsx). The answer buttons, step card and lesson tabs are
    shared pieces in ui/sb/components.css. */
 .sb-app .sb-classroom { height: calc(100% - var(--sb-keyboard, 0px)); }
+/* Room for the sticky bar below, so scrolling and focus never leave an answer under it. */
+.sb-app .sb-classroom { scroll-padding-bottom: calc(80px + max(18px, env(safe-area-inset-bottom))); }
 .sb-app .sb-class { display: flex; flex-direction: column; min-height: 100%; }
 .sb-app .sb-class-main { display: flex; flex: 1 0 auto; flex-direction: column; gap: 16px; padding: 4px 20px 24px; }
 .sb-app .sb-class-title { display: grid; justify-items: start; gap: 4px; --hero-base: var(--sb-blue-soft); --hero-hill: #c6d5ec; --hero-back: var(--sb-mint-soft); --hero-sun: #ffe08c; --hero-glow: var(--sb-star-soft); position: relative; isolation: isolate; padding-right: 100px; }

@@ -199,6 +199,12 @@ export default function Classroom({ competency, questions, questionSource = 'bun
     if (reply) revealSoon(replyRef, 'nearest')
   }, [reply])
 
+  // A short screen can open a question with answers under the bar. The delay lets the
+  // scroll to the Practice tab finish first.
+  useEffect(() => {
+    if (tab === 'practice' && !done && result === null) revealSoon(choicesRef, 'nearest', 450)
+  }, [tab, idx, done, result])
+
   function toggleTeacher() {
     setTeacherOpen((current) => !current)
     if (teacherOpen) setAskOpen(false)
